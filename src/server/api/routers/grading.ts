@@ -859,7 +859,7 @@ export const gradingRouter = createTRPCRouter({
                   },
                   assessments: {
                     where: {
-                      // Unit Questions, and the course Exam
+                      // Unit Questions, and the course Reviewer
                       OR: [{ unitId: { not: null } }, EXAM_WHERE],
                       assignmentId: null,
                       publishedAt: { not: null },

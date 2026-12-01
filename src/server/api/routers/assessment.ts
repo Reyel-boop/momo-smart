@@ -18,10 +18,8 @@ import {
   ensureUnitActivity,
 } from "~/server/lib/unit-activity";
 import {
-  EXAM_LOCKED_MESSAGE,
   EXAM_SECONDS,
   EXAM_WHERE,
-  courseProgressFor,
   ensureExam,
   isExamId,
   personalizeExam,
@@ -957,8 +955,8 @@ export const assessmentRouter = createTRPCRouter({
     }),
 
   /**
-   * The course Exam of the student's class in a course, made the first time
-   * it is opened. Null when the course has no Exam. Taken like the Unit
+   * The course Reviewer of the student's class in a course, made the first time
+   * it is opened. Null when the course has no Reviewer. Taken like the Unit
    * Questions: one question at a time, with the answers shown after each.
    */
   exam: studentProcedure
@@ -1020,19 +1018,15 @@ export const assessmentRouter = createTRPCRouter({
         },
       });
       const { questions: canonical, attempts, ...rest } = exam;
-      // Each student's try has its own order, wording and choice order.
+      // Each student's try has its own question and choice order.
       const tryId = (
         attempts.find((a) => a.status === "IN_PROGRESS") ??
         attempts.find((a) => a.status === "GRADED")
       )?.id;
       const questions = tryId ? personalizeExam(canonical, tryId) : canonical;
-      // Locked until the whole course is done (a try already begun stays open).
-      const progress = await courseProgressFor(ctx.db, ctx.studentId, section);
       return {
         ...rest,
         course: section.course,
-        progress,
-        locked: !progress.finished && attempts.length === 0,
         ...focusState(questions, attempts, exam.maxAttempts, EXAM_SECONDS),
       };
     }),
@@ -1054,7 +1048,6 @@ export const assessmentRouter = createTRPCRouter({
           id: true,
           sectionId: true,
           maxAttempts: true,
-          section: { select: { courseId: true } },
           _count: { select: { questions: true } },
           attempts: {
             where: { studentId: ctx.studentId },
@@ -1069,18 +1062,6 @@ export const assessmentRouter = createTRPCRouter({
 
       const running = quiz.attempts.find((a) => a.status === "IN_PROGRESS");
       if (running) return { attemptId: running.id };
-      if (isExamId(quiz.id) && quiz.attempts.length === 0) {
-        const progress = await courseProgressFor(ctx.db, ctx.studentId, {
-          id: quiz.sectionId,
-          courseId: quiz.section.courseId,
-        });
-        if (!progress.finished) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: EXAM_LOCKED_MESSAGE,
-          });
-        }
-      }
       if (quiz.attempts.length >= quiz.maxAttempts) {
         throw new TRPCError({
           code: "FORBIDDEN",
@@ -1159,7 +1140,7 @@ export const assessmentRouter = createTRPCRouter({
           message: "Open the question before answering it.",
         });
       }
-      // An Exam's questions in this student's own order and wording.
+      // A Reviewer's questions in this student's own order.
       const questions = isExamId(attempt.assessment.id)
         ? personalizeExam(attempt.assessment.questions, attempt.id)
         : attempt.assessment.questions;
@@ -1218,7 +1199,10 @@ export const assessmentRouter = createTRPCRouter({
               }
             : {
                 lastAutosaveAt: null,
-                nextQuestionAt: new Date(openedAt.getTime() + seconds * 1000),
+                // The Reviewer is practice: the next question opens at once.
+                nextQuestionAt: isExamId(attempt.assessment.id)
+                  ? null
+                  : new Date(openedAt.getTime() + seconds * 1000),
               },
         }),
       ]);
@@ -1792,11 +1776,11 @@ function focusState<Q extends FocusQuestion>(
   };
 }
 
-/** Seconds each question of this assessment gets: Unit Questions or Exam. */
+/** Seconds each question of this assessment gets: Unit Questions or Reviewer. */
 const secondsFor = (assessmentId: string) =>
   isExamId(assessmentId) ? EXAM_SECONDS : QUESTION_SECONDS;
 
-/** Unit Questions or a course Exam: the sets taken one question at a time. */
+/** Unit Questions or a course Reviewer: the sets taken one question at a time. */
 const FOCUS_SETS = {
   assignmentId: null,
   OR: [{ unitId: { not: null } }, EXAM_WHERE],

@@ -201,7 +201,7 @@ export default async function ProgressPage({
                   <th className="px-3 py-2.5">Lessons</th>
                   <th className="px-3 py-2.5 text-center">Unit Questions</th>
                   {data.examPoints !== null && (
-                    <th className="px-3 py-2.5 text-center">Exam</th>
+                    <th className="px-3 py-2.5 text-center">Reviewer (best)</th>
                   )}
                   <th className="px-3 py-2.5 text-center">Assignments</th>
                   <th className="px-3 py-2.5 text-right">Attendance</th>
@@ -270,7 +270,7 @@ export default async function ProgressPage({
                       <td className="px-3 py-3 text-center font-semibold tabular-nums">
                         {s.examScore === null ? (
                           <span className="text-muted font-normal">
-                            Not taken
+                            Not tried
                           </span>
                         ) : (
                           <span

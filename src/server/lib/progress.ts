@@ -1,5 +1,5 @@
 import { round } from "~/server/lib/grading";
-import { examForCourse } from "~/server/demo/tle/exams";
+import { reviewerForCourse } from "~/server/demo/tle/reviewers";
 import { examIdFor } from "~/server/lib/exam";
 import { starTotals } from "~/server/lib/stars";
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
@@ -33,75 +33,75 @@ export async function sectionProgressOf(
     exam,
     course,
   ] = await Promise.all([
-      db.enrollment.findMany({
-        where: { sectionId: section.id, status: "ACTIVE" },
-        orderBy: { student: { user: { name: "asc" } } },
-        select: {
-          currentPercent: true,
-          currentLetter: true,
-          syllabusPercent: true,
-          student: {
-            select: {
-              id: true,
-              studentNumber: true,
-              user: {
-                select: { name: true, image: true, lastLoginAt: true },
-              },
+    db.enrollment.findMany({
+      where: { sectionId: section.id, status: "ACTIVE" },
+      orderBy: { student: { user: { name: "asc" } } },
+      select: {
+        currentPercent: true,
+        currentLetter: true,
+        syllabusPercent: true,
+        student: {
+          select: {
+            id: true,
+            studentNumber: true,
+            user: {
+              select: { name: true, image: true, lastLoginAt: true },
             },
           },
         },
-      }),
-      db.unit.count({ where: { courseId: section.courseId } }),
-      // Work that is already due (past its due date).
-      db.assignment.findMany({
-        where: {
+      },
+    }),
+    db.unit.count({ where: { courseId: section.courseId } }),
+    // Work that is already due (past its due date).
+    db.assignment.findMany({
+      where: {
+        sectionId: section.id,
+        publishedAt: { not: null },
+        dueAt: { lte: now },
+      },
+      select: {
+        id: true,
+        submissions: { select: { studentId: true, status: true } },
+      },
+    }),
+    // Unit Questions finished in this class.
+    db.assessmentAttempt.findMany({
+      where: {
+        status: "GRADED",
+        assessment: {
           sectionId: section.id,
-          publishedAt: { not: null },
-          dueAt: { lte: now },
+          unitId: { not: null },
+          assignmentId: null,
         },
-        select: {
-          id: true,
-          submissions: { select: { studentId: true, status: true } },
+      },
+      distinct: ["studentId", "assessmentId"],
+      select: {
+        studentId: true,
+        assessment: { select: { unitId: true } },
+      },
+    }),
+    db.attendanceRecord.groupBy({
+      by: ["studentId", "status"],
+      where: { session: { sectionId: section.id } },
+      _count: { _all: true },
+    }),
+    totalsIn ?? starTotals(db),
+    // The course Reviewer (Telecommunications, Computer Programming): best try.
+    db.assessment.findUnique({
+      where: { id: examIdFor(section.id) },
+      select: {
+        totalPoints: true,
+        attempts: {
+          where: { status: "GRADED" },
+          select: { studentId: true, totalScore: true },
         },
-      }),
-      // Unit Questions finished in this class.
-      db.assessmentAttempt.findMany({
-        where: {
-          status: "GRADED",
-          assessment: {
-            sectionId: section.id,
-            unitId: { not: null },
-            assignmentId: null,
-          },
-        },
-        distinct: ["studentId", "assessmentId"],
-        select: {
-          studentId: true,
-          assessment: { select: { unitId: true } },
-        },
-      }),
-      db.attendanceRecord.groupBy({
-        by: ["studentId", "status"],
-        where: { session: { sectionId: section.id } },
-        _count: { _all: true },
-      }),
-      totalsIn ?? starTotals(db),
-      // The course Exam (Telecommunications, Computer Programming), once made.
-      db.assessment.findUnique({
-        where: { id: examIdFor(section.id) },
-        select: {
-          totalPoints: true,
-          attempts: {
-            where: { status: "GRADED" },
-            select: { studentId: true, totalScore: true },
-          },
-        },
-      }),
-      db.course.findUnique({
-        where: { id: section.courseId },
-        select: { code: true },
-      }),
-    ]);
+      },
+    }),
+    db.course.findUnique({
+      where: { id: section.courseId },
+      select: { code: true },
+    }),
+  ]);
 
   const unitsDone = new Map<string, Set<string>>();
   for (const a of attempts) {
@@ -126,7 +126,10 @@ export async function sectionProgressOf(
   const examScore = new Map<string, number>();
   for (const a of exam?.attempts ?? []) {
     const score = a.totalScore ?? 0;
-    examScore.set(a.studentId, Math.max(score, examScore.get(a.studentId) ?? 0));
+    examScore.set(
+      a.studentId,
+      Math.max(score, examScore.get(a.studentId) ?? 0),
+    );
   }
 
   const HANDED_IN = new Set(["SUBMITTED", "GRADED", "RETURNED"]);
@@ -183,10 +186,10 @@ export async function sectionProgressOf(
   const graded = students.filter((s) => s.grade !== null);
   return {
     unitCount,
-    // Shown before anyone has opened the Exam too.
+    // Shown before anyone has opened the Reviewer too.
     examPoints:
       exam?.totalPoints ??
-      (course ? (examForCourse(course.code)?.length ?? null) : null),
+      (course ? (reviewerForCourse(course.code)?.length ?? null) : null),
     dueCount: assignments.length,
     students,
     summary: {

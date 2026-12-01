@@ -1,30 +1,37 @@
 /**
- * The course Exam: one per class, for the courses that have one (TLE – ICT
- * Telecommunications and Computer Programming). It is an Assessment taken
- * like the Unit Questions (one question at a time, in focus mode) but with
- * 50 questions on Bloom's Taxonomy, a minute each, and one try.
+ * The course Reviewer: one per class, for TLE – ICT Telecommunications and
+ * Computer Programming. It holds the 50 items of the teacher's End-of-Term
+ * summative test, for practice before the paper test. It is taken like the
+ * Unit Questions (one question at a time, in focus mode), with unlimited
+ * tries, no waiting between questions, and the answers shown after each.
  *
- * A class's Exam is made the first time someone opens it. Its id is fixed
- * (`exam-<section id>`), so it is easy to find and can never be made twice.
+ * (In code it is still called the "exam": it replaced the earlier Bloom's
+ * Exam. Those old `exam-…` rows are kept in the database but no longer
+ * shown.)
+ *
+ * A class's Reviewer is made the first time someone opens it. Its id is
+ * fixed (`reviewer-<section id>`), so it is easy to find and can never be
+ * made twice.
  */
 import { randomUUID } from "node:crypto";
 
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
-import { EXAM_VARIANTS } from "../demo/tle/exam-variants";
-import { BLOOM_LEVELS, examForCourse } from "../demo/tle/exams";
+import { reviewerForCourse } from "../demo/tle/reviewers";
 
-export const EXAM_PREFIX = "exam-";
-/** Prisma filter for Exams only. */
+export const EXAM_PREFIX = "reviewer-";
+/** Prisma filter for Reviewers only. */
 export const EXAM_WHERE = { id: { startsWith: EXAM_PREFIX } } as const;
-export const EXAM_SECONDS = 60;
-export const EXAM_TRIES = 1;
+/** The test items are long, so each gets a minute and a half. */
+export const EXAM_SECONDS = 90;
+/** Practice: as many tries as the student likes. */
+export const EXAM_TRIES = 1000;
 export const examIdFor = (sectionId: string) => `${EXAM_PREFIX}${sectionId}`;
 export const isExamId = (id: string) => id.startsWith(EXAM_PREFIX);
 
 const LABELS = ["A", "B", "C", "D"];
 
 export const EXAM_INSTRUCTIONS =
-  "50 easy questions about the whole course, one at a time. Each question has 1 minute. Read each question carefully and pick the best answer. You have one try.";
+  "Practice for the summative test: 50 questions, one at a time. Read each one carefully and pick the best answer, then read why it is right. Try as many times as you like; your best score is saved.";
 
 /**
  * The class's Exam id, making the Exam first if the course has one and the
@@ -34,7 +41,7 @@ export async function ensureExam(
   db: PrismaClient,
   section: { id: string; courseCode: string },
 ): Promise<string | null> {
-  const items = examForCourse(section.courseCode);
+  const items = reviewerForCourse(section.courseCode);
   if (!items) return null;
   const id = examIdFor(section.id);
   const found = await db.assessment.findUnique({
@@ -49,8 +56,6 @@ export async function ensureExam(
       order: n + 1,
       type: "MULTIPLE_CHOICE",
       prompt: item.q,
-      // The Bloom's level, for the teacher's results.
-      helperText: item.level,
       points: 1,
       explanation: item.why,
       options: {
@@ -68,9 +73,8 @@ export async function ensureExam(
       data: {
         id,
         sectionId: section.id,
-        title: "Exam",
+        title: "Reviewer",
         instructions: EXAM_INSTRUCTIONS,
-        standards: "Bloom's Taxonomy",
         totalPoints: items.length,
         maxAttempts: EXAM_TRIES,
         allowScratchpad: false,
@@ -88,57 +92,6 @@ export async function ensureExam(
   }
   return id;
 }
-
-/**
- * How far a student is through a course: published lessons completed and
- * units whose Unit Questions they have finished. The Exam opens once both
- * are done.
- */
-export async function courseProgressFor(
-  db: PrismaClient,
-  studentId: string,
-  section: { id: string; courseId: string },
-) {
-  const [lessonsTotal, lessonsDone, quizzes] = await Promise.all([
-    db.lesson.count({
-      where: { isPublished: true, unit: { courseId: section.courseId } },
-    }),
-    db.lessonProgress.count({
-      where: {
-        studentId,
-        status: "COMPLETED",
-        lesson: { isPublished: true, unit: { courseId: section.courseId } },
-      },
-    }),
-    db.assessment.findMany({
-      where: {
-        sectionId: section.id,
-        unitId: { not: null },
-        assignmentId: null,
-        publishedAt: { not: null },
-      },
-      select: {
-        attempts: {
-          where: { studentId, status: "GRADED" },
-          select: { id: true },
-          take: 1,
-        },
-      },
-    }),
-  ]);
-  const unitsTotal = quizzes.length;
-  const unitsDone = quizzes.filter((q) => q.attempts.length > 0).length;
-  return {
-    lessonsDone,
-    lessonsTotal,
-    unitsDone,
-    unitsTotal,
-    finished: lessonsDone >= lessonsTotal && unitsDone >= unitsTotal,
-  };
-}
-
-export const EXAM_LOCKED_MESSAGE =
-  "The Exam opens when you finish the whole course: every lesson and every unit's Unit Questions.";
 
 /** A small seeded random number generator (mulberry32), 0 ≤ n < 1. */
 function seededRandom(seed: string) {
@@ -167,20 +120,13 @@ function shuffle<T>(list: T[], random: () => number): T[] {
 
 type ExamQuestion = {
   id: string;
-  prompt: string;
-  helperText: string | null;
-  explanation: string | null;
   options: { id: string; label: string; text: string }[];
 };
 
 /**
- * One student's own version of the Exam, fixed for their try (`seed` is the
- * try's id, so reloading shows the same thing). Every student gets the same
- * 50 topics, but:
- *  - the questions come in a different order (shuffled within each Bloom's
- *    level, so it still goes from easy to harder),
- *  - about half are asked in other words (see exam-variants.ts), and
- *  - the choices are in a different order, lettered A–D as shown.
+ * One student's own order of the Reviewer, fixed for their try (`seed` is
+ * the try's id, so reloading shows the same thing): the questions and each
+ * question's choices are shuffled, and the choices lettered A–D as shown.
  * Question and option ids never change, so scoring works the same.
  */
 export function personalizeExam<Q extends ExamQuestion>(
@@ -188,33 +134,11 @@ export function personalizeExam<Q extends ExamQuestion>(
   seed: string,
 ): Q[] {
   const random = seededRandom(seed);
-  const rank = (q: Q) => {
-    const n = BLOOM_LEVELS.indexOf(
-      q.helperText as (typeof BLOOM_LEVELS)[number],
-    );
-    return n === -1 ? BLOOM_LEVELS.length : n;
-  };
-  const levels = [...new Set(questions.map(rank))].sort((a, b) => a - b);
-  const ordered = levels.flatMap((level) =>
-    shuffle(
-      questions.filter((q) => rank(q) === level),
-      random,
-    ),
-  );
-  return ordered.map((question) => {
-    const alt = EXAM_VARIANTS.get(question.prompt);
-    const reworded = alt && random() < 0.5 ? alt : null;
-    const options = question.options.map((o, k) =>
-      reworded ? { ...o, text: reworded.choices[k] ?? o.text } : o,
-    );
-    return {
-      ...question,
-      prompt: reworded?.q ?? question.prompt,
-      explanation: reworded?.why ?? question.explanation,
-      options: shuffle(options, random).map((o, k) => ({
-        ...o,
-        label: LABELS[k] ?? o.label,
-      })),
-    };
-  });
+  return shuffle(questions, random).map((question) => ({
+    ...question,
+    options: shuffle(question.options, random).map((o, k) => ({
+      ...o,
+      label: LABELS[k] ?? o.label,
+    })),
+  }));
 }

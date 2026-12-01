@@ -122,11 +122,14 @@ export function UnitQuestionsForm({
   courseHref,
   backLabel = "Back to the course",
   actions = UNIT_ACTIONS,
+  practice = false,
 }: {
   quiz: QuizView;
   courseHref: string;
   backLabel?: string;
   actions?: QuizActions;
+  /** A Reviewer: unlimited tries and no waiting between questions. */
+  practice?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +152,7 @@ export function UnitQuestionsForm({
         total={quiz.questionCount}
         questionSeconds={quiz.questionSeconds}
         actions={actions}
+        practice={practice}
       />
     );
   }
@@ -157,7 +161,7 @@ export function UnitQuestionsForm({
     return (
       <Card className="p-6">
         <h2 className="text-ink text-lg font-extrabold">Before you start</h2>
-        <Rules quiz={quiz} />
+        <Rules quiz={quiz} practice={practice} />
         {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
         <button
           type="button"
@@ -180,11 +184,34 @@ export function UnitQuestionsForm({
       onRetry={start}
       pending={pending}
       error={error}
+      practice={practice}
     />
   );
 }
 
-function Rules({ quiz }: { quiz: QuizView }) {
+function Rules({ quiz, practice }: { quiz: QuizView; practice: boolean }) {
+  if (practice) {
+    return (
+      <ul className="text-muted mt-3 list-disc space-y-1.5 pl-5 text-sm">
+        <li>
+          {quiz.questionCount} questions, shown <b>one at a time</b>, in a new
+          order every try.
+        </li>
+        <li>
+          Each question gets <b>{timeLabel(quiz.questionSeconds)}</b>. If time
+          runs out, it counts as wrong.
+        </li>
+        <li>
+          After each answer you see right away whether you got it, the correct
+          answer and <b>why</b>. Then go on to the next one when you&apos;re
+          ready.
+        </li>
+        <li>
+          Practice as many times as you like. Your <b>best score</b> is saved.
+        </li>
+      </ul>
+    );
+  }
   return (
     <ul className="text-muted mt-3 list-disc space-y-1.5 pl-5 text-sm">
       <li>
@@ -234,11 +261,13 @@ function FocusMode({
   total,
   questionSeconds,
   actions,
+  practice,
 }: {
   running: Running;
   total: number;
   questionSeconds: number;
   actions: QuizActions;
+  practice: boolean;
 }) {
   const router = useRouter();
   const [feedback, setFeedback] = useState<QuizFeedback | null>(null);
@@ -255,7 +284,8 @@ function FocusMode({
 
   // Leaving the screen while a question is open is reported to the teacher.
   useEffect(() => {
-    if (!questionOpen) return;
+    // Practice (a Reviewer) is not watched.
+    if (!questionOpen || practice) return;
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
       setFocusLosses((n) => n + 1);
@@ -268,7 +298,7 @@ function FocusMode({
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", onUnload);
     };
-  }, [questionOpen, running.id, actions]);
+  }, [questionOpen, practice, running.id, actions]);
 
   const openNext = () => {
     setError(null);
@@ -337,7 +367,8 @@ function FocusMode({
               questionSeconds={questionSeconds}
               answer={actions.answer}
               onAnswered={(result, deadline) => {
-                setLockUntil(deadline);
+                // Practice: the next question opens right away.
+                if (!practice) setLockUntil(deadline);
                 setFeedback(result);
               }}
             />
@@ -595,6 +626,7 @@ function Review({
   onRetry,
   pending,
   error,
+  practice,
 }: {
   quiz: QuizView;
   latest: NonNullable<QuizView["latest"]>;
@@ -603,6 +635,7 @@ function Review({
   onRetry: () => void;
   pending: boolean;
   error: string | null;
+  practice: boolean;
 }) {
   const score = latest.totalScore ?? 0;
   const perfect = score >= quiz.totalPoints;
@@ -614,7 +647,8 @@ function Review({
         className={`p-5 ${perfect ? "border-emerald-200 bg-emerald-50" : ""}`}
       >
         <p className="text-muted text-[11px] font-bold tracking-wide uppercase">
-          Try {latest.attempt} of {quiz.maxAttempts}
+          Try {latest.attempt}
+          {practice ? "" : ` of ${quiz.maxAttempts}`}
         </p>
         <p className="text-ink mt-1 text-3xl font-extrabold">
           {score}/{quiz.totalPoints}
@@ -647,14 +681,18 @@ function Review({
         )}
         {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {quiz.triesLeft > 0 && !perfect && (
+          {quiz.triesLeft > 0 && (practice || !perfect) && (
             <button
               type="button"
               onClick={onRetry}
               disabled={pending}
               className="bg-brand rounded-xl px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
             >
-              {pending ? "Starting…" : `Try again (${quiz.triesLeft} left)`}
+              {pending
+                ? "Starting…"
+                : practice
+                  ? "Practice again"
+                  : `Try again (${quiz.triesLeft} left)`}
             </button>
           )}
           <Link
