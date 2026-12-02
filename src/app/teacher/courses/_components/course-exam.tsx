@@ -37,7 +37,7 @@ export function CourseExam({
           best score shows on Class Progress.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
-          📝 The <b>Exam</b> has the same items: <b>15 seconds</b> a question
+          📝 The <b>Exam</b> has the same items: <b>45 seconds</b> a question
           (when time runs out the item is skipped and counts as wrong), no
           answers shown until the end, and <b>one try</b>. It stays closed until
           you open it below.

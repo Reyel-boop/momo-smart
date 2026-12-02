@@ -1042,6 +1042,8 @@ export const assessmentRouter = createTRPCRouter({
         ...rest,
         course: section.course,
         kind: input.kind,
+        // Always the current wording (older rows saved an earlier time limit).
+        instructions: EXAM_SETS[input.kind].instructions,
         maxAttempts,
         sample,
         // An Exam is closed until the teacher opens it.

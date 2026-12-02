@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * A course's Exam (Telecommunications, Computer Programming): the summative
- * test items, 15 seconds each, one try, open when the teacher opens it.
+ * test items, 45 seconds each, one try, open when the teacher opens it.
  */
 export default async function ExamPage({
   params,

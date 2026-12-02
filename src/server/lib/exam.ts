@@ -6,7 +6,7 @@
  *
  *  - Reviewer: practice. 90 seconds a question, the answer and the reason
  *    shown after each, unlimited tries, open to everyone.
- *  - Exam: 15 seconds a question; when time runs out the item is skipped
+ *  - Exam: 45 seconds a question; when time runs out the item is skipped
  *    (counted wrong). No answers shown until the end, one try, and closed
  *    until the teacher opens it (publishedAt).
  *
@@ -32,10 +32,10 @@ export const EXAM_SETS = {
   exam: {
     prefix: "summative-",
     title: "Exam",
-    seconds: 15,
+    seconds: 45,
     tries: 1,
     instructions:
-      "The summative test: 50 questions, one at a time, 15 seconds each. If time runs out, the question is skipped and counts as wrong. You have one try.",
+      "The summative test: 50 questions, one at a time, 45 seconds each. If time runs out, the question is skipped and counts as wrong. You have one try.",
   },
 } as const;
 export type ExamKind = keyof typeof EXAM_SETS;

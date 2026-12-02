@@ -223,7 +223,7 @@ function CourseCard({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[10px] font-bold tracking-wide text-indigo-700/70 uppercase">
-                  Exam · {EXAM_QUESTION_COUNT} questions · 15 s each
+                  Exam · {EXAM_QUESTION_COUNT} questions · 45 s each
                 </span>
                 <span className="block text-sm font-bold">
                   Take the Exam (when your teacher opens it)
