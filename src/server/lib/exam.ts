@@ -57,6 +57,23 @@ export const examKindOfId = (id: string): ExamKind | null =>
       : null;
 export const isExamId = (id: string) => examKindOfId(id) !== null;
 
+/**
+ * Sample (test) students: LRN starting with 999. The teacher uses them to
+ * check the Exam before giving it, so for them it is always open and can be
+ * taken again.
+ */
+export const SAMPLE_LRN_PREFIX = "999";
+/** Tries a sample student gets on the Exam. */
+export const SAMPLE_EXAM_TRIES = 1000;
+
+export async function isSampleStudent(db: PrismaClient, studentId: string) {
+  const student = await db.studentProfile.findUnique({
+    where: { id: studentId },
+    select: { studentNumber: true },
+  });
+  return student?.studentNumber.startsWith(SAMPLE_LRN_PREFIX) ?? false;
+}
+
 const LABELS = ["A", "B", "C", "D"];
 
 /**

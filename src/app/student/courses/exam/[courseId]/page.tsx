@@ -68,6 +68,7 @@ export default async function ExamPage({
             <Pill tone="blue">
               {exam.questionCount} questions · {exam.questionSeconds} s each
             </Pill>
+            {exam.sample && <Pill tone="violet">🧪 Sample student</Pill>}
             {exam.bestScore !== null ? (
               <Pill tone="green">
                 Score: {exam.bestScore}/{exam.totalPoints}
@@ -75,14 +76,20 @@ export default async function ExamPage({
             ) : !available ? (
               <Pill tone="amber">🔒 Not open yet</Pill>
             ) : (
-              <Pill tone="slate">1 try</Pill>
+              !exam.sample && <Pill tone="slate">1 try</Pill>
             )}
           </div>
         </div>
       </Card>
 
       {available ? (
-        <UnitQuestionsForm quiz={exam} courseHref={courseHref} exam />
+        <UnitQuestionsForm
+          quiz={exam}
+          courseHref={courseHref}
+          exam
+          // A sample student (LRN 999…) may take it again and again.
+          practice={exam.sample}
+        />
       ) : (
         <Card className="p-6">
           <p className="text-3xl" aria-hidden="true">

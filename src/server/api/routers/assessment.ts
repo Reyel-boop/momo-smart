@@ -19,7 +19,9 @@ import {
 } from "~/server/lib/unit-activity";
 import {
   EXAM_SETS,
+  SAMPLE_EXAM_TRIES,
   examKindOfId,
+  isSampleStudent,
   EXAM_WHERE,
   ensureExam,
   isExamId,
@@ -1026,6 +1028,10 @@ export const assessmentRouter = createTRPCRouter({
         },
       });
       const { questions: canonical, attempts, ...rest } = exam;
+      // Sample students (LRN 999…) can always take the Exam, again and again.
+      const sample =
+        input.kind === "exam" && (await isSampleStudent(ctx.db, ctx.studentId));
+      const maxAttempts = sample ? SAMPLE_EXAM_TRIES : exam.maxAttempts;
       // Each student's try has its own question and choice order.
       const tryId = (
         attempts.find((a) => a.status === "IN_PROGRESS") ??
@@ -1036,12 +1042,14 @@ export const assessmentRouter = createTRPCRouter({
         ...rest,
         course: section.course,
         kind: input.kind,
+        maxAttempts,
+        sample,
         // An Exam is closed until the teacher opens it.
-        open: exam.publishedAt !== null,
+        open: exam.publishedAt !== null || sample,
         ...focusState(
           questions,
           attempts,
-          exam.maxAttempts,
+          maxAttempts,
           EXAM_SETS[input.kind].seconds,
         ),
       };
@@ -1054,11 +1062,15 @@ export const assessmentRouter = createTRPCRouter({
   startUnitQuiz: studentProcedure
     .input(z.object({ assessmentId: z.string() }))
     .mutation(async ({ ctx, input }) => {
+      // Sample students (LRN 999…) can take a closed Exam, again and again.
+      const sample =
+        examKindOfId(input.assessmentId) === "exam" &&
+        (await isSampleStudent(ctx.db, ctx.studentId));
       const quiz = await ctx.db.assessment.findFirst({
         where: {
           id: input.assessmentId,
           ...FOCUS_SETS,
-          publishedAt: { not: null },
+          ...(sample ? {} : { publishedAt: { not: null } }),
         },
         select: {
           id: true,
@@ -1084,7 +1096,8 @@ export const assessmentRouter = createTRPCRouter({
 
       const running = quiz.attempts.find((a) => a.status === "IN_PROGRESS");
       if (running) return { attemptId: running.id };
-      if (quiz.attempts.length >= quiz.maxAttempts) {
+      const maxAttempts = sample ? SAMPLE_EXAM_TRIES : quiz.maxAttempts;
+      if (quiz.attempts.length >= maxAttempts) {
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "You have used all your tries for these questions.",

@@ -221,7 +221,11 @@ function Rules({
           Stay on this screen. Leaving it (another tab or app) is recorded and
           your teacher can see it.
         </li>
-        <li>You have one try, so be ready before you start.</li>
+        <li>
+          {quiz.maxAttempts > 1
+            ? "Sample student: you can take it again as many times as you like."
+            : "You have one try, so be ready before you start."}
+        </li>
       </ul>
     );
   }
