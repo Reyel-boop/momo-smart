@@ -123,6 +123,7 @@ export function UnitQuestionsForm({
   backLabel = "Back to the course",
   actions = UNIT_ACTIONS,
   practice = false,
+  exam = false,
 }: {
   quiz: QuizView;
   courseHref: string;
@@ -130,6 +131,8 @@ export function UnitQuestionsForm({
   actions?: QuizActions;
   /** A Reviewer: unlimited tries and no waiting between questions. */
   practice?: boolean;
+  /** An Exam: no answers shown until the end; time up skips the item. */
+  exam?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -153,6 +156,7 @@ export function UnitQuestionsForm({
         questionSeconds={quiz.questionSeconds}
         actions={actions}
         practice={practice}
+        exam={exam}
       />
     );
   }
@@ -161,7 +165,7 @@ export function UnitQuestionsForm({
     return (
       <Card className="p-6">
         <h2 className="text-ink text-lg font-extrabold">Before you start</h2>
-        <Rules quiz={quiz} practice={practice} />
+        <Rules quiz={quiz} practice={practice} exam={exam} />
         {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
         <button
           type="button"
@@ -189,7 +193,38 @@ export function UnitQuestionsForm({
   );
 }
 
-function Rules({ quiz, practice }: { quiz: QuizView; practice: boolean }) {
+function Rules({
+  quiz,
+  practice,
+  exam,
+}: {
+  quiz: QuizView;
+  practice: boolean;
+  exam: boolean;
+}) {
+  if (exam) {
+    return (
+      <ul className="text-muted mt-3 list-disc space-y-1.5 pl-5 text-sm">
+        <li>
+          {quiz.questionCount} questions, shown <b>one at a time</b>. You
+          can&apos;t go back to a question.
+        </li>
+        <li>
+          Each question gets only <b>{quiz.questionSeconds} seconds</b>. If time
+          runs out, the question is <b>skipped</b> and counts as wrong.
+        </li>
+        <li>
+          After you answer, the next question opens right away. Your score and
+          the answers are shown at the end.
+        </li>
+        <li>
+          Stay on this screen. Leaving it (another tab or app) is recorded and
+          your teacher can see it.
+        </li>
+        <li>You have one try, so be ready before you start.</li>
+      </ul>
+    );
+  }
   if (practice) {
     return (
       <ul className="text-muted mt-3 list-disc space-y-1.5 pl-5 text-sm">
@@ -262,18 +297,22 @@ function FocusMode({
   questionSeconds,
   actions,
   practice,
+  exam,
 }: {
   running: Running;
   total: number;
   questionSeconds: number;
   actions: QuizActions;
   practice: boolean;
+  exam: boolean;
 }) {
   const router = useRouter();
   const [feedback, setFeedback] = useState<QuizFeedback | null>(null);
   const [focusLosses, setFocusLosses] = useState(running.focusLosses);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Exam: after an answer (or time up) the next question opens by itself.
+  const [advancing, setAdvancing] = useState<"next" | "finish" | null>(null);
   // The next question opens when the answered one's time is up.
   const [lockUntil, setLockUntil] = useState(
     () => Date.now() + running.nextOpensIn * 1000,
@@ -318,8 +357,9 @@ function FocusMode({
             Focus mode · Try {running.attempt}
           </p>
           <p className="text-muted text-xs font-semibold">
-            Correct so far: {running.score + (feedback?.isCorrect ? 1 : 0)} of{" "}
-            {running.answeredCount + (feedback ? 1 : 0)}
+            {exam
+              ? `Answered: ${running.answeredCount + (advancing ? 1 : 0)} of ${total}`
+              : `Correct so far: ${running.score + (feedback?.isCorrect ? 1 : 0)} of ${running.answeredCount + (feedback ? 1 : 0)}`}
           </p>
         </div>
         <ol className="mt-3 flex gap-1.5" aria-label="Progress">
@@ -327,7 +367,7 @@ function FocusMode({
             <li
               key={i}
               className={`h-1.5 flex-1 rounded-full ${
-                i < number - 1 || (i === number - 1 && feedback)
+                i < number - 1 || (i === number - 1 && (feedback ?? advancing))
                   ? "bg-brand"
                   : i === number - 1
                     ? "bg-brand/40"
@@ -347,7 +387,15 @@ function FocusMode({
         )}
 
         <div className="my-auto py-6">
-          {feedback ? (
+          {advancing ? (
+            <Card className="p-6 text-center">
+              <p className="text-ink text-lg font-bold">
+                {advancing === "finish"
+                  ? "Done! Getting your score…"
+                  : "Saved. Next question…"}
+              </p>
+            </Card>
+          ) : feedback ? (
             <FeedbackCard
               feedback={feedback}
               number={number}
@@ -367,6 +415,13 @@ function FocusMode({
               questionSeconds={questionSeconds}
               answer={actions.answer}
               onAnswered={(result, deadline) => {
+                if (exam) {
+                  // No answers during the Exam: straight on to the next one.
+                  setAdvancing(result.finished ? "finish" : "next");
+                  if (result.finished) router.refresh();
+                  else openNext();
+                  return;
+                }
                 // Practice: the next question opens right away.
                 if (!practice) setLockUntil(deadline);
                 setFeedback(result);
@@ -470,7 +525,7 @@ function QuestionCard({
     return () => clearInterval(timer);
   }, []);
 
-  const urgent = left <= 20;
+  const urgent = left <= Math.min(20, Math.ceil(questionSeconds / 3));
   return (
     <Card className="p-6">
       <div className="flex items-center justify-between gap-3">

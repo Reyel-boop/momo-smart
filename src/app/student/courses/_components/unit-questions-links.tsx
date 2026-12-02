@@ -7,7 +7,7 @@ import {
   ListIcon,
 } from "~/app/_components/icons";
 import { Card, CardHeader, Pill } from "~/app/_components/ui";
-import { EXAM_QUESTION_COUNT, examHref } from "~/lib/exam";
+import { EXAM_QUESTION_COUNT, examHref, reviewerHref } from "~/lib/exam";
 import type { RouterOutputs } from "~/trpc/react";
 
 type UnitQuiz = RouterOutputs["assessment"]["unitQuizzes"][number];
@@ -114,25 +114,35 @@ export function AllUnits({
   );
 }
 
-/** The course Reviewer (Telecommunications, Computer Programming). */
+/** The course Reviewer and Exam (Telecommunications, Computer Programming). */
 export function ExamCard({ courseId }: { courseId: string }) {
   return (
     <Card className="overflow-hidden">
       <div className="bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-4 text-white">
         <p className="text-xs font-black tracking-wide text-white/80 uppercase">
-          📚 Reviewer · Summative Test
+          📚 Reviewer & Exam · Summative Test
         </p>
         <p className="mt-1 text-sm text-white/90">
-          {EXAM_QUESTION_COUNT} questions from your summative test. Practice as
-          many times as you like and learn why each answer is right.
+          {EXAM_QUESTION_COUNT} questions from your summative test. Practice in
+          the Reviewer as many times as you like. The Exam opens when your
+          teacher says so: 15 seconds a question, one try.
         </p>
-        <Link
-          href={examHref(courseId)}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-black text-indigo-700 shadow hover:bg-white/90"
-        >
-          Open the Reviewer
-          <ArrowRightIcon className="size-4" />
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link
+            href={reviewerHref(courseId)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-black text-indigo-700 shadow hover:bg-white/90"
+          >
+            📚 Open the Reviewer
+            <ArrowRightIcon className="size-4" />
+          </Link>
+          <Link
+            href={examHref(courseId)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/60 px-4 py-2 text-sm font-black text-white hover:bg-white/10"
+          >
+            📝 Take the Exam
+            <ArrowRightIcon className="size-4" />
+          </Link>
+        </div>
       </div>
     </Card>
   );

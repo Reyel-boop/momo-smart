@@ -1,6 +1,6 @@
 /**
- * Which courses have a course Reviewer (safe for the browser). The questions
- * themselves stay on the server: src/server/demo/tle/reviewers.ts.
+ * Which courses have a course Reviewer and Exam (safe for the browser). The
+ * questions themselves stay on the server: src/server/demo/tle/reviewers.ts.
  */
 export const EXAM_QUESTION_COUNT = 50;
 
@@ -11,5 +11,7 @@ export function examKindOf(courseCode: string): "TEL" | "CP" | null {
   return null;
 }
 
-export const examHref = (courseId: string) =>
+export const reviewerHref = (courseId: string) =>
   `/student/courses/reviewer/${courseId}`;
+export const examHref = (courseId: string) =>
+  `/student/courses/exam/${courseId}`;

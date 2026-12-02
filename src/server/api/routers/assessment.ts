@@ -18,7 +18,8 @@ import {
   ensureUnitActivity,
 } from "~/server/lib/unit-activity";
 import {
-  EXAM_SECONDS,
+  EXAM_SETS,
+  examKindOfId,
   EXAM_WHERE,
   ensureExam,
   isExamId,
@@ -955,12 +956,17 @@ export const assessmentRouter = createTRPCRouter({
     }),
 
   /**
-   * The course Reviewer of the student's class in a course, made the first time
-   * it is opened. Null when the course has no Reviewer. Taken like the Unit
-   * Questions: one question at a time, with the answers shown after each.
+   * The course Reviewer or Exam of the student's class in a course, made the
+   * first time it is opened. Null when the course has none. Taken like the
+   * Unit Questions: one question at a time.
    */
   exam: studentProcedure
-    .input(z.object({ courseId: z.string() }))
+    .input(
+      z.object({
+        courseId: z.string(),
+        kind: z.enum(["reviewer", "exam"]).default("reviewer"),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const enrollment = await ctx.db.enrollment.findFirst({
         where: {
@@ -981,16 +987,18 @@ export const assessmentRouter = createTRPCRouter({
       });
       if (!enrollment) return null;
       const { section } = enrollment;
-      const examId = await ensureExam(ctx.db, {
-        id: section.id,
-        courseCode: section.course.code,
-      });
+      const examId = await ensureExam(
+        ctx.db,
+        { id: section.id, courseCode: section.course.code },
+        input.kind,
+      );
       if (!examId) return null;
 
       const exam = await ctx.db.assessment.findUniqueOrThrow({
         where: { id: examId },
         select: {
           id: true,
+          publishedAt: true,
           title: true,
           instructions: true,
           totalPoints: true,
@@ -1027,7 +1035,15 @@ export const assessmentRouter = createTRPCRouter({
       return {
         ...rest,
         course: section.course,
-        ...focusState(questions, attempts, exam.maxAttempts, EXAM_SECONDS),
+        kind: input.kind,
+        // An Exam is closed until the teacher opens it.
+        open: exam.publishedAt !== null,
+        ...focusState(
+          questions,
+          attempts,
+          exam.maxAttempts,
+          EXAM_SETS[input.kind].seconds,
+        ),
       };
     }),
 
@@ -1056,7 +1072,13 @@ export const assessmentRouter = createTRPCRouter({
         },
       });
       if (!quiz) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Quiz not found." });
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message:
+            examKindOfId(input.assessmentId) === "exam"
+              ? "The Exam is not open yet. Your teacher will open it."
+              : "Quiz not found.",
+        });
       }
       await assertEnrolled(ctx.db, ctx.session.user, quiz.sectionId);
 
@@ -1199,7 +1221,7 @@ export const assessmentRouter = createTRPCRouter({
               }
             : {
                 lastAutosaveAt: null,
-                // The Reviewer is practice: the next question opens at once.
+                // Reviewer and Exam: the next question opens at once.
                 nextQuestionAt: isExamId(attempt.assessment.id)
                   ? null
                   : new Date(openedAt.getTime() + seconds * 1000),
@@ -1236,6 +1258,71 @@ export const assessmentRouter = createTRPCRouter({
     }),
 
   // --- Teacher side ---------------------------------------------------------
+
+  /**
+   * The course Exam of each of the teacher's sections: whether it is open
+   * and how many students have taken it. Null when the course has no Exam.
+   */
+  examStatus: teacherProcedure
+    .input(z.object({ sectionIds: z.array(z.string()).max(50) }))
+    .query(async ({ ctx, input }) => {
+      const status = [];
+      for (const sectionId of input.sectionIds) {
+        await assertTeachesSection(ctx.db, ctx.session.user, sectionId);
+        const section = await ctx.db.section.findUniqueOrThrow({
+          where: { id: sectionId },
+          select: { course: { select: { code: true } } },
+        });
+        const id = await ensureExam(
+          ctx.db,
+          { id: sectionId, courseCode: section.course.code },
+          "exam",
+        );
+        if (!id) continue;
+        const exam = await ctx.db.assessment.findUniqueOrThrow({
+          where: { id },
+          select: {
+            publishedAt: true,
+            attempts: { select: { status: true } },
+          },
+        });
+        status.push({
+          sectionId,
+          open: exam.publishedAt !== null,
+          finished: exam.attempts.filter((a) => a.status === "GRADED").length,
+          taking: exam.attempts.filter((a) => a.status === "IN_PROGRESS")
+            .length,
+        });
+      }
+      return status;
+    }),
+
+  /** Opens or closes a section's course Exam for its students. */
+  setExamOpen: teacherProcedure
+    .input(z.object({ sectionId: z.string(), open: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const section = await ctx.db.section.findUniqueOrThrow({
+        where: { id: input.sectionId },
+        select: { course: { select: { code: true } } },
+      });
+      const id = await ensureExam(
+        ctx.db,
+        { id: input.sectionId, courseCode: section.course.code },
+        "exam",
+      );
+      if (!id) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This course has no Exam.",
+        });
+      }
+      await ctx.db.assessment.update({
+        where: { id },
+        data: { publishedAt: input.open ? new Date() : null },
+      });
+      return { open: input.open };
+    }),
 
   create: teacherProcedure
     .input(
@@ -1777,8 +1864,10 @@ function focusState<Q extends FocusQuestion>(
 }
 
 /** Seconds each question of this assessment gets: Unit Questions or Reviewer. */
-const secondsFor = (assessmentId: string) =>
-  isExamId(assessmentId) ? EXAM_SECONDS : QUESTION_SECONDS;
+const secondsFor = (assessmentId: string) => {
+  const kind = examKindOfId(assessmentId);
+  return kind ? EXAM_SETS[kind].seconds : QUESTION_SECONDS;
+};
 
 /** Unit Questions or a course Reviewer: the sets taken one question at a time. */
 const FOCUS_SETS = {

@@ -1,49 +1,78 @@
 /**
- * The course Reviewer: one per class, for TLE – ICT Telecommunications and
- * Computer Programming. It holds the 50 items of the teacher's End-of-Term
- * summative test, for practice before the paper test. It is taken like the
- * Unit Questions (one question at a time, in focus mode), with unlimited
- * tries, no waiting between questions, and the answers shown after each.
+ * The course Reviewer and Exam, one of each per class, for TLE – ICT
+ * Telecommunications and Computer Programming. Both hold the same 50 items
+ * of the teacher's End-of-Term summative test and are taken one question at
+ * a time, in focus mode:
  *
- * (In code it is still called the "exam": it replaced the earlier Bloom's
- * Exam. Those old `exam-…` rows are kept in the database but no longer
- * shown.)
+ *  - Reviewer: practice. 90 seconds a question, the answer and the reason
+ *    shown after each, unlimited tries, open to everyone.
+ *  - Exam: 15 seconds a question; when time runs out the item is skipped
+ *    (counted wrong). No answers shown until the end, one try, and closed
+ *    until the teacher opens it (publishedAt).
  *
- * A class's Reviewer is made the first time someone opens it. Its id is
- * fixed (`reviewer-<section id>`), so it is easy to find and can never be
- * made twice.
+ * Each is made the first time someone opens it, with a fixed id
+ * (`reviewer-<section id>`, `summative-<section id>`), so it can never be
+ * made twice. (Old `exam-…` rows, from an earlier Bloom's Exam, are kept in
+ * the database but no longer shown.)
  */
 import { randomUUID } from "node:crypto";
 
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 import { reviewerForCourse } from "../demo/tle/reviewers";
 
-export const EXAM_PREFIX = "reviewer-";
-/** Prisma filter for Reviewers only. */
-export const EXAM_WHERE = { id: { startsWith: EXAM_PREFIX } } as const;
-/** The test items are long, so each gets a minute and a half. */
-export const EXAM_SECONDS = 90;
-/** Practice: as many tries as the student likes. */
-export const EXAM_TRIES = 1000;
-export const examIdFor = (sectionId: string) => `${EXAM_PREFIX}${sectionId}`;
-export const isExamId = (id: string) => id.startsWith(EXAM_PREFIX);
+export const EXAM_SETS = {
+  reviewer: {
+    prefix: "reviewer-",
+    title: "Reviewer",
+    seconds: 90,
+    tries: 1000,
+    instructions:
+      "Practice for the summative test: 50 questions, one at a time. Read each one carefully and pick the best answer, then read why it is right. Try as many times as you like; your best score is saved.",
+  },
+  exam: {
+    prefix: "summative-",
+    title: "Exam",
+    seconds: 15,
+    tries: 1,
+    instructions:
+      "The summative test: 50 questions, one at a time, 15 seconds each. If time runs out, the question is skipped and counts as wrong. You have one try.",
+  },
+} as const;
+export type ExamKind = keyof typeof EXAM_SETS;
+
+/** Prisma filter for Reviewers and Exams. */
+export const EXAM_WHERE = {
+  OR: Object.values(EXAM_SETS).map((set) => ({
+    id: { startsWith: set.prefix },
+  })),
+};
+export const examIdFor = (sectionId: string, kind: ExamKind = "reviewer") =>
+  `${EXAM_SETS[kind].prefix}${sectionId}`;
+/** Which set an assessment id is, or null for anything else. */
+export const examKindOfId = (id: string): ExamKind | null =>
+  id.startsWith(EXAM_SETS.exam.prefix)
+    ? "exam"
+    : id.startsWith(EXAM_SETS.reviewer.prefix)
+      ? "reviewer"
+      : null;
+export const isExamId = (id: string) => examKindOfId(id) !== null;
 
 const LABELS = ["A", "B", "C", "D"];
 
-export const EXAM_INSTRUCTIONS =
-  "Practice for the summative test: 50 questions, one at a time. Read each one carefully and pick the best answer, then read why it is right. Try as many times as you like; your best score is saved.";
-
 /**
- * The class's Exam id, making the Exam first if the course has one and the
- * class doesn't yet. Null when the course has no Exam.
+ * The class's Reviewer or Exam id, making it first if the course has one and
+ * the class doesn't yet. Null when the course has none. A new Exam starts
+ * closed; a Reviewer starts open.
  */
 export async function ensureExam(
   db: PrismaClient,
   section: { id: string; courseCode: string },
+  kind: ExamKind = "reviewer",
 ): Promise<string | null> {
   const items = reviewerForCourse(section.courseCode);
   if (!items) return null;
-  const id = examIdFor(section.id);
+  const set = EXAM_SETS[kind];
+  const id = examIdFor(section.id, kind);
   const found = await db.assessment.findUnique({
     where: { id },
     select: { id: true },
@@ -73,17 +102,17 @@ export async function ensureExam(
       data: {
         id,
         sectionId: section.id,
-        title: "Reviewer",
-        instructions: EXAM_INSTRUCTIONS,
+        title: set.title,
+        instructions: set.instructions,
         totalPoints: items.length,
-        maxAttempts: EXAM_TRIES,
+        maxAttempts: set.tries,
         allowScratchpad: false,
-        publishedAt: new Date(),
+        publishedAt: kind === "exam" ? null : new Date(),
         questions: { create: questions },
       },
     });
   } catch (error) {
-    // Made at the same moment by another request: that one is the Exam.
+    // Made at the same moment by another request: that one is it.
     const again = await db.assessment.findUnique({
       where: { id },
       select: { id: true },
@@ -124,7 +153,7 @@ type ExamQuestion = {
 };
 
 /**
- * One student's own order of the Reviewer, fixed for their try (`seed` is
+ * One student's own order of the Reviewer or Exam, fixed for their try (`seed` is
  * the try's id, so reloading shows the same thing): the questions and each
  * question's choices are shuffled, and the choices lettered A–D as shown.
  * Question and option ids never change, so scoring works the same.

@@ -31,6 +31,7 @@ export async function sectionProgressOf(
     attendance,
     totals,
     exam,
+    summative,
     course,
   ] = await Promise.all([
     db.enrollment.findMany({
@@ -97,6 +98,16 @@ export async function sectionProgressOf(
         },
       },
     }),
+    // The course Exam (one try), once the teacher has made or opened it.
+    db.assessment.findUnique({
+      where: { id: examIdFor(section.id, "exam") },
+      select: {
+        attempts: {
+          where: { status: "GRADED" },
+          select: { studentId: true, totalScore: true },
+        },
+      },
+    }),
     db.course.findUnique({
       where: { id: section.courseId },
       select: { code: true },
@@ -123,6 +134,9 @@ export async function sectionProgressOf(
     attendanceOf.set(row.studentId, cur);
   }
 
+  const summativeScore = new Map(
+    (summative?.attempts ?? []).map((a) => [a.studentId, a.totalScore ?? 0]),
+  );
   const examScore = new Map<string, number>();
   for (const a of exam?.attempts ?? []) {
     const score = a.totalScore ?? 0;
@@ -173,6 +187,7 @@ export async function sectionProgressOf(
       lessonsPercent: Math.round(e.syllabusPercent ?? 0),
       unitsDone: unitsDone.get(id)?.size ?? 0,
       examScore: examScore.get(id) ?? null,
+      summativeScore: summativeScore.get(id) ?? null,
       due,
       handedIn,
       missing,

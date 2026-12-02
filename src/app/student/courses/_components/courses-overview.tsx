@@ -9,7 +9,12 @@ import {
 } from "~/app/_components/icons";
 import { Card, EmptyState } from "~/app/_components/ui";
 import { courseTone, teacherFullName } from "~/app/student/_components/format";
-import { EXAM_QUESTION_COUNT, examHref, examKindOf } from "~/lib/exam";
+import {
+  EXAM_QUESTION_COUNT,
+  examHref,
+  examKindOf,
+  reviewerHref,
+} from "~/lib/exam";
 import { api } from "~/trpc/server";
 import type { RouterOutputs } from "~/trpc/react";
 import { JoinClass } from "./join-class";
@@ -191,23 +196,42 @@ function CourseCard({
         )}
 
         {examKindOf(section.course.code) && (
-          <Link
-            href={examHref(section.course.id)}
-            className="mt-2 flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-white transition hover:brightness-110"
-          >
-            <span className="text-lg" aria-hidden="true">
-              📚
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold tracking-wide text-white/70 uppercase">
-                Reviewer · {EXAM_QUESTION_COUNT} questions
+          <>
+            <Link
+              href={reviewerHref(section.course.id)}
+              className="mt-2 flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-white transition hover:brightness-110"
+            >
+              <span className="text-lg" aria-hidden="true">
+                📚
               </span>
-              <span className="block text-sm font-bold">
-                Practice for the summative test
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-bold tracking-wide text-white/70 uppercase">
+                  Reviewer · {EXAM_QUESTION_COUNT} questions
+                </span>
+                <span className="block text-sm font-bold">
+                  Practice for the summative test
+                </span>
               </span>
-            </span>
-            <ChevronRightIcon className="size-4 shrink-0" />
-          </Link>
+              <ChevronRightIcon className="size-4 shrink-0" />
+            </Link>
+            <Link
+              href={examHref(section.course.id)}
+              className="mt-2 flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-900 transition hover:bg-indigo-100"
+            >
+              <span className="text-lg" aria-hidden="true">
+                📝
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-bold tracking-wide text-indigo-700/70 uppercase">
+                  Exam · {EXAM_QUESTION_COUNT} questions · 15 s each
+                </span>
+                <span className="block text-sm font-bold">
+                  Take the Exam (when your teacher opens it)
+                </span>
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0" />
+            </Link>
+          </>
         )}
       </div>
 

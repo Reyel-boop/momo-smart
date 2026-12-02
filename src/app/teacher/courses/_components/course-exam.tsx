@@ -3,13 +3,14 @@ import Link from "next/link";
 import { ArrowRightIcon } from "~/app/_components/icons";
 import { Card } from "~/app/_components/ui";
 import { reviewerForCourse } from "~/server/demo/tle/reviewers";
+import { ExamSwitch } from "./exam-switch";
 
 const LABELS = ["A", "B", "C", "D"];
 
 /**
- * The course Reviewer (Telecommunications, Computer Programming) for the
- * teacher: where students find it, where the scores are, and all 50 items
- * of the summative test with their answers.
+ * The course Reviewer and Exam (Telecommunications, Computer Programming)
+ * for the teacher: where students find them, the Exam's open/close switch,
+ * where the scores are, and all 50 items with their answers.
  */
 export function CourseExam({
   courseCode,
@@ -25,8 +26,8 @@ export function CourseExam({
     <Card className="overflow-hidden">
       <div className="bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-5 text-white">
         <p className="text-xs font-black tracking-wide text-white/80 uppercase">
-          📚 Reviewer · {items.length} items from the End-of-Term 1 Summative
-          Test
+          📚 Reviewer & 📝 Exam · {items.length} items from the End-of-Term 1
+          Summative Test
         </p>
         <p className="mt-1 max-w-3xl text-sm text-white/90">
           Your students find it on their <b>Courses</b> page: the purple{" "}
@@ -36,9 +37,16 @@ export function CourseExam({
           best score shows on Class Progress.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
-          🔀 Each try shuffles the order of the questions and of the choices, so
-          students learn the answers, not the letters.
+          📝 The <b>Exam</b> has the same items: <b>15 seconds</b> a question
+          (when time runs out the item is skipped and counts as wrong), no
+          answers shown until the end, and <b>one try</b>. It stays closed until
+          you open it below.
         </p>
+        <p className="mt-2 max-w-3xl text-sm text-white/90">
+          🔀 Every try shuffles the order of the questions and of the choices,
+          so seatmates don&apos;t see the same screen.
+        </p>
+        {sections.length > 0 && <ExamSwitch sections={sections} />}
         {sections.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-2">
             {sections.map((section) => (
@@ -47,7 +55,7 @@ export function CourseExam({
                 href={`/teacher/progress?section=${section.id}`}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-black text-indigo-700 shadow hover:bg-white/90"
               >
-                {section.code}: Reviewer scores
+                {section.code}: Reviewer & Exam scores
                 <ArrowRightIcon className="size-4" />
               </Link>
             ))}
@@ -55,7 +63,7 @@ export function CourseExam({
         ) : (
           <p className="mt-3 text-xs text-white/70">
             Start teaching this course to a section and its students get the
-            Reviewer.
+            Reviewer and the Exam.
           </p>
         )}
       </div>
