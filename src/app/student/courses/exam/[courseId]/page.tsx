@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 
 import { ChevronRightIcon } from "~/app/_components/icons";
 import { Card, Pill } from "~/app/_components/ui";
-import { reviewerHref } from "~/lib/exam";
+import { EXAM_MINUTES, reviewerHref } from "~/lib/exam";
 import { api } from "~/trpc/server";
+import { ExamForm } from "../../_components/exam-form";
 import { UnitQuestionsForm } from "../../_components/unit-questions-form";
 
 export const metadata: Metadata = { title: "Exam · Momo Smart" };
@@ -13,7 +14,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * A course's Exam (Telecommunications, Computer Programming): the summative
- * test items, 45 seconds each, one try, open when the teacher opens it.
+ * test items in 50 minutes (skip, go back, submit all at once), one try,
+ * open when the teacher opens it.
  */
 export default async function ExamPage({
   params,
@@ -66,7 +68,7 @@ export default async function ExamPage({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <Pill tone="blue">
-              {exam.questionCount} questions · {exam.questionSeconds} s each
+              {exam.questionCount} questions · {EXAM_MINUTES} minutes
             </Pill>
             {exam.sample && <Pill tone="violet">🧪 Sample student</Pill>}
             {exam.bestScore !== null ? (
@@ -83,13 +85,23 @@ export default async function ExamPage({
       </Card>
 
       {available ? (
-        <UnitQuestionsForm
-          quiz={exam}
-          courseHref={courseHref}
-          exam
-          // A sample student (LRN 999…) may take it again and again.
-          practice={exam.sample}
-        />
+        exam.examRun || !exam.latest ? (
+          <ExamForm
+            assessmentId={exam.id}
+            questionCount={exam.questionCount}
+            minutes={EXAM_MINUTES}
+            sample={exam.sample}
+            run={exam.examRun}
+          />
+        ) : (
+          // Finished: the score and every answer with its reason.
+          <UnitQuestionsForm
+            quiz={exam}
+            courseHref={courseHref}
+            // A sample student (LRN 999…) may take it again and again.
+            practice={exam.sample}
+          />
+        )
       ) : (
         <Card className="p-6">
           <p className="text-3xl" aria-hidden="true">

@@ -37,10 +37,11 @@ export function CourseExam({
           best score shows on Class Progress.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
-          📝 The <b>Exam</b> has the same items: <b>45 seconds</b> a question
-          (when time runs out the item is skipped and counts as wrong), no
-          answers shown until the end, and <b>one try</b>. It stays closed until
-          you open it below.
+          📝 The <b>Exam</b> has the same items: <b>50 minutes</b> for all 50.
+          Students can skip a question, go back to it, and change answers while
+          time is left, then <b>submit all at once</b> (at 50 minutes it is
+          submitted for them). No answers are shown until it is submitted, and
+          it is <b>one try</b>. It stays closed until you open it below.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
           🔀 Every try shuffles the order of the questions and of the choices,

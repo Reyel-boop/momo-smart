@@ -18,6 +18,8 @@ import {
   ensureUnitActivity,
 } from "~/server/lib/unit-activity";
 import {
+  EXAM_GRACE_SECONDS,
+  EXAM_MINUTES,
   EXAM_SETS,
   SAMPLE_EXAM_TRIES,
   examKindOfId,
@@ -995,6 +997,21 @@ export const assessmentRouter = createTRPCRouter({
         input.kind,
       );
       if (!examId) return null;
+      // An Exam whose 50 minutes are up is submitted with what was saved.
+      if (input.kind === "exam") {
+        const late = await ctx.db.assessmentAttempt.findMany({
+          where: {
+            assessmentId: examId,
+            studentId: ctx.studentId,
+            status: "IN_PROGRESS",
+            expiresAt: {
+              lt: new Date(Date.now() - EXAM_GRACE_SECONDS * 1000),
+            },
+          },
+          select: { id: true },
+        });
+        for (const attempt of late) await finishExamAttempt(ctx.db, attempt.id);
+      }
 
       const exam = await ctx.db.assessment.findUniqueOrThrow({
         where: { id: examId },
@@ -1038,22 +1055,59 @@ export const assessmentRouter = createTRPCRouter({
         attempts.find((a) => a.status === "GRADED")
       )?.id;
       const questions = tryId ? personalizeExam(canonical, tryId) : canonical;
+      // The running Exam try: every question (no answers), what is saved so
+      // far, and the time left on the whole test.
+      const runningTry = attempts.find((a) => a.status === "IN_PROGRESS");
+      const examRun =
+        input.kind === "exam" && runningTry
+          ? {
+              attemptId: runningTry.id,
+              questions: questions.map((q) => ({
+                id: q.id,
+                prompt: q.prompt,
+                options: q.options.map(({ id, label, text }) => ({
+                  id,
+                  label,
+                  text,
+                })),
+              })),
+              answers: Object.fromEntries(
+                runningTry.responses
+                  .filter((r) => r.selectedOptionIds[0])
+                  .map((r) => [r.questionId, r.selectedOptionIds[0]!]),
+              ),
+              secondsLeft: runningTry.expiresAt
+                ? Math.max(
+                    0,
+                    Math.floor(
+                      (runningTry.expiresAt.getTime() - Date.now()) / 1000,
+                    ),
+                  )
+                : EXAM_MINUTES * 60,
+              minutes: EXAM_MINUTES,
+              focusLosses: runningTry._count.proctorEvents,
+            }
+          : null;
+      const state = focusState(
+        questions,
+        attempts,
+        maxAttempts,
+        EXAM_SETS[input.kind].seconds,
+      );
       return {
         ...rest,
         course: section.course,
         kind: input.kind,
+        examRun,
         // Always the current wording (older rows saved an earlier time limit).
         instructions: EXAM_SETS[input.kind].instructions,
         maxAttempts,
         sample,
         // An Exam is closed until the teacher opens it.
         open: exam.publishedAt !== null || sample,
-        ...focusState(
-          questions,
-          attempts,
-          maxAttempts,
-          EXAM_SETS[input.kind].seconds,
-        ),
+        ...state,
+        // Never the answers while an Exam try is running.
+        questions: examRun ? [] : state.questions,
       };
     }),
 
@@ -1112,6 +1166,11 @@ export const assessmentRouter = createTRPCRouter({
           studentId: ctx.studentId,
           attempt: quiz.attempts.length + 1,
           status: "IN_PROGRESS",
+          // The Exam: one clock for the whole test.
+          expiresAt:
+            examKindOfId(quiz.id) === "exam"
+              ? new Date(Date.now() + EXAM_MINUTES * 60 * 1000)
+              : null,
         },
         select: { id: true },
       });
@@ -1132,6 +1191,12 @@ export const assessmentRouter = createTRPCRouter({
         ctx.studentId,
         input.attemptId,
       );
+      if (examKindOfId(attempt.assessment.id) === "exam") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "The Exam is answered on its own page.",
+        });
+      }
       if (!attempt.lastAutosaveAt) {
         const wait = attempt.nextQuestionAt
           ? attempt.nextQuestionAt.getTime() - Date.now()
@@ -1170,6 +1235,12 @@ export const assessmentRouter = createTRPCRouter({
         ctx.studentId,
         input.attemptId,
       );
+      if (examKindOfId(attempt.assessment.id) === "exam") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "The Exam is answered on its own page.",
+        });
+      }
       const openedAt = attempt.lastAutosaveAt;
       if (!openedAt) {
         throw new TRPCError({
@@ -1255,6 +1326,83 @@ export const assessmentRouter = createTRPCRouter({
         score: round(earned, 2),
         totalPoints: attempt.assessment.totalPoints,
       };
+    }),
+
+  /**
+   * Saves (or clears) the student's answer to one Exam question. Answers can
+   * be changed until the try is submitted or the time is up.
+   */
+  saveExamAnswer: studentProcedure
+    .input(
+      z.object({
+        attemptId: z.string(),
+        questionId: z.string(),
+        optionId: z.string().nullable(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await runningExamAttempt(
+        ctx.db,
+        ctx.studentId,
+        input.attemptId,
+      );
+      const question = await ctx.db.question.findFirst({
+        where: { id: input.questionId, assessmentId: attempt.assessmentId },
+        select: { id: true, options: { select: { id: true } } },
+      });
+      if (
+        !question ||
+        (input.optionId &&
+          !question.options.some((o) => o.id === input.optionId))
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "That answer does not belong to this Exam.",
+        });
+      }
+      const selectedOptionIds = input.optionId ? [input.optionId] : [];
+      await ctx.db.questionResponse.upsert({
+        where: {
+          attemptId_questionId: {
+            attemptId: attempt.id,
+            questionId: question.id,
+          },
+        },
+        create: {
+          attemptId: attempt.id,
+          questionId: question.id,
+          selectedOptionIds,
+          isAnswered: Boolean(input.optionId),
+          answeredAt: new Date(),
+        },
+        update: {
+          selectedOptionIds,
+          isAnswered: Boolean(input.optionId),
+          answeredAt: new Date(),
+        },
+      });
+      return { ok: true };
+    }),
+
+  /** Submits the whole Exam try: every saved answer is checked at once. */
+  submitExam: studentProcedure
+    .input(z.object({ attemptId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await ctx.db.assessmentAttempt.findFirst({
+        where: {
+          id: input.attemptId,
+          studentId: ctx.studentId,
+          assessment: { id: { startsWith: EXAM_SETS.exam.prefix } },
+        },
+        select: { id: true, status: true, totalScore: true },
+      });
+      if (!attempt) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Try not found." });
+      }
+      if (attempt.status !== "IN_PROGRESS") {
+        return { score: attempt.totalScore ?? 0 };
+      }
+      return finishExamAttempt(ctx.db, attempt.id);
     }),
 
   /** Logs the student leaving the quiz screen (another tab or window). */
@@ -1777,6 +1925,7 @@ const FOCUS_ATTEMPT_SELECT = {
   submittedAt: true,
   lastAutosaveAt: true,
   nextQuestionAt: true,
+  expiresAt: true,
   responses: {
     select: {
       questionId: true,
@@ -1950,4 +2099,110 @@ async function runningUnitAttempt(
     });
   }
   return attempt;
+}
+
+/** The student's running Exam try, still within its time. */
+async function runningExamAttempt(
+  db: PrismaClient,
+  studentId: string,
+  attemptId: string,
+) {
+  const attempt = await db.assessmentAttempt.findFirst({
+    where: {
+      id: attemptId,
+      studentId,
+      assessment: { id: { startsWith: EXAM_SETS.exam.prefix } },
+    },
+    select: { id: true, assessmentId: true, status: true, expiresAt: true },
+  });
+  if (!attempt) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Try not found." });
+  }
+  if (attempt.status !== "IN_PROGRESS") {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: "This Exam is already submitted.",
+    });
+  }
+  if (
+    attempt.expiresAt &&
+    Date.now() > attempt.expiresAt.getTime() + EXAM_GRACE_SECONDS * 1000
+  ) {
+    await finishExamAttempt(db, attempt.id);
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Time is up. Your saved answers were submitted.",
+    });
+  }
+  return attempt;
+}
+
+/**
+ * Checks every saved answer of an Exam try and finishes it. Questions with
+ * no answer count as wrong. Safe to call twice.
+ */
+async function finishExamAttempt(db: PrismaClient, attemptId: string) {
+  const attempt = await db.assessmentAttempt.findUniqueOrThrow({
+    where: { id: attemptId },
+    select: {
+      id: true,
+      status: true,
+      totalScore: true,
+      responses: { select: { questionId: true, selectedOptionIds: true } },
+      assessment: {
+        select: {
+          questions: {
+            select: {
+              id: true,
+              points: true,
+              options: { where: { isCorrect: true }, select: { id: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (attempt.status !== "IN_PROGRESS") {
+    return { score: attempt.totalScore ?? 0 };
+  }
+  const saved = new Map(
+    attempt.responses.map((r) => [r.questionId, r.selectedOptionIds[0]]),
+  );
+  let score = 0;
+  const writes = attempt.assessment.questions.map((question) => {
+    const chosen = saved.get(question.id);
+    const isCorrect = !!chosen && question.options.some((o) => o.id === chosen);
+    const points = isCorrect ? question.points : 0;
+    score += points;
+    return db.questionResponse.upsert({
+      where: {
+        attemptId_questionId: { attemptId, questionId: question.id },
+      },
+      create: {
+        attemptId,
+        questionId: question.id,
+        selectedOptionIds: [],
+        isAnswered: false,
+        isCorrect: false,
+        pointsAwarded: 0,
+      },
+      update: { isCorrect, pointsAwarded: points },
+    });
+  });
+  const now = new Date();
+  // Only finish it if no other request finished it first.
+  await db.$transaction([
+    ...writes,
+    db.assessmentAttempt.updateMany({
+      where: { id: attemptId, status: "IN_PROGRESS" },
+      data: {
+        status: "GRADED",
+        submittedAt: now,
+        lastAutosaveAt: null,
+        autoScore: round(score, 2),
+        totalScore: round(score, 2),
+      },
+    }),
+  ]);
+  return { score: round(score, 2) };
 }
