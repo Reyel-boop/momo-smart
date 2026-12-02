@@ -41,7 +41,10 @@ export function CourseExam({
           Students can skip a question, go back to it, and change answers while
           time is left, then <b>submit all at once</b> (at 50 minutes it is
           submitted for them). Students see only their score, never the answers,
-          and it is <b>one try</b>. It stays closed until you open it below.
+          and it is <b>one try</b>. Leaving Momo during the Exam (switching
+          apps, minimizing) gives a warning; the 3rd time it is submitted, and
+          Class Progress shows how many times each student left. It stays closed
+          until you open it below.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
           🔀 Every try shuffles the order of the questions and of the choices,

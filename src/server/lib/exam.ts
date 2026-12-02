@@ -47,6 +47,11 @@ export type ExamKind = keyof typeof EXAM_SETS;
 export { EXAM_MINUTES } from "../../lib/exam";
 /** Allowance for network delay before a late save stops counting. */
 export const EXAM_GRACE_SECONDS = 10;
+/**
+ * Leaving the Exam screen (another app, tab, or minimizing) is not allowed:
+ * a warning each time, and on this many times the Exam is submitted.
+ */
+export const EXAM_MAX_LEAVES = 3;
 
 /** Prisma filter for Reviewers and Exams. */
 export const EXAM_WHERE = {

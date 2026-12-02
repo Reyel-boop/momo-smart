@@ -104,7 +104,14 @@ export async function sectionProgressOf(
       select: {
         attempts: {
           where: { status: "GRADED" },
-          select: { studentId: true, totalScore: true },
+          select: {
+            studentId: true,
+            totalScore: true,
+            // times the student left the Exam screen
+            _count: {
+              select: { proctorEvents: { where: { type: "TAB_SWITCH" } } },
+            },
+          },
         },
       },
     }),
@@ -136,6 +143,12 @@ export async function sectionProgressOf(
 
   const summativeScore = new Map(
     (summative?.attempts ?? []).map((a) => [a.studentId, a.totalScore ?? 0]),
+  );
+  const summativeLeaves = new Map(
+    (summative?.attempts ?? []).map((a) => [
+      a.studentId,
+      a._count.proctorEvents,
+    ]),
   );
   const examScore = new Map<string, number>();
   for (const a of exam?.attempts ?? []) {
@@ -188,6 +201,7 @@ export async function sectionProgressOf(
       unitsDone: unitsDone.get(id)?.size ?? 0,
       examScore: examScore.get(id) ?? null,
       summativeScore: summativeScore.get(id) ?? null,
+      summativeLeaves: summativeLeaves.get(id) ?? 0,
       due,
       handedIn,
       missing,

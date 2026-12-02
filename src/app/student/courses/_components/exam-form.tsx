@@ -20,7 +20,22 @@ export type ExamRun = {
   secondsLeft: number;
   minutes: number;
   focusLosses: number;
+  /** Leaving the screen this many times submits the Exam. */
+  maxLeaves: number;
 };
+
+/** Full screen where the device allows it (not on iPhone). */
+function enterFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) {
+    el.requestFullscreen().catch(() => undefined);
+  }
+}
+function exitFullscreen() {
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => undefined);
+  }
+}
 
 const mmss = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -94,8 +109,10 @@ function StartExam({
           your score.
         </li>
         <li>
-          Stay on this screen. Leaving it (another tab or app) is recorded and
-          your teacher can see it.
+          <b>Don&apos;t leave Momo</b> while taking the Exam: no switching apps
+          or tabs, no minimizing, no turning off the screen. Each time you
+          leave, you get a warning and your teacher sees it. The 3rd time, your
+          Exam is submitted right away.
         </li>
         <li>
           {sample
@@ -108,7 +125,10 @@ function StartExam({
       )}
       <button
         type="button"
-        onClick={() => start.mutate({ assessmentId })}
+        onClick={() => {
+          enterFullscreen();
+          start.mutate({ assessmentId });
+        }}
         disabled={start.isPending}
         className="bg-brand mt-5 rounded-xl px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50"
       >
@@ -138,7 +158,19 @@ function RunningExam({ run }: { run: ExamRun }) {
       router.refresh();
     },
   });
-  const focusLoss = api.assessment.reportUnitQuizFocusLoss.useMutation();
+  // Leaving the screen: a warning that blocks the Exam until the student
+  // comes back; on the last allowed time the Exam is submitted.
+  const [warning, setWarning] = useState<number | null>(null);
+  const leave = api.assessment.reportExamLeave.useMutation({
+    onSuccess: (result) => {
+      setFocusLosses(result.leaves);
+      if (result.submitted) router.refresh();
+      else setWarning(result.leaves);
+    },
+    onError: () => router.refresh(),
+  });
+
+  useEffect(() => () => exitFullscreen(), []);
 
   // The whole-test clock; at zero the saved answers are submitted.
   const submitRef = useRef(() => submit.mutate({ attemptId: run.attemptId }));
@@ -165,8 +197,8 @@ function RunningExam({ run }: { run: ExamRun }) {
   useEffect(() => {
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
-      setFocusLosses((n) => n + 1);
-      focusLoss.mutate({ attemptId: run.attemptId });
+      setWarning((n) => n ?? focusLosses + 1);
+      leave.mutate({ attemptId: run.attemptId });
     };
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     document.addEventListener("visibilitychange", onHide);
@@ -249,9 +281,55 @@ function RunningExam({ run }: { run: ExamRun }) {
             role="status"
             className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800"
           >
-            You left the Exam screen {focusLosses} time
-            {focusLosses === 1 ? "" : "s"}. Your teacher can see this.
+            ⚠ You left the Exam screen {focusLosses} of {run.maxLeaves} times.
+            At {run.maxLeaves}, your Exam is submitted. Your teacher can see
+            this.
           </p>
+        )}
+        {warning !== null && (
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="leave-title"
+            className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/80 p-4"
+          >
+            <Card className="max-w-md p-6 text-center">
+              <p className="text-4xl" aria-hidden="true">
+                🚫
+              </p>
+              <h2
+                id="leave-title"
+                className="mt-2 text-xl font-extrabold text-rose-700"
+              >
+                Don&apos;t leave the Exam!
+              </h2>
+              <p className="text-ink mt-2 text-sm">
+                You left Momo during the Exam (
+                <b>
+                  {warning} of {run.maxLeaves}
+                </b>
+                ). Leaving, switching apps or minimizing is not allowed.
+              </p>
+              <p className="mt-2 text-sm font-bold text-rose-700">
+                {run.maxLeaves - warning <= 1
+                  ? "If you leave one more time, your Exam will be submitted right away."
+                  : `If you leave ${run.maxLeaves - warning} more times, your Exam will be submitted.`}
+              </p>
+              <p className="text-muted mt-2 text-xs">
+                The clock kept running while you were away.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  enterFullscreen();
+                  setWarning(null);
+                }}
+                className="bg-brand mt-5 w-full rounded-xl px-5 py-3 text-sm font-bold text-white hover:opacity-90"
+              >
+                I understand, back to the Exam
+              </button>
+            </Card>
+          </div>
         )}
 
         {/* the question */}

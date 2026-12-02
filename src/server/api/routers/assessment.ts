@@ -19,6 +19,7 @@ import {
 } from "~/server/lib/unit-activity";
 import {
   EXAM_GRACE_SECONDS,
+  EXAM_MAX_LEAVES,
   EXAM_MINUTES,
   EXAM_SETS,
   SAMPLE_EXAM_TRIES,
@@ -1086,6 +1087,7 @@ export const assessmentRouter = createTRPCRouter({
                 : EXAM_MINUTES * 60,
               minutes: EXAM_MINUTES,
               focusLosses: runningTry._count.proctorEvents,
+              maxLeaves: EXAM_MAX_LEAVES,
             }
           : null;
       const state = focusState(
@@ -1423,6 +1425,29 @@ export const assessmentRouter = createTRPCRouter({
         data: { attemptId: attempt.id, type: "TAB_SWITCH" },
       });
       return { ok: true };
+    }),
+
+  /**
+   * Logs the student leaving the Exam screen (another app or tab, or
+   * minimizing). On the EXAM_MAX_LEAVES-th time the Exam is submitted.
+   */
+  reportExamLeave: studentProcedure
+    .input(z.object({ attemptId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const attempt = await runningExamAttempt(
+        ctx.db,
+        ctx.studentId,
+        input.attemptId,
+      );
+      await ctx.db.proctorEvent.create({
+        data: { attemptId: attempt.id, type: "TAB_SWITCH" },
+      });
+      const leaves = await ctx.db.proctorEvent.count({
+        where: { attemptId: attempt.id, type: "TAB_SWITCH" },
+      });
+      const submitted = leaves >= EXAM_MAX_LEAVES;
+      if (submitted) await finishExamAttempt(ctx.db, attempt.id);
+      return { leaves, max: EXAM_MAX_LEAVES, submitted };
     }),
 
   // --- Teacher side ---------------------------------------------------------

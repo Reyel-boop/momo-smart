@@ -305,6 +305,14 @@ export default async function ProgressPage({
                             {s.summativeScore} / {data.examPoints}
                           </span>
                         )}
+                        {s.summativeLeaves > 0 && (
+                          <span
+                            className="block text-[11px] font-bold text-amber-700"
+                            title="Times the student left the Exam screen"
+                          >
+                            ⚠ left the screen {s.summativeLeaves}×
+                          </span>
+                        )}
                       </td>
                     )}
                     <td className="px-3 py-3 text-center tabular-nums">
