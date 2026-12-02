@@ -1106,8 +1106,13 @@ export const assessmentRouter = createTRPCRouter({
         // An Exam is closed until the teacher opens it.
         open: exam.publishedAt !== null || sample,
         ...state,
-        // Never the answers while an Exam try is running.
-        questions: examRun ? [] : state.questions,
+        // The Exam never shows its answers to students, not even after it is
+        // submitted: only the score.
+        questions: input.kind === "exam" ? [] : state.questions,
+        latest:
+          input.kind === "exam" && state.latest
+            ? { ...state.latest, responses: [] }
+            : state.latest,
       };
     }),
 

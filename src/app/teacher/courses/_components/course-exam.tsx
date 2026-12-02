@@ -40,8 +40,8 @@ export function CourseExam({
           📝 The <b>Exam</b> has the same items: <b>50 minutes</b> for all 50.
           Students can skip a question, go back to it, and change answers while
           time is left, then <b>submit all at once</b> (at 50 minutes it is
-          submitted for them). No answers are shown until it is submitted, and
-          it is <b>one try</b>. It stays closed until you open it below.
+          submitted for them). Students see only their score, never the answers,
+          and it is <b>one try</b>. It stays closed until you open it below.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
           🔀 Every try shuffles the order of the questions and of the choices,

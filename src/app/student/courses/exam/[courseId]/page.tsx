@@ -6,8 +6,7 @@ import { ChevronRightIcon } from "~/app/_components/icons";
 import { Card, Pill } from "~/app/_components/ui";
 import { EXAM_MINUTES, reviewerHref } from "~/lib/exam";
 import { api } from "~/trpc/server";
-import { ExamForm } from "../../_components/exam-form";
-import { UnitQuestionsForm } from "../../_components/unit-questions-form";
+import { ExamForm, ExamResult } from "../../_components/exam-form";
 
 export const metadata: Metadata = { title: "Exam · Momo Smart" };
 export const dynamic = "force-dynamic";
@@ -94,12 +93,13 @@ export default async function ExamPage({
             run={exam.examRun}
           />
         ) : (
-          // Finished: the score and every answer with its reason.
-          <UnitQuestionsForm
-            quiz={exam}
+          // Finished: the score only, never the answers.
+          <ExamResult
+            assessmentId={exam.id}
+            score={exam.latest.totalScore ?? 0}
+            total={exam.totalPoints}
+            sample={exam.sample}
             courseHref={courseHref}
-            // A sample student (LRN 999…) may take it again and again.
-            practice={exam.sample}
           />
         )
       ) : (

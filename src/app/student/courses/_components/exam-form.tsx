@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -89,7 +90,8 @@ function StartExam({
         </li>
         <li>
           When the time is up, your saved answers are submitted for you.
-          Questions with no answer count as wrong.
+          Questions with no answer count as wrong. After you submit, you see
+          your score.
         </li>
         <li>
           Stay on this screen. Leaving it (another tab or app) is recorded and
@@ -437,5 +439,69 @@ function RunningExam({ run }: { run: ExamRun }) {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** After the Exam is submitted: the score only, never the answers. */
+export function ExamResult({
+  assessmentId,
+  score,
+  total,
+  sample,
+  courseHref,
+}: {
+  assessmentId: string;
+  score: number;
+  total: number;
+  sample: boolean;
+  courseHref: string;
+}) {
+  const router = useRouter();
+  const again = api.assessment.startUnitQuiz.useMutation({
+    onSuccess: () => router.refresh(),
+  });
+  const percent = total ? Math.round((score / total) * 100) : 0;
+  const passed = percent >= 75;
+  return (
+    <Card
+      className={`p-6 text-center ${passed ? "border-emerald-200 bg-emerald-50" : ""}`}
+    >
+      <p className="text-muted text-xs font-bold tracking-wide uppercase">
+        Exam submitted
+      </p>
+      <p className="text-ink mt-2 text-5xl font-extrabold tabular-nums">
+        {score}/{total}
+      </p>
+      <p
+        className={`mt-1 text-sm font-bold ${passed ? "text-emerald-700" : "text-ink"}`}
+      >
+        {percent}% · {passed ? "Great job! 🎉" : "Thank you for finishing!"}
+      </p>
+      <p className="text-muted mx-auto mt-3 max-w-md text-sm">
+        Your score has been sent to your teacher. Your teacher will go over the
+        answers with the class.
+      </p>
+      {again.error && (
+        <p className="mt-3 text-sm text-rose-600">{again.error.message}</p>
+      )}
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {sample && (
+          <button
+            type="button"
+            onClick={() => again.mutate({ assessmentId })}
+            disabled={again.isPending}
+            className="bg-brand rounded-xl px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {again.isPending ? "Starting…" : "Take it again (sample student)"}
+          </button>
+        )}
+        <Link
+          href={courseHref}
+          className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-semibold"
+        >
+          Back to the course
+        </Link>
+      </div>
+    </Card>
   );
 }
