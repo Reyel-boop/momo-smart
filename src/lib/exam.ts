@@ -4,7 +4,7 @@
  */
 export const EXAM_QUESTION_COUNT = 50;
 /** The Exam's time limit for the whole test (server: server/lib/exam.ts). */
-export const EXAM_MINUTES = 50;
+export const EXAM_MINUTES = 60;
 
 /** TLE – ICT Telecommunications (…-TEL) and Computer Programming (…-CP). */
 export function examKindOf(courseCode: string): "TEL" | "CP" | null {

@@ -37,9 +37,9 @@ export function CourseExam({
           best score shows on Class Progress.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
-          📝 The <b>Exam</b> has the same items: <b>50 minutes</b> for all 50.
+          📝 The <b>Exam</b> has the same items: <b>1 hour</b> for all 50.
           Students can skip a question, go back to it, and change answers while
-          time is left, then <b>submit all at once</b> (at 50 minutes it is
+          time is left, then <b>submit all at once</b> (at 1 hour it is
           submitted for them). Students see only their score, never the answers,
           and it is <b>one try</b>. Leaving Momo during the Exam (switching
           apps, minimizing) gives a warning; the 3rd time it is submitted, and

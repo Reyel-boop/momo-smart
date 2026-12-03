@@ -125,7 +125,7 @@ export function ExamCard({ courseId }: { courseId: string }) {
         <p className="mt-1 text-sm text-white/90">
           {EXAM_QUESTION_COUNT} questions from your summative test. Practice in
           the Reviewer as many times as you like. The Exam opens when your
-          teacher says so: 50 questions in 50 minutes, one try.
+          teacher says so: 50 questions in 1 hour, one try.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link

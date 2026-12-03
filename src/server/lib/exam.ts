@@ -6,9 +6,9 @@
  *
  *  - Reviewer: practice. 90 seconds a question, the answer and the reason
  *    shown after each, unlimited tries, open to everyone.
- *  - Exam: 50 minutes for the whole test. Students move freely between
+ *  - Exam: 1 hour for the whole test. Students move freely between
  *    the questions (skip one, come back, change an answer) and submit all
- *    at once; at 50 minutes it is submitted for them. No answers shown
+ *    at once; at 1 hour it is submitted for them. No answers shown
  *    until the end, one try, and closed until the teacher opens it
  *    (publishedAt).
  *
@@ -38,7 +38,7 @@ export const EXAM_SETS = {
     seconds: 60,
     tries: 1,
     instructions:
-      "The summative test: 50 questions in 50 minutes. Skip a question and come back to it while you still have time, and change your answers if you want. When you are sure, submit all your answers at once. At 50 minutes your answers are submitted for you. You have one try.",
+      "The summative test: 50 questions in 1 hour. Skip a question and come back to it while you still have time, and change your answers if you want. When you are sure, submit all your answers at once. When the hour is up, your answers are submitted for you. You have one try.",
   },
 } as const;
 export type ExamKind = keyof typeof EXAM_SETS;

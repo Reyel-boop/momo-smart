@@ -998,7 +998,7 @@ export const assessmentRouter = createTRPCRouter({
         input.kind,
       );
       if (!examId) return null;
-      // An Exam whose 50 minutes are up is submitted with what was saved.
+      // An Exam whose time is up is submitted with what was saved.
       if (input.kind === "exam") {
         const late = await ctx.db.assessmentAttempt.findMany({
           where: {
