@@ -8,7 +8,8 @@ const CHECK_EVERY_MS = 5 * 60 * 1000;
  * Pages left open (an iPad home-screen app, the phone app, a tab from
  * yesterday) keep showing the version they were opened with. This checks
  * now and then and, once a newer version is live, offers a one-tap refresh.
- * It never reloads by itself, so nothing being typed is lost.
+ * It never reloads by itself, so nothing being typed is lost. It is hidden
+ * while an Exam is running (a reload there would count as leaving Momo).
  */
 export function UpdateBar({ version }: { version: string }) {
   const [stale, setStale] = useState(false);
@@ -46,7 +47,7 @@ export function UpdateBar({ version }: { version: string }) {
     <button
       type="button"
       onClick={() => window.location.reload()}
-      className="bg-navy fixed top-4 left-1/2 z-[100] rounded-full px-5 py-3 text-sm font-bold whitespace-nowrap text-white shadow-lg"
+      className="momo-update-bar bg-navy fixed top-4 left-1/2 z-[100] rounded-full px-5 py-3 text-sm font-bold whitespace-nowrap text-white shadow-lg"
       style={{ transform: "translateX(-50%)" }}
     >
       ✨ Momo was updated — tap to refresh

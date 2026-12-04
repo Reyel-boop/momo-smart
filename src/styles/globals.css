@@ -67,3 +67,8 @@ html {
 body {
   color: var(--color-ink);
 }
+
+/* The update button is hidden while an Exam is running (exam-form.tsx). */
+html[data-exam="running"] .momo-update-bar {
+  display: none;
+}

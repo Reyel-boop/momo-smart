@@ -172,6 +172,15 @@ function RunningExam({ run }: { run: ExamRun }) {
 
   useEffect(() => () => exitFullscreen(), []);
 
+  // No "Momo was updated — tap to refresh" during the Exam: that reload
+  // would count as leaving Momo (see globals.css).
+  useEffect(() => {
+    document.documentElement.dataset.exam = "running";
+    return () => {
+      delete document.documentElement.dataset.exam;
+    };
+  }, []);
+
   // The whole-test clock; at zero the saved answers are submitted.
   const submitRef = useRef(() => submit.mutate({ attemptId: run.attemptId }));
   submitRef.current = () => {
