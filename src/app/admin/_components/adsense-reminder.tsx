@@ -4,7 +4,7 @@
  * It is written here, not stored, so it needs no database change; it stops
  * showing after HIDE_AFTER (or remove it once AdSense approves Momo).
  */
-const HIDE_AFTER = new Date("2027-02-01T00:00:00+08:00");
+const HIDE_AFTER = new Date("2027-03-01T00:00:00+08:00");
 
 const STEPS: Array<{ from: string; title: string; text: string; href?: string }> = [
   {
@@ -16,7 +16,7 @@ const STEPS: Array<{ from: string; title: string; text: string; href?: string }>
   {
     from: "2026-12-04",
     title: "Share the free lessons",
-    text: "Send lesson links (www.momo-smart.com/learn) to students, the school page and other teachers. Real visitors help.",
+    text: "Send lesson links (www.momo-smart.com/learn) to students, the school page and other teachers. Real visitors help. Share them again when classes resume in January.",
     href: "/learn",
   },
   {
@@ -31,9 +31,9 @@ const STEPS: Array<{ from: string; title: string; text: string; href?: string }>
     href: "https://search.google.com/search-console",
   },
   {
-    from: "2026-12-18",
+    from: "2027-01-18",
     title: "Request the AdSense review",
-    text: "Once at least 100 pages are indexed: AdSense → Sites → momo-smart.com → tick “I confirm I have fixed the issues” → Request review.",
+    text: "About 2 weeks after classes resume, once at least 100 pages are indexed and students have been visiting: AdSense → Sites → momo-smart.com → tick “I confirm I have fixed the issues” → Request review.",
     href: "https://adsense.google.com",
   },
 ];
