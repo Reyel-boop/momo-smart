@@ -4,15 +4,19 @@ import { longDate } from "~/app/_components/format";
 import { CapIcon, CheckCircleIcon, UsersIcon } from "~/app/_components/icons";
 import { PageHeader } from "~/app/_components/page-header";
 import { Card, CardHeader } from "~/app/_components/ui";
+import { auth } from "~/server/auth";
 import { api } from "~/trpc/server";
+
+import { AdsenseReminder } from "./_components/adsense-reminder";
 
 export const dynamic = "force-dynamic";
 
 /** Admin home: the school at a glance and the setup steps. */
 export default async function AdminHome() {
-  const [o, school] = await Promise.all([
+  const [o, school, session] = await Promise.all([
     api.admin.overview(),
     api.admin.school(),
+    auth(),
   ]);
   const steps = [
     {
@@ -51,6 +55,8 @@ export default async function AdminHome() {
             : "No current term is set up."
         }
       />
+
+      {session?.user.isOwner && <AdsenseReminder />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
