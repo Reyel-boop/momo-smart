@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "What Momo Smart collects, why, and your choices.",
 };
 
-const UPDATED = "November 23, 2026";
+const UPDATED = "December 4, 2026";
 
 function Section({
   title,
@@ -125,10 +125,13 @@ export default function PrivacyPage() {
 
         <Section title="Advertising">
           <p>
-            Ads help keep Momo running. They appear in one place only: the
-            results screen after a student finishes a set of Unit Questions,
-            below the score. Ads never appear during questions, the timer, live
-            games or lessons, and students can close them.
+            Ads help keep Momo running. Inside a class they appear in one place
+            only: the results screen after a student finishes a set of Unit
+            Questions, below the score. Ads never appear during questions, the
+            timer, live games or class lessons, and students can close them.
+            The public pages that anyone can read without an account (the home
+            page and the free lesson library) may also show Google ads beside
+            or below the content, requested the same child-directed way.
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>

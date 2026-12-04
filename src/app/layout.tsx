@@ -10,6 +10,7 @@ import { UpdateBar } from "~/app/_components/update-bar";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.momo-smart.com"),
   title: "Momo Smart · Learning Management",
   description:
     "Courses, lessons, grading, assessments and attendance for schools — one command center for the whole school day.",

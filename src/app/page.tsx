@@ -14,8 +14,9 @@ import {
   TimerIcon,
 } from "~/app/_components/icons";
 import { logout } from "~/app/login/actions";
-import { env } from "~/env";
+import { PublicFooter } from "~/app/_components/public-shell";
 import { auth } from "~/server/auth";
+import { LEARN_SUBJECTS, LEARN_TOTAL } from "~/server/learn";
 import { api } from "~/trpc/server";
 
 const FEATURES = [
@@ -46,8 +47,8 @@ const FEATURES = [
   },
   {
     icon: ChartIcon,
-    title: "Gradebook & GPA",
-    body: "Weighted categories, class averages, grade distribution, and a cumulative GPA that weights AP and honors coursework.",
+    title: "Gradebook & averages",
+    body: "Weighted categories, class averages, grade distribution and each student's overall average, updated as soon as work is graded.",
   },
 ];
 
@@ -79,6 +80,9 @@ export default async function Home() {
           <Wordmark label="Learning Management" />
 
           <nav className="text-muted hidden items-center gap-8 text-sm font-semibold md:flex">
+            <Link href="/learn" className="hover:text-ink transition">
+              Free lessons
+            </Link>
             <a href="#features" className="hover:text-ink transition">
               Features
             </a>
@@ -266,6 +270,38 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Free lessons */}
+        <section id="lessons" className="border-line bg-surface border-y">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <h2 className="text-ink max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {LEARN_TOTAL} free lessons, no account needed
+            </h2>
+            <p className="text-muted mt-4 max-w-2xl text-lg">
+              Read Momo&apos;s DepEd-aligned lessons for free: a written lecture
+              with worked examples, a short summary and self-check questions
+              for every lesson.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-2.5">
+              {LEARN_SUBJECTS.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/learn/${s.slug}`}
+                  className="border-line text-ink hover:border-brand/40 hover:text-brand rounded-full border px-4 py-2 text-sm font-semibold transition"
+                >
+                  {s.name}
+                </Link>
+              ))}
+            </div>
+            <Link
+              href="/learn"
+              className="text-brand mt-8 inline-flex items-center gap-2 font-semibold hover:underline"
+            >
+              Browse all free lessons
+              <ArrowRightIcon className="size-4" />
+            </Link>
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-6 pb-20">
           <div className="bg-navy-deep relative overflow-hidden rounded-3xl px-8 py-14 text-center sm:px-16">
@@ -302,32 +338,7 @@ export default async function Home() {
         src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6178294686827980"
         crossOrigin="anonymous"
       />
-      <footer className="border-line bg-surface border-t">
-        <div className="text-muted mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm sm:flex-row">
-          <Wordmark href={null} />
-          <p className="max-w-md text-center sm:text-left">
-            Momo Smart is an online learning platform for Philippine junior high
-            schools: lessons, quizzes, games, grades and attendance in one
-            place.
-          </p>
-          <nav aria-label="About Momo" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link href="#features" className="hover:text-ink font-semibold">
-              About
-            </Link>
-            <Link href="/privacy" className="hover:text-ink font-semibold">
-              Privacy
-            </Link>
-            {env.SUPPORT_EMAIL && (
-              <a
-                href={`mailto:${env.SUPPORT_EMAIL}`}
-                className="hover:text-ink font-semibold"
-              >
-                Contact
-              </a>
-            )}
-          </nav>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
