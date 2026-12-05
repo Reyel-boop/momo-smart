@@ -90,6 +90,13 @@ async function progressOf(db: PrismaClient, studentId: string, game: Game) {
   return new Map(rows.map((r) => [r.levelId, r]));
 }
 
+/**
+ * Every level of a course game is open (the teacher's choice, 2026-12-05):
+ * students may play them in any order. Set to false to bring back "finish
+ * the level before this one first".
+ */
+const ALL_LEVELS_OPEN = true;
+
 /** A level is open when it's the first one or the one before has a star. */
 function isUnlocked(
   game: Game,
@@ -99,7 +106,7 @@ function isUnlocked(
   const levels = GAMES[game].levels;
   const index = levels.findIndex((l) => l.id === levelId);
   if (index < 0) return false;
-  if (index === 0) return true;
+  if (ALL_LEVELS_OPEN || index === 0) return true;
   const before = levels[index - 1]!;
   const meta = GAMES[game];
   const openUnits = "openUnits" in meta && meta.openUnits;
