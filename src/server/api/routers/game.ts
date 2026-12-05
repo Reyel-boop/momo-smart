@@ -91,11 +91,12 @@ async function progressOf(db: PrismaClient, studentId: string, game: Game) {
 }
 
 /**
- * Games whose levels are all open (the teacher's choice, 2026-12-05):
- * students may play them in any order. Other games still open one level
- * after another.
+ * Every level of every course game is open (the teacher's choice,
+ * 2026-12-05): students may play them in any order. Momo's Quest is not a
+ * course game and keeps its own rules (the Boss Level needs unit wins).
+ * Set to false to bring back "finish the level before this one first".
  */
-const ALL_LEVELS_OPEN: ReadonlySet<string> = new Set(["call", "speak"]);
+const ALL_LEVELS_OPEN = true;
 
 /** A level is open when it's the first one or the one before has a star. */
 function isUnlocked(
@@ -106,7 +107,7 @@ function isUnlocked(
   const levels = GAMES[game].levels;
   const index = levels.findIndex((l) => l.id === levelId);
   if (index < 0) return false;
-  if (ALL_LEVELS_OPEN.has(game) || index === 0) return true;
+  if (ALL_LEVELS_OPEN || index === 0) return true;
   const before = levels[index - 1]!;
   const meta = GAMES[game];
   const openUnits = "openUnits" in meta && meta.openUnits;
