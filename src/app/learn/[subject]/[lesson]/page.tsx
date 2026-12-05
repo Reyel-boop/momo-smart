@@ -52,7 +52,38 @@ export default async function LessonPage({ params }: { params: Params }) {
         </h1>
         <p className="text-muted mt-2 text-base">{lesson.summary}</p>
 
+        {lesson.videoId && (
+          <section className="mt-6" aria-label="Video discussion">
+            <h2 className="text-ink text-base font-bold">Video discussion</h2>
+            {/* Privacy-enhanced YouTube player: no YouTube cookies until
+                the visitor presses play. Loaded only when scrolled into view. */}
+            <div className="border-line mt-3 aspect-video w-full overflow-hidden rounded-xl border bg-black">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${lesson.videoId}?rel=0`}
+                title={`Video discussion: ${lesson.title}`}
+                loading="lazy"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="h-full w-full"
+              />
+            </div>
+            <p className="text-muted mt-2 text-xs">
+              Video from YouTube.{" "}
+              <a
+                href={`https://www.youtube.com/watch?v=${lesson.videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand font-semibold hover:underline"
+              >
+                Watch on YouTube
+              </a>
+            </p>
+          </section>
+        )}
+
         <div className="border-line mt-6 border-t pt-6">
+          <h2 className="text-ink mb-4 text-base font-bold">Lesson</h2>
           <LessonMarkdown source={lesson.lecture || lesson.reading} />
         </div>
 
@@ -77,20 +108,6 @@ export default async function LessonPage({ params }: { params: Params }) {
           </section>
         )}
 
-        {lesson.videoId && (
-          <p className="text-muted mt-8 text-sm">
-            Prefer to watch?{" "}
-            <a
-              href={`https://www.youtube.com/watch?v=${lesson.videoId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-brand font-semibold hover:underline"
-            >
-              Open a video lesson on this topic
-            </a>{" "}
-            (YouTube).
-          </p>
-        )}
       </article>
 
       <nav aria-label="More lessons" className="mt-6 grid gap-3 sm:grid-cols-2">
