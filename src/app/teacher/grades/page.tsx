@@ -4,7 +4,7 @@ import { type Metadata } from "next";
 import { DownloadIcon, StarIcon } from "~/app/_components/icons";
 import { api } from "~/trpc/server";
 import { PageHeader, SectionTabs } from "~/app/_components/page-header";
-import { subjectLabel } from "~/server/lib/deped";
+import { learningAreaOf, subjectLabel } from "~/server/lib/deped";
 import {
   Avatar,
   Card,
@@ -12,6 +12,8 @@ import {
   EmptyState,
   Pill,
 } from "~/app/_components/ui";
+
+import { StarGoal } from "./star-goal";
 
 export const metadata: Metadata = { title: "Grades · Momo Smart" };
 export const dynamic = "force-dynamic";
@@ -90,7 +92,11 @@ export default async function GradesPage({
 
   // The gradebook is one section at a time; default to the earliest period.
   const active = sections.find((s) => s.id === sectionParam) ?? sections[0]!;
-  const gradebook = await api.grading.gradebook({ sectionId: active.id });
+  const isTle = learningAreaOf({ code: active.course.code }) === "TLE";
+  const [gradebook, tle] = await Promise.all([
+    api.grading.gradebook({ sectionId: active.id }),
+    isTle ? api.grading.tleGrades({ sectionId: active.id }) : null,
+  ]);
 
   const activeSubject = subjectLabel({
     code: active.course.code,
@@ -134,10 +140,12 @@ export default async function GradesPage({
         basePath="/teacher/grades"
       />
 
+      {tle && <TleGradeCard sectionId={active.id} tle={tle} students={gradebook.rows.map((r) => r.student)} />}
+
       <Card>
         <CardHeader
           icon={<StarIcon className="size-[18px]" />}
-          title="Gradebook"
+          title={tle ? "Assignments" : "Gradebook"}
           subtitle="Released scores only. Tap a student's name to open their report card."
         />
 
@@ -238,5 +246,123 @@ export default async function GradesPage({
         )}
       </Card>
     </div>
+  );
+}
+
+type TleData = Awaited<ReturnType<typeof api.grading.tleGrades>>;
+
+const tone = (grade: number | null) =>
+  grade === null
+    ? "text-muted"
+    : grade >= 90
+      ? "text-emerald-600"
+      : grade >= 80
+        ? "text-brand"
+        : grade >= 75
+          ? "text-amber-600"
+          : "text-rose-600";
+
+/**
+ * The class's TLE grade per student: Written Works 20% (Unit Questions +
+ * Reviewer), Performance Tasks 60% (game stars), Quarterly Assessment 20%
+ * (the Exam). Work not done counts as 0.
+ */
+function TleGradeCard({
+  sectionId,
+  tle,
+  students,
+}: {
+  sectionId: string;
+  tle: TleData;
+  students: Array<{ id: string; name: string | null; studentNumber: string }>;
+}) {
+  const th = "px-3 py-3 whitespace-nowrap";
+  const td = "px-3 py-3 whitespace-nowrap text-sm";
+  const sub = "text-muted block text-[11px]";
+  return (
+    <Card>
+      <CardHeader
+        icon={<StarIcon className="size-[18px]" />}
+        title="TLE Grade"
+        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (game stars) · Quarterly Assessment 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
+      />
+      <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 pb-4">
+        <StarGoal sectionId={sectionId} goal={tle.goal} />
+        <p className="text-muted text-xs">
+          {tle.hasExam ? "The Exam counts once you open it. " : ""}Grades are transmuted the DepEd way (60% = 75).
+        </p>
+      </div>
+      {students.length === 0 ? (
+        <EmptyState>No students in this section yet.</EmptyState>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="bg-canvas text-muted text-[11px] font-bold tracking-wider uppercase">
+                <th className={`bg-canvas sticky left-0 z-10 ${th} pl-5`}>Student</th>
+                <th className={th}>Written Works 20%</th>
+                <th className={th}>Performance Tasks 60%</th>
+                <th className={th}>Assessment 20%</th>
+                <th className={th}>Initial</th>
+                <th className={th}>TLE Grade</th>
+              </tr>
+            </thead>
+            <tbody className="divide-line divide-y">
+              {students.map((s) => {
+                const r = tle.rows[s.id];
+                if (!r) return null;
+                return (
+                  <tr key={s.id} className="hover:bg-canvas/60 transition">
+                    <th scope="row" className="bg-surface sticky left-0 z-10 py-3 pr-3 pl-5 text-left font-normal">
+                      <Link
+                        href={`/teacher/grades/student/${s.id}?section=${sectionId}`}
+                        className="text-ink hover:text-brand block max-w-[200px] truncate text-sm font-bold hover:underline"
+                      >
+                        {s.name}
+                      </Link>
+                      <span className="text-muted text-xs">#{s.studentNumber}</span>
+                    </th>
+                    <td className={td}>
+                      <span className="text-ink font-bold">{r.ww ? `${r.ww.percent}%` : "—"}</span>
+                      <span className={sub}>
+                        Unit Q {r.unitQuestions.done}/{r.unitQuestions.total} sets · {r.unitQuestions.score}/{r.unitQuestions.possible}
+                      </span>
+                      {r.reviewer && (
+                        <span className={sub}>
+                          Reviewer {r.reviewer.taken ? `${r.reviewer.score}/${r.reviewer.possible}` : "not taken"}
+                        </span>
+                      )}
+                    </td>
+                    <td className={td}>
+                      <span className="text-ink font-bold">{r.pt.percent}%</span>
+                      <span className={sub}>
+                        {r.pt.stars} / {r.pt.possible} stars
+                      </span>
+                    </td>
+                    <td className={td}>
+                      {r.qa ? (
+                        <>
+                          <span className="text-ink font-bold">{r.qa.percent}%</span>
+                          <span className={sub}>
+                            Exam {r.qa.taken ? `${r.qa.score}/${r.qa.possible}` : "not taken"}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-muted text-xs">{tle.hasExam ? "Exam not open yet" : "—"}</span>
+                      )}
+                    </td>
+                    <td className={td}>{r.initial === null ? "—" : `${r.initial}%`}</td>
+                    <td className={td}>
+                      <span className={`text-base font-extrabold ${tone(r.grade)}`}>{r.grade ?? "—"}</span>
+                      {r.descriptor && <span className={sub}>{r.descriptor}</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }

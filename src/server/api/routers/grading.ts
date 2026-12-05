@@ -20,6 +20,7 @@ import {
   assertTeachesSection,
 } from "~/server/lib/permissions";
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
+import { tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma } from "../../../../generated/prisma";
 
 /** Scopes a query to the sections the caller may grade (an admin: their school's). */
@@ -606,6 +607,39 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /**
+   * TLE grades for a class (Grades tab): Written Works 20% (Unit Questions +
+   * Reviewer), Performance Tasks 60% (game stars out of the class goal),
+   * Quarterly Assessment 20% (the Exam). See server/lib/tle-grade.ts.
+   */
+  tleGrades: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const enrollments = await ctx.db.enrollment.findMany({
+        where: { sectionId: input.sectionId, status: "ACTIVE" },
+        select: { studentId: true },
+      });
+      const { goal, hasExam, rows } = await tleGradesForSection(
+        ctx.db,
+        input.sectionId,
+        enrollments.map((e) => e.studentId),
+      );
+      return { goal, hasExam, rows: Object.fromEntries(rows) };
+    }),
+
+  /** The game stars that count as a full Performance Task score in a class. */
+  setGameStarGoal: teacherProcedure
+    .input(z.object({ sectionId: z.string(), goal: z.number().int().min(1).max(5000) }))
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      await ctx.db.section.update({
+        where: { id: input.sectionId },
+        data: { gameStarGoal: input.goal },
+      });
+      return { goal: input.goal };
+    }),
+
+  /**
    * A student's DepEd report card (SF9): one row per learning area with the
    * three term grades (one grade for TLE, a one-term subject), final rating and remarks. Classes in the same
    * learning area (two TLE classes, say) count as one subject.
@@ -639,6 +673,7 @@ export const gradingRouter = createTRPCRouter({
             select: {
               section: {
                 select: {
+                  id: true,
                   course: {
                     select: {
                       code: true,
@@ -708,6 +743,18 @@ export const gradingRouter = createTRPCRouter({
         const teacher = section.teacher.user;
         const line = `${section.course.name} — ${[teacher.title, teacher.name].filter(Boolean).join(" ")}`;
         if (!subject.classes.includes(line)) subject.classes.push(line);
+
+        // TLE: Unit Questions + Reviewer, game stars and the Exam (not
+        // assignments), so unfinished work lowers the grade.
+        if (area === "TLE") {
+          const tle = (
+            await tleGradesForSection(ctx.db, section.id, [input.studentId])
+          ).rows.get(input.studentId);
+          if (tle?.ww) subject.items[1].push({ component: "WW", score: tle.ww.score, possible: tle.ww.possible });
+          if (tle) subject.items[1].push({ component: "PT", score: tle.pt.score, possible: tle.pt.possible });
+          if (tle?.qa) subject.items[1].push({ component: "QA", score: tle.qa.score, possible: tle.qa.possible });
+          continue;
+        }
 
         for (const assignment of section.assignments) {
           const submission = assignment.submissions[0];

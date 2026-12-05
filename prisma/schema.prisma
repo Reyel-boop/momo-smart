@@ -337,6 +337,8 @@ model Section {
   capacity Int     @default(30)
   /// Code students enter to join the class ("Join a class" / sign-up).
   joinCode String  @unique @default(dbgenerated("upper(substr(md5((random())::text || (clock_timestamp())::text), 1, 6))"))
+  /// TLE grade: game stars that count as a full Performance Task score.
+  gameStarGoal Int @default(60)
 
   school  School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
