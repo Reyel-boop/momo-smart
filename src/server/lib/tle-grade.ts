@@ -15,7 +15,7 @@
  */
 import { gamesForCourse } from "~/lib/games/catalog";
 import { examKindOf, EXAM_QUESTION_COUNT } from "~/lib/exam";
-import { descriptor, termGrade, type ScoredItem } from "~/server/lib/deped";
+import { descriptor, gradeOfCourse, termGrade, type ScoredItem } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
@@ -25,11 +25,14 @@ export const DEFAULT_GAME_STAR_GOAL = 60;
 
 /**
  * The games whose stars count toward Performance Tasks. Telecom: only Call
- * Simulator and Speak Up! (the teacher's choice); other courses: all their
- * games. The other games stay open for practice.
+ * Simulator and Speak Up!; Grade 10 Computer Programming: Code Quest and
+ * Bug Hunt (the teacher's choice); other courses: all their games. The other games stay open for practice.
  */
 export function gradedGames(courseCode: string): string[] {
-  if (examKindOf(courseCode) === "TEL") return ["call", "speak"];
+  const kind = examKindOf(courseCode);
+  if (kind === "TEL") return ["call", "speak"];
+  // Grade 10 Computer Programming: Code Quest and Bug Hunt only.
+  if (kind === "CP" && gradeOfCourse(courseCode) === 10) return ["code", "bug"];
   return gamesForCourse(courseCode);
 }
 
