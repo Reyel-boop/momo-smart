@@ -549,3 +549,25 @@ export const STUDIO_GAMES = [
 export function levelsOf(game: GameId): readonly CatalogLevel[] {
   return GAMES[game].levels;
 }
+
+/**
+ * The only Computer Programming and Telecom games whose stars count, for the
+ * TLE grade (Performance Tasks) and for Star Points (the teacher's choice).
+ * The other games of those two courses stay open for practice but give no
+ * stars. Games of other subjects, Momo's Quest and the Boss Level still count.
+ */
+export const STAR_GAMES_CP = ["code", "bug"] as const satisfies readonly GameId[];
+export const STAR_GAMES_TEL = ["call", "speak"] as const satisfies readonly GameId[];
+
+/** Practice-only games: their stars never count anywhere. */
+export const NO_STAR_GAMES: string[] = GAME_IDS.filter((game) => {
+  const course = GAMES[game].course;
+  if (course === "Computer Programming")
+    return !(STAR_GAMES_CP as readonly string[]).includes(game);
+  if (course === "Telecommunications")
+    return !(STAR_GAMES_TEL as readonly string[]).includes(game);
+  return false;
+});
+
+/** Whether a game's stars count toward Star Points and grades. */
+export const earnsStars = (game: string) => !NO_STAR_GAMES.includes(game);

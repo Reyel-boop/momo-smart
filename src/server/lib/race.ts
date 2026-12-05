@@ -1,4 +1,4 @@
-import { gamesForCourse } from "~/lib/games/catalog";
+import { earnsStars, gamesForCourse } from "~/lib/games/catalog";
 
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 import { STAR_ASSIGNMENT_TYPES, starsFor } from "./stars";
@@ -169,7 +169,7 @@ async function starEvents(db: Db, sectionId: string, courseCode: string) {
     }
   }
   // Course games, and Momo's Quest on this class's units (best result).
-  const courseGames: string[] = gamesForCourse(courseCode);
+  const courseGames: string[] = gamesForCourse(courseCode).filter(earnsStars);
   const units = await db.assessment.findMany({
     where: { sectionId, unitId: { not: null }, assignmentId: null },
     select: { id: true },

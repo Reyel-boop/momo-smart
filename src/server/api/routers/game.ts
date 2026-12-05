@@ -7,6 +7,7 @@ import { scoreRun } from "~/lib/games/block-run";
 import { BUG_LEVELS, scoreBugs } from "~/lib/games/bug-hunt";
 import { CALL_LEVELS, scoreCall } from "~/lib/games/call-sim";
 import {
+  earnsStars,
   GAME_IDS,
   GAMES,
   gamesForCourse,
@@ -174,7 +175,8 @@ async function saveBest(
   }
   return {
     best: Math.max(stars, before?.stars ?? 0),
-    newStars: Math.max(0, stars - (before?.stars ?? 0)),
+    // Practice-only games keep their level stars but add no Star Points.
+    newStars: earnsStars(game) ? Math.max(0, stars - (before?.stars ?? 0)) : 0,
   };
 }
 

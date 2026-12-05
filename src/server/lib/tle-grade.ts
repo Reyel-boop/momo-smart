@@ -13,7 +13,7 @@
  * initial grade is transmuted the DepEd way (60% → 75). TLE is a one-term
  * subject, so this is also the final rating.
  */
-import { gamesForCourse } from "~/lib/games/catalog";
+import { gamesForCourse, STAR_GAMES_CP, STAR_GAMES_TEL } from "~/lib/games/catalog";
 import { examKindOf, EXAM_QUESTION_COUNT } from "~/lib/exam";
 import { descriptor, termGrade, type ScoredItem } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
@@ -30,9 +30,9 @@ export const DEFAULT_GAME_STAR_GOAL = 60;
  */
 export function gradedGames(courseCode: string): string[] {
   const kind = examKindOf(courseCode);
-  if (kind === "TEL") return ["call", "speak"];
+  if (kind === "TEL") return [...STAR_GAMES_TEL];
   // Computer Programming (Grades 9 and 10): Code Quest and Bug Hunt only.
-  if (kind === "CP") return ["code", "bug"];
+  if (kind === "CP") return [...STAR_GAMES_CP];
   return gamesForCourse(courseCode);
 }
 

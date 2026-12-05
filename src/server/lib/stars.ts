@@ -1,3 +1,4 @@
+import { NO_STAR_GAMES } from "~/lib/games/catalog";
 import type {
   AssignmentType,
   Prisma,
@@ -124,7 +125,11 @@ export async function starTotals(db: Db): Promise<Map<string, StarTotal>> {
       },
       select: { score: true, submission: { select: { studentId: true } } },
     }),
-    db.gameProgress.groupBy({ by: ["studentId"], _sum: { stars: true } }),
+    db.gameProgress.groupBy({
+      by: ["studentId"],
+      where: { game: { notIn: NO_STAR_GAMES } },
+      _sum: { stars: true },
+    }),
   ]);
 
   const totals = new Map<string, StarTotal>();
@@ -161,7 +166,7 @@ export async function starTotals(db: Db): Promise<Map<string, StarTotal>> {
 export async function gameStarLedger(db: Db, studentId: string) {
   const rows = await db.gameProgress.groupBy({
     by: ["game"],
-    where: { studentId },
+    where: { studentId, game: { notIn: NO_STAR_GAMES } },
     _sum: { stars: true },
     _count: { _all: true },
     _max: { updatedAt: true },
