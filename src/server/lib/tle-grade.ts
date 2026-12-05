@@ -3,8 +3,9 @@
  *
  *   Written Works        20%  Unit Questions (best try of each) + the course
  *                             Reviewer (best try), added up as raw points
- *   Performance Tasks    60%  stars earned in the course's games, out of the
- *                             class's star goal (Section.gameStarGoal)
+ *   Performance Tasks    60%  stars earned in the course's graded games
+ *                             (GRADED_GAMES), out of the class's star goal
+ *                             (Section.gameStarGoal)
  *   Quarterly Assessment 20%  the Exam, once the teacher has opened it
  *
  * Work not done counts as 0 (an unfinished Unit Questions set, a Reviewer
@@ -21,6 +22,16 @@ import type { Prisma, PrismaClient } from "../../../generated/prisma";
 type Db = PrismaClient | Prisma.TransactionClient;
 
 export const DEFAULT_GAME_STAR_GOAL = 60;
+
+/**
+ * The games whose stars count toward Performance Tasks. Telecom: only Call
+ * Simulator and Speak Up! (the teacher's choice); other courses: all their
+ * games. The other games stay open for practice.
+ */
+export function gradedGames(courseCode: string): string[] {
+  if (examKindOf(courseCode) === "TEL") return ["call", "speak"];
+  return gamesForCourse(courseCode);
+}
 
 export type Part = { score: number; possible: number; percent: number };
 
@@ -68,7 +79,7 @@ export async function tleGradesForSection(
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
   const hasExam = examKindOf(section.course.code) !== null;
-  const games = gamesForCourse(section.course.code);
+  const games = gradedGames(section.course.code);
   const reviewerId = examIdFor(sectionId, "reviewer");
   const examId = examIdFor(sectionId, "exam");
 

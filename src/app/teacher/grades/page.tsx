@@ -284,7 +284,7 @@ function TleGradeCard({
       <CardHeader
         icon={<StarIcon className="size-[18px]" />}
         title="TLE Grade"
-        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (game stars) · Quarterly Assessment 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
+        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (stars in ${tle.games.join(", ")}) · Quarterly Assessment 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
       />
       <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 pb-4">
         <StarGoal sectionId={sectionId} goal={tle.goal} />

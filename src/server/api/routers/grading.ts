@@ -20,7 +20,8 @@ import {
   assertTeachesSection,
 } from "~/server/lib/permissions";
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
-import { tleGradesForSection } from "~/server/lib/tle-grade";
+import { GAMES, type GameId } from "~/lib/games/catalog";
+import { gradedGames, tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma } from "../../../../generated/prisma";
 
 /** Scopes a query to the sections the caller may grade (an admin: their school's). */
@@ -615,16 +616,27 @@ export const gradingRouter = createTRPCRouter({
     .input(z.object({ sectionId: z.string() }))
     .query(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
-      const enrollments = await ctx.db.enrollment.findMany({
-        where: { sectionId: input.sectionId, status: "ACTIVE" },
-        select: { studentId: true },
-      });
+      const [enrollments, section] = await Promise.all([
+        ctx.db.enrollment.findMany({
+          where: { sectionId: input.sectionId, status: "ACTIVE" },
+          select: { studentId: true },
+        }),
+        ctx.db.section.findUniqueOrThrow({
+          where: { id: input.sectionId },
+          select: { course: { select: { code: true } } },
+        }),
+      ]);
       const { goal, hasExam, rows } = await tleGradesForSection(
         ctx.db,
         input.sectionId,
         enrollments.map((e) => e.studentId),
       );
-      return { goal, hasExam, rows: Object.fromEntries(rows) };
+      return {
+        goal,
+        hasExam,
+        games: gradedGames(section.course.code).map((g) => GAMES[g as GameId]?.title ?? g),
+        rows: Object.fromEntries(rows),
+      };
     }),
 
   /** The game stars that count as a full Performance Task score in a class. */
