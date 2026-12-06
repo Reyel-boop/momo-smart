@@ -128,6 +128,14 @@ export function LoginForm({
             placeholder="••••••••"
             className="border-line bg-surface text-ink placeholder:text-muted/70 focus:border-brand focus:ring-brand/12 w-full rounded-xl border px-4 py-3 text-[15px] transition outline-none focus:ring-4"
           />
+          <p className="mt-2 text-right">
+            <Link
+              href="/login/forgot"
+              className="text-brand text-sm font-semibold hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </p>
         </div>
 
         <button

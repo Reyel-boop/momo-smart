@@ -33,6 +33,10 @@ export const env = createEnv({
     SUPPORT_EMAIL: z.string().email().optional(),
     /** Claude reads uploaded CB-NAT reviewers (Admin/Teacher → CB-NAT Review). */
     ANTHROPIC_API_KEY: z.string().optional(),
+    /** Resend (resend.com) key for the "Forgot password" code emails. */
+    RESEND_API_KEY: z.string().optional(),
+    /** Who those emails come from, e.g. "Momo Smart <no-reply@momo-smart.com>". */
+    EMAIL_FROM: z.string().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -61,6 +65,8 @@ export const env = createEnv({
     ANDROID_SHA256_FINGERPRINTS: process.env.ANDROID_SHA256_FINGERPRINTS,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**
