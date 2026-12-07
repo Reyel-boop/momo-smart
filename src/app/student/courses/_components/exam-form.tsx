@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { NETWORK_MESSAGE, retryDelay, retryNetwork } from "~/lib/retry";
 
 import { Card } from "~/app/_components/ui";
 import { api } from "~/trpc/react";
@@ -151,10 +152,14 @@ function RunningExam({ run }: { run: ExamRun }) {
   const [left, setLeft] = useState(run.secondsLeft);
 
   const save = api.assessment.saveExamAnswer.useMutation();
+  // The newest pick per question: a retry of an older pick is dropped.
+  const latest = useRef<Record<string, string | null>>({});
   const submit = api.assessment.submitExam.useMutation({
+    retry: retryNetwork,
+    retryDelay,
     onSuccess: () => router.refresh(),
     onError: (e) => {
-      setError(e.message);
+      setError(e.data ? e.message : NETWORK_MESSAGE);
       router.refresh();
     },
   });
@@ -230,10 +235,22 @@ function RunningExam({ run }: { run: ExamRun }) {
     });
     setError(null);
     setSaving((n) => n + 1);
-    save.mutate(
-      { attemptId: run.attemptId, questionId, optionId },
-      {
-        onError: (e) => {
+    latest.current[questionId] = optionId;
+    void (async () => {
+      for (let tries = 0; ; tries++) {
+        try {
+          await save.mutateAsync({ attemptId: run.attemptId, questionId, optionId });
+          break;
+        } catch (err) {
+          const e = err as { message: string; data?: { code?: string } | null };
+          const stale = latest.current[questionId] !== optionId;
+          // No answer from the server (weak Wi-Fi): wait, then send again.
+          if (!e.data && !stale && tries < 4) {
+            await new Promise((r) => setTimeout(r, retryDelay(tries)));
+            if (latest.current[questionId] === optionId) continue;
+            break;
+          }
+          if (stale) break; // a newer pick for this question is on its way
           // Put the old answer back so the screen shows what is saved.
           setAnswers((all) => {
             const next = { ...all };
@@ -241,14 +258,15 @@ function RunningExam({ run }: { run: ExamRun }) {
             else delete next[questionId];
             return next;
           });
-          setError(e.message);
+          setError(e.data ? e.message : NETWORK_MESSAGE);
           if (e.data?.code === "FORBIDDEN" || e.data?.code === "CONFLICT") {
             router.refresh();
           }
-        },
-        onSettled: () => setSaving((n) => n - 1),
-      },
-    );
+          break;
+        }
+      }
+      setSaving((n) => n - 1);
+    })();
   };
 
   const question = run.questions[index]!;

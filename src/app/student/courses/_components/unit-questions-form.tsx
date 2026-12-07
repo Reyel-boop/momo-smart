@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { NETWORK_MESSAGE, withRetry } from "~/lib/retry";
 
 import { Card } from "~/app/_components/ui";
 import { SponsorCard } from "~/app/student/_components/sponsor-card";
@@ -138,7 +139,7 @@ export function UnitQuestionsForm({
   const start = () => {
     setError(null);
     startTransition(async () => {
-      const result = await actions.start(quiz.id);
+      const result = await withRetry(() => actions.start(quiz.id), { ok: false as const, error: NETWORK_MESSAGE });
       if (!result.ok) setError(result.error);
       router.refresh();
     });
@@ -289,7 +290,7 @@ function FocusMode({
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
       setFocusLosses((n) => n + 1);
-      void actions.focusLoss(running.id);
+      actions.focusLoss(running.id).catch(() => undefined);
     };
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     document.addEventListener("visibilitychange", onHide);
@@ -303,7 +304,7 @@ function FocusMode({
   const openNext = () => {
     setError(null);
     startTransition(async () => {
-      const result = await actions.open(running.id);
+      const result = await withRetry(() => actions.open(running.id), { ok: false as const, error: NETWORK_MESSAGE });
       if (!result.ok) setError(result.error);
       router.refresh();
     });
@@ -442,7 +443,10 @@ function QuestionCard({
     sent.current = true;
     setError(null);
     startTransition(async () => {
-      const result = await answer(attemptId, question.id, optionId);
+      const result = await withRetry(
+        () => answer(attemptId, question.id, optionId),
+        { ok: false as const, error: NETWORK_MESSAGE },
+      );
       if (result.ok) {
         onAnswered(result.feedback, deadline.current);
       } else {
