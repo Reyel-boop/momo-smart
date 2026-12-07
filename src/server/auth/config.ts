@@ -202,10 +202,18 @@ export const authConfig = {
 
         // Same failure for unknown accounts and bad passwords, so the form
         // cannot be used to enumerate who has an account.
-        if (!user?.passwordHash || !user.isActive) return null;
+        // Why a sign-in failed, for the logs (never the password or LRN).
+        const kind = parsed.data.email.includes("@") ? "email" : "lrn";
+        const fail = (reason: string) => {
+          console.warn(`[signin-fail] ${reason} kind=${kind} user=${user?.id ?? "-"}`);
+          return null;
+        };
+        if (!user) return fail("no-account");
+        if (!user.isActive) return fail("inactive");
+        if (!user.passwordHash) return fail("no-password");
 
         const valid = await compare(parsed.data.password, user.passwordHash);
-        if (!valid) return null;
+        if (!valid) return fail("wrong-password");
 
         await db.user.update({
           where: { id: user.id },
