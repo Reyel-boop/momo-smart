@@ -348,7 +348,9 @@ function TleGradeCard({
                           </span>
                         </>
                       ) : (
-                        <span className="text-muted text-xs">{tle.hasExam ? "Exam not open yet" : "—"}</span>
+                        <span className="text-muted text-xs">
+                          {!tle.hasExam ? "—" : r.examInProgress ? "Taking the Exam (not submitted)" : "Exam not open yet"}
+                        </span>
                       )}
                     </td>
                     <td className={td}>{r.initial === null ? "—" : `${r.initial}%`}</td>

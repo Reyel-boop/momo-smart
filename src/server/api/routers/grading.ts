@@ -2,7 +2,8 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, teacherProcedure } from "~/server/api/trpc";
-import { EXAM_WHERE } from "~/server/lib/exam";
+import { EXAM_GRACE_SECONDS, EXAM_WHERE, examIdFor } from "~/server/lib/exam";
+import { finishExamAttempt } from "~/server/api/routers/assessment";
 import { letterFor, refreshEnrollmentGrade, round } from "~/server/lib/grading";
 import {
   LEARNING_AREAS,
@@ -626,6 +627,18 @@ export const gradingRouter = createTRPCRouter({
           select: { course: { select: { code: true } } },
         }),
       ]);
+      // Exams whose time is up but were never submitted (the student lost
+      // the connection or closed the tab) are submitted with what was saved.
+      const late = await ctx.db.assessmentAttempt.findMany({
+        where: {
+          assessmentId: examIdFor(input.sectionId, "exam"),
+          status: "IN_PROGRESS",
+          expiresAt: { lt: new Date(Date.now() - EXAM_GRACE_SECONDS * 1000) },
+        },
+        select: { id: true },
+      });
+      for (const attempt of late) await finishExamAttempt(ctx.db, attempt.id);
+
       const { goal, hasExam, rows } = await tleGradesForSection(
         ctx.db,
         input.sectionId,

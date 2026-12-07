@@ -2171,7 +2171,7 @@ async function runningExamAttempt(
  * Checks every saved answer of an Exam try and finishes it. Questions with
  * no answer count as wrong. Safe to call twice.
  */
-async function finishExamAttempt(db: PrismaClient, attemptId: string) {
+export async function finishExamAttempt(db: PrismaClient, attemptId: string) {
   const attempt = await db.assessmentAttempt.findUniqueOrThrow({
     where: { id: attemptId },
     select: {

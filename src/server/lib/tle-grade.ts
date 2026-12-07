@@ -50,6 +50,8 @@ export type TleRow = {
   pt: Part & { stars: number };
   /** Quarterly Assessment: the Exam; null until the teacher opens it. */
   qa: (Part & { taken: boolean }) | null;
+  /** Started the Exam and hasn't submitted it yet. */
+  examInProgress: boolean;
   /** Weighted percent before transmutation. */
   initial: number | null;
   grade: number | null;
@@ -174,6 +176,7 @@ export async function tleGradesForSection(
     const pt = { ...part(Math.min(earned, goal), goal), stars: earned };
 
     let qa: TleRow["qa"] = null;
+    const examInProgress = !!exam?.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
     if (exam && examOpen) {
       const inProgress = exam.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
       const s = best(exam.attempts, studentId);
@@ -198,6 +201,7 @@ export async function tleGradesForSection(
       ww,
       pt,
       qa,
+      examInProgress,
       initial,
       grade,
       descriptor: grade === null ? null : descriptor(grade),
