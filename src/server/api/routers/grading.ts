@@ -666,6 +666,50 @@ export const gradingRouter = createTRPCRouter({
       return { goal: input.goal };
     }),
 
+  /** The school's sections (homerooms) a teacher can fill an empty class from. */
+  homeroomsForClass: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const section = await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const [cls, rooms] = await Promise.all([
+        ctx.db.section.findUnique({ where: { id: section.id }, select: { code: true } }),
+        ctx.db.homeroom.findMany({
+          where: { schoolId: section.schoolId },
+          orderBy: [{ gradeLevel: "asc" }, { name: "asc" }],
+          select: { id: true, name: true, gradeLevel: true, _count: { select: { students: true } } },
+        }),
+      ]);
+      const code = cls?.code.trim().toLowerCase() ?? "";
+      return {
+        suggested: rooms.find((r) => r.name.trim().toLowerCase() === code)?.id ?? null,
+        rooms: rooms.map((r) => ({ id: r.id, label: `Grade ${r.gradeLevel} – ${r.name}`, learners: r._count.students })),
+      };
+    }),
+
+  /** Enrolls every learner of a section (homeroom) in this class. */
+  enrollHomeroom: teacherProcedure
+    .input(z.object({ sectionId: z.string(), homeroomId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const section = await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const room = await ctx.db.homeroom.findFirst({
+        where: { id: input.homeroomId, schoolId: section.schoolId },
+        select: { students: { where: { user: { isActive: true } }, select: { id: true } } },
+      });
+      if (!room) throw new TRPCError({ code: "NOT_FOUND", message: "Section not found." });
+      const ids = room.students.map((s) => s.id);
+      await ctx.db.$transaction([
+        ctx.db.enrollment.createMany({
+          data: ids.map((studentId) => ({ sectionId: section.id, studentId })),
+          skipDuplicates: true,
+        }),
+        ctx.db.enrollment.updateMany({
+          where: { sectionId: section.id, studentId: { in: ids }, status: { not: "ACTIVE" } },
+          data: { status: "ACTIVE", droppedAt: null },
+        }),
+      ]);
+      return { added: ids.length };
+    }),
+
   /** Quizzes and Exams of a class that learners have answered (item analysis). */
   itemAnalysisSets: teacherProcedure
     .input(z.object({ sectionId: z.string() }))

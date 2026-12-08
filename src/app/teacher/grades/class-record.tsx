@@ -166,6 +166,8 @@ export function ClassRecord({
         )}
       </div>
 
+      {students.length === 0 && <FillClass sectionId={sectionId} />}
+
       {/* Your activities */}
       {list.length > 0 && (
         <div className="border-line border-t px-5 py-3">
@@ -287,5 +289,49 @@ function ScoreBox({
       <span className="text-muted text-sm">/ {max}</span>
       {bad && <span className="text-xs font-semibold text-rose-600">0–{max} only</span>}
     </span>
+  );
+}
+
+/** An empty class: enroll all learners of a section in one tap. */
+function FillClass({ sectionId }: { sectionId: string }) {
+  const router = useRouter();
+  const rooms = api.grading.homeroomsForClass.useQuery({ sectionId });
+  const [pick, setPick] = useState<string>("");
+  const chosen = pick !== "" ? pick : (rooms.data?.suggested ?? "");
+  const enroll = api.grading.enrollHomeroom.useMutation({ onSuccess: () => router.refresh() });
+  return (
+    <div className="mx-5 mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
+      <p className="font-extrabold text-amber-900">This class has no learners yet.</p>
+      <p className="mt-1 text-sm text-amber-900">
+        Add the learners of their section, then their names appear here so you can type their scores.
+      </p>
+      {rooms.data?.rooms.length === 0 ? (
+        <p className="mt-2 text-sm text-amber-900">No sections yet. Ask the school admin to add them in Admin → People.</p>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <select
+            value={chosen}
+            onChange={(e) => setPick(e.target.value)}
+            className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900"
+          >
+            <option value="">Choose the section…</option>
+            {rooms.data?.rooms.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.label} ({r.learners})
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={!chosen || enroll.isPending}
+            onClick={() => enroll.mutate({ sectionId, homeroomId: chosen })}
+            className="bg-navy rounded-lg px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+          >
+            {enroll.isPending ? "Adding…" : "Add all learners"}
+          </button>
+          {enroll.error && <span className="text-sm text-rose-700">{enroll.error.message}</span>}
+        </div>
+      )}
+    </div>
   );
 }
