@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { MomoDog3D } from "./momo-dog-3d";
 import { LogoMark } from "~/app/_components/brand";
 import {
   HELP,
@@ -221,7 +222,9 @@ export function MomoChat({
           </span>
         )}
         <span className="relative">
-          <LogoMark className="size-14 rounded-full shadow-lg ring-4 ring-white" />
+          <span className="block size-16 overflow-hidden rounded-full bg-gradient-to-b from-amber-50 to-amber-200 shadow-lg ring-4 ring-white">
+            <MomoDog3D size={64} fallback={<LogoMark className="size-16 rounded-full" />} />
+          </span>
           {!open && (
             <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-extrabold text-white">
               ?
