@@ -83,6 +83,9 @@ export default async function Home() {
             <Link href="/learn" className="hover:text-ink transition">
               Free lessons
             </Link>
+            <Link href="/pricing" className="hover:text-ink transition">
+              Pricing
+            </Link>
             <a href="#features" className="hover:text-ink transition">
               Features
             </a>

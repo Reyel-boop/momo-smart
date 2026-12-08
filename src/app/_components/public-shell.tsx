@@ -21,6 +21,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/learn" className="hover:text-ink transition">
               Free lessons
             </Link>
+            <Link href="/pricing" className="hover:text-ink transition">
+              Pricing
+            </Link>
             <Link href="/about" className="hover:text-ink hidden transition sm:inline">
               About
             </Link>
@@ -59,6 +62,9 @@ export function PublicFooter() {
         <nav aria-label="About Momo" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <Link href="/learn" className="hover:text-ink font-semibold">
             Free lessons
+          </Link>
+          <Link href="/pricing" className="hover:text-ink font-semibold">
+            Pricing
           </Link>
           <Link href="/about" className="hover:text-ink font-semibold">
             About
