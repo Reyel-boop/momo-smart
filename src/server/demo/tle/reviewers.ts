@@ -6,6 +6,11 @@
  * Programming item 30 (choices C and D were the same).
  */
 import { examKindOf } from "../../../lib/exam";
+import { AP10_EXAM } from "../exams/ap10";
+import { ENGLISH10_EXAM } from "../exams/english10";
+import { FILIPINO10_EXAM } from "../exams/filipino10";
+import { MATH10_EXAM } from "../exams/math10";
+import { SCIENCE10_EXAM } from "../exams/science10";
 import type { QuizItem } from "../grade10-quiz";
 
 const item = (
@@ -1133,8 +1138,22 @@ export const PROGRAMMING_REVIEWER: QuizItem[] = [
 
 /** The course's Reviewer items, or null when it has none. */
 export function reviewerForCourse(courseCode: string): QuizItem[] | null {
-  const kind = examKindOf(courseCode);
-  if (kind === "TEL") return TELECOM_REVIEWER;
-  if (kind === "CP") return PROGRAMMING_REVIEWER;
-  return null;
+  switch (examKindOf(courseCode)) {
+    case "TEL":
+      return TELECOM_REVIEWER;
+    case "CP":
+      return PROGRAMMING_REVIEWER;
+    case "MATH10":
+      return MATH10_EXAM;
+    case "SCI10":
+      return SCIENCE10_EXAM;
+    case "ENG10":
+      return ENGLISH10_EXAM;
+    case "FIL10":
+      return FILIPINO10_EXAM;
+    case "AP10":
+      return AP10_EXAM;
+    default:
+      return null;
+  }
 }

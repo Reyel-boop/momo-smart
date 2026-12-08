@@ -2,13 +2,15 @@ import Link from "next/link";
 
 import { ArrowRightIcon } from "~/app/_components/icons";
 import { Card } from "~/app/_components/ui";
+import { examKindOf, isTleExam } from "~/lib/exam";
 import { reviewerForCourse } from "~/server/demo/tle/reviewers";
 import { ExamSwitch } from "./exam-switch";
 
 const LABELS = ["A", "B", "C", "D"];
 
 /**
- * The course Reviewer and Exam (Telecommunications, Computer Programming)
+ * The course Reviewer and Exam (TLE Telecom and Programming, Grade 10
+ * Math, Science, English, Filipino and AP)
  * for the teacher: where students find them, the Exam's open/close switch,
  * where the scores are, and all 50 items with their answers.
  */
@@ -26,8 +28,10 @@ export function CourseExam({
     <Card className="overflow-hidden">
       <div className="bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-5 text-white">
         <p className="text-xs font-black tracking-wide text-white/80 uppercase">
-          📚 Reviewer & 📝 Exam · {items.length} items from the End-of-Term 1
-          Summative Test
+          📚 Reviewer & 📝 Exam · {items.length} items{" "}
+          {isTleExam(examKindOf(courseCode))
+            ? "from the End-of-Term 1 Summative Test"
+            : "covering the whole course"}
         </p>
         <p className="mt-1 max-w-3xl text-sm text-white/90">
           Your students find it on their <b>Courses</b> page: the purple{" "}

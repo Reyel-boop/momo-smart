@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { createTRPCRouter, teacherProcedure } from "~/server/api/trpc";
 import { EXAM_GRACE_SECONDS, EXAM_WHERE, examIdFor } from "~/server/lib/exam";
+import { examKindOf } from "~/lib/exam";
 import { finishExamAttempt } from "~/server/api/routers/assessment";
 import { letterFor, refreshEnrollmentGrade, round } from "~/server/lib/grading";
 import {
@@ -779,6 +780,42 @@ export const gradingRouter = createTRPCRouter({
           if (tle) subject.items[1].push({ component: "PT", score: tle.pt.score, possible: tle.pt.possible });
           if (tle?.qa) subject.items[1].push({ component: "QA", score: tle.qa.score, possible: tle.qa.possible });
           continue;
+        }
+
+        // The course Exam (Grade 10 core subjects) counts toward Exams in
+        // the term it was taken, once the teacher has opened it. Missing
+        // it counts as 0, like any missed Exam; one still being taken is
+        // left out until it is submitted.
+        if (examKindOf(section.course.code) && !isSingleTerm(area)) {
+          const exam = await ctx.db.assessment.findUnique({
+            where: { id: examIdFor(section.id, "exam") },
+            select: {
+              totalPoints: true,
+              publishedAt: true,
+              attempts: {
+                where: { studentId: input.studentId, status: { not: "VOIDED" } },
+                select: { status: true, totalScore: true, autoScore: true, submittedAt: true },
+              },
+            },
+          });
+          if (exam?.publishedAt && exam.totalPoints > 0) {
+            const scoreOf = (a: { totalScore: number | null; autoScore: number | null }) =>
+              a.totalScore ?? a.autoScore ?? 0;
+            const done = exam.attempts.filter((a) => a.status !== "IN_PROGRESS");
+            const best = done.reduce<(typeof done)[number] | null>(
+              (top, a) => (!top || scoreOf(a) > scoreOf(top) ? a : top),
+              null,
+            );
+            const taking = exam.attempts.some((a) => a.status === "IN_PROGRESS");
+            if (best || !taking) {
+              const when = best?.submittedAt ?? exam.publishedAt;
+              subject.items[termOf(when, term.startDate, term.endDate)].push({
+                component: "QA",
+                score: best ? scoreOf(best) : 0,
+                possible: exam.totalPoints,
+              });
+            }
+          }
         }
 
         for (const assignment of section.assignments) {
