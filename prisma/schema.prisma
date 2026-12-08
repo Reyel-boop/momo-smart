@@ -149,6 +149,7 @@ model StudentProfile {
 
   enrollments      Enrollment[]
   dailyAttendance  DailyAttendance[]
+  manualScores     ManualScore[]
   submissions      Submission[]
   lessonProgress   LessonProgress[]
   lessonNotes      LessonNote[]
@@ -365,6 +366,7 @@ model Section {
   assignments        Assignment[]
   assessments        Assessment[]
   attendanceSessions AttendanceSession[]
+  manualItems        ManualItem[]
   announcements      Announcement[]
   calendarEvents     CalendarEvent[]
   pacing             SectionPacing[]
@@ -1764,4 +1766,39 @@ model SmsGateway {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A score column the teacher keeps by hand (a paper quiz, a project, a
+/// recitation…), counted with Momo's automatic work in the DepEd grade.
+model ManualItem {
+  id          String   @id @default(cuid())
+  sectionId   String
+  title       String
+  /// "WW" (Written Works), "PT" (Performance Tasks) or "QA" (Exams).
+  component   String
+  /// Term 1–3 (TLE, a one-term subject, always 1).
+  term        Int      @default(1)
+  maxPoints   Float
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  section Section       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  scores  ManualScore[]
+
+  @@index([sectionId])
+}
+
+/// One learner's score in a hand-kept column. No row = not entered yet.
+model ManualScore {
+  id        String   @id @default(cuid())
+  itemId    String
+  studentId String
+  score     Float
+  updatedAt DateTime @updatedAt
+
+  item    ManualItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, studentId])
+  @@index([studentId])
 }

@@ -13,6 +13,7 @@ import {
   Pill,
 } from "~/app/_components/ui";
 
+import { ClassRecord } from "./class-record";
 import { StarGoal } from "./star-goal";
 
 export const metadata: Metadata = { title: "Grades · Momo Smart" };
@@ -141,6 +142,8 @@ export default async function GradesPage({
       />
 
       {tle && <TleGradeCard sectionId={active.id} tle={tle} students={gradebook.rows.map((r) => r.student)} />}
+
+      <ClassRecord sectionId={active.id} students={gradebook.rows.map((r) => r.student)} singleTerm={!!tle} />
 
       <Card>
         <CardHeader
@@ -284,7 +287,7 @@ function TleGradeCard({
       <CardHeader
         icon={<StarIcon className="size-[18px]" />}
         title="TLE Grade"
-        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (stars in ${tle.games.join(", ")}) · Exams 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
+        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (stars in ${tle.games.join(", ")}) · Exams 20% (${tle.hasExam ? "Exam" : "none yet"}), plus your class record below. Work not done counts as 0.`}
       />
       <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 pb-4">
         <StarGoal sectionId={sectionId} goal={tle.goal} />

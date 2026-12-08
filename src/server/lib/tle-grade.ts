@@ -8,7 +8,8 @@
  *                             (Section.gameStarGoal)
  *   Exams                20%  the Exam, once the teacher has opened it
  *
- * Work not done counts as 0 (an unfinished Unit Questions set, a Reviewer
+ * Plus the teacher's class record (ManualItem/ManualScore), each column in
+ * its own component. Work not done counts as 0 (an unfinished Unit Questions set, a Reviewer
  * never taken, an Exam missed), so incomplete work lowers the grade. The
  * initial grade is transmuted with DO 015 s. 2026's table (70% → 75). TLE is a one-term
  * subject, so this is also the final rating.
@@ -52,6 +53,8 @@ export type TleRow = {
   qa: (Part & { taken: boolean }) | null;
   /** Started the Exam and hasn't submitted it yet. */
   examInProgress: boolean;
+  /** The teacher's hand-kept scores (class record), already inside ww/pt/qa. */
+  manual: Record<"WW" | "PT" | "QA", { score: number; possible: number }>;
   /** Weighted percent before transmutation. */
   initial: number | null;
   grade: number | null;
@@ -88,7 +91,7 @@ export async function tleGradesForSection(
   const reviewerId = examIdFor(sectionId, "reviewer");
   const examId = examIdFor(sectionId, "exam");
 
-  const [unitSets, sets, stars] = await Promise.all([
+  const [unitSets, sets, stars, manualItems] = await Promise.all([
     // The class's Unit Questions (published, one per unit).
     db.assessment.findMany({
       where: {
@@ -129,6 +132,15 @@ export async function tleGradesForSection(
           _sum: { stars: true },
         })
       : Promise.resolve([]),
+    // The teacher's class record (hand-kept score columns).
+    db.manualItem.findMany({
+      where: { sectionId },
+      select: {
+        component: true,
+        maxPoints: true,
+        scores: { where: { studentId: { in: studentIds } }, select: { studentId: true, score: true } },
+      },
+    }),
   ]);
 
   const reviewer = sets.find((s) => s.id === reviewerId);
@@ -168,12 +180,25 @@ export async function tleGradesForSection(
       reviewerPart = { ...part(s ?? 0, reviewerPossible), taken: s !== null };
     }
 
-    const wwScore = uqScore + (reviewerPart?.score ?? 0);
-    const wwPossible = uqPossible + (reviewerPart?.possible ?? 0);
+    // Class record: only columns with a score entered for this learner count
+    // (blank = not checked yet; the teacher types 0 for work not done).
+    const manual = { WW: { score: 0, possible: 0 }, PT: { score: 0, possible: 0 }, QA: { score: 0, possible: 0 } };
+    for (const item of manualItems) {
+      const mine = item.scores.find((x) => x.studentId === studentId);
+      const c = item.component as keyof typeof manual;
+      if (!mine || !manual[c]) continue;
+      manual[c].score += mine.score;
+      manual[c].possible += item.maxPoints;
+    }
+
+    const wwScore = uqScore + (reviewerPart?.score ?? 0) + manual.WW.score;
+    const wwPossible = uqPossible + (reviewerPart?.possible ?? 0) + manual.WW.possible;
     const ww = wwPossible > 0 ? part(wwScore, wwPossible) : null;
 
     const earned = starsOf.get(studentId) ?? 0;
-    const pt = { ...part(Math.min(earned, goal), goal), stars: earned };
+    const ptScore = Math.min(earned, goal) + manual.PT.score;
+    const ptPossible = goal + manual.PT.possible;
+    const pt = { ...part(ptScore, ptPossible), stars: earned };
 
     let qa: TleRow["qa"] = null;
     const examInProgress = !!exam?.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
@@ -183,10 +208,15 @@ export async function tleGradesForSection(
       // Someone still taking it isn't counted as 0 yet.
       if (!(inProgress && s === null)) qa = { ...part(s ?? 0, exam.totalPoints), taken: s !== null };
     }
+    if (manual.QA.possible > 0) {
+      qa = qa
+        ? { ...part(qa.score + manual.QA.score, qa.possible + manual.QA.possible), taken: qa.taken }
+        : { ...part(manual.QA.score, manual.QA.possible), taken: true };
+    }
 
     const items: ScoredItem[] = [];
     if (ww) items.push({ component: "WW", score: wwScore, possible: wwPossible });
-    items.push({ component: "PT", score: Math.min(earned, goal), possible: goal });
+    items.push({ component: "PT", score: ptScore, possible: ptPossible });
     if (qa) items.push({ component: "QA", score: qa.score, possible: qa.possible });
 
     const weights = WEIGHTS.TLE;
@@ -202,6 +232,7 @@ export async function tleGradesForSection(
       pt,
       qa,
       examInProgress,
+      manual,
       initial,
       grade,
       descriptor: grade === null ? null : descriptor(grade),

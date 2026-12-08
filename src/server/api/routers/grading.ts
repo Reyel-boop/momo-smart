@@ -665,6 +665,89 @@ export const gradingRouter = createTRPCRouter({
       return { goal: input.goal };
     }),
 
+  /** The class record: hand-kept score columns and every learner's score. */
+  manualItems: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const items = await ctx.db.manualItem.findMany({
+        where: { sectionId: input.sectionId },
+        orderBy: [{ term: "asc" }, { createdAt: "asc" }],
+        select: {
+          id: true,
+          title: true,
+          component: true,
+          term: true,
+          maxPoints: true,
+          scores: { select: { studentId: true, score: true } },
+        },
+      });
+      return items.map((i) => ({
+        ...i,
+        scores: Object.fromEntries(i.scores.map((x) => [x.studentId, x.score])),
+      }));
+    }),
+
+  /** Adds a score column (a paper quiz, a project, a recitation…). */
+  addManualItem: teacherProcedure
+    .input(
+      z.object({
+        sectionId: z.string(),
+        title: z.string().trim().min(1).max(80),
+        component: z.enum(["WW", "PT", "QA"]),
+        term: z.number().int().min(1).max(3),
+        maxPoints: z.number().positive().max(1000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      return ctx.db.manualItem.create({
+        data: { ...input, createdById: ctx.session.user.id },
+        select: { id: true },
+      });
+    }),
+
+  /** Removes a score column and all its scores. */
+  deleteManualItem: teacherProcedure
+    .input(z.object({ itemId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const item = await ctx.db.manualItem.findUnique({ where: { id: input.itemId }, select: { sectionId: true } });
+      if (!item) return { ok: true };
+      await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      await ctx.db.manualItem.delete({ where: { id: input.itemId } });
+      return { ok: true };
+    }),
+
+  /** Saves (or clears, with null) one learner's score in a column. */
+  setManualScore: teacherProcedure
+    .input(z.object({ itemId: z.string(), studentId: z.string(), score: z.number().min(0).nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const item = await ctx.db.manualItem.findUnique({
+        where: { id: input.itemId },
+        select: { sectionId: true, maxPoints: true },
+      });
+      if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "That column was removed." });
+      await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      if (input.score !== null && input.score > item.maxPoints) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: `The highest score for this column is ${item.maxPoints}.` });
+      }
+      const enrolled = await ctx.db.enrollment.findFirst({
+        where: { sectionId: item.sectionId, studentId: input.studentId },
+        select: { id: true },
+      });
+      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
+      if (input.score === null) {
+        await ctx.db.manualScore.deleteMany({ where: { itemId: input.itemId, studentId: input.studentId } });
+      } else {
+        await ctx.db.manualScore.upsert({
+          where: { itemId_studentId: { itemId: input.itemId, studentId: input.studentId } },
+          create: { itemId: input.itemId, studentId: input.studentId, score: input.score },
+          update: { score: input.score },
+        });
+      }
+      return { ok: true };
+    }),
+
   /**
    * A student's DepEd report card (SF9): one row per learning area with the
    * three term grades (one grade for TLE, a one-term subject), final rating and remarks. Classes in the same
@@ -816,6 +899,20 @@ export const gradingRouter = createTRPCRouter({
               });
             }
           }
+        }
+
+        // The teacher's hand-kept scores (class record), in their own term.
+        const manual = await ctx.db.manualScore.findMany({
+          where: { studentId: input.studentId, item: { sectionId: section.id } },
+          select: { score: true, item: { select: { component: true, term: true, maxPoints: true } } },
+        });
+        for (const m of manual) {
+          const termNo = (isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term))) as 1 | 2 | 3;
+          subject.items[termNo].push({
+            component: m.item.component as "WW" | "PT" | "QA",
+            score: m.score,
+            possible: m.item.maxPoints,
+          });
         }
 
         for (const assignment of section.assignments) {
