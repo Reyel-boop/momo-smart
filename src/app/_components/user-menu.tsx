@@ -12,6 +12,7 @@ import { openWhatsNew } from "~/app/_components/whats-new";
  * profile picture, the email address, settings and signing out.
  */
 export function UserMenu({
+  onDark = false,
   name,
   subtitle,
   email,
@@ -30,6 +31,8 @@ export function UserMenu({
   showText?: boolean;
   /** The "My profile" page (defaults to the profile part of Settings). */
   profileHref?: string;
+  /** On a dark (green) top bar: white name and subtitle. */
+  onDark?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -59,13 +62,13 @@ export function UserMenu({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="hover:bg-canvas flex items-center gap-3 rounded-xl py-1 pr-2 pl-1 text-left transition"
+        className={`${onDark ? "hover:bg-white/10" : "hover:bg-canvas"} flex items-center gap-3 rounded-xl py-1 pr-2 pl-1 text-left transition`}
       >
         <Avatar name={name} src={image} size="lg" />
         {showText && (
           <span className="hidden min-w-0 xl:block">
-            <span className="text-ink block text-sm font-bold">{name}</span>
-            <span className="text-muted block text-[11px] font-semibold">
+            <span className={`block text-sm font-bold ${onDark ? "text-white" : "text-ink"}`}>{name}</span>
+            <span className={`block text-[11px] font-semibold ${onDark ? "text-white/75" : "text-muted"}`}>
               {subtitle}
             </span>
           </span>

@@ -42,7 +42,7 @@ export default async function StudentLayout({
   const studentName = overview.profile.user.name ?? "Student";
 
   return (
-    <div className="bg-canvas flex min-h-screen">
+    <div className="theme-aral bg-canvas flex min-h-screen">
       <Sidebar
         gradeLevel={overview.profile.gradeLevel}
         dueCount={dueSoon.length}

@@ -24,9 +24,9 @@ export function Topbar({
   image: string | null;
 }) {
   return (
-    <header className="border-line bg-surface/90 sticky top-0 z-10 border-b backdrop-blur">
+    <header className="bg-navy sticky top-0 z-10 text-white shadow-sm">
       <div className="flex items-center gap-4 py-3 pr-5 pl-16 lg:pl-5">
-        <span className="text-ink min-w-0 truncate px-2 py-1.5 text-sm font-bold">
+        <span className="min-w-0 truncate px-2 py-1.5 text-sm font-extrabold text-white">
           {termName}
         </span>
 
@@ -38,43 +38,44 @@ export function Topbar({
           <label htmlFor="topbar-search" className="sr-only">
             Search
           </label>
-          <SearchIcon className="text-muted absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/70" />
           <input
             id="topbar-search"
             type="search"
             name="q"
             placeholder="Search courses, lessons, assignments…"
-            className="border-line bg-canvas text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:ring-brand/10 w-full rounded-xl border py-2.5 pr-4 pl-9 text-sm transition outline-none focus:ring-4"
+            className="focus:text-ink focus:placeholder:text-muted w-full rounded-xl border border-white/25 bg-white/10 py-2.5 pr-4 pl-9 text-sm text-white transition outline-none placeholder:text-white/70 focus:bg-white focus:ring-4 focus:ring-white/20"
           />
         </form>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <Link
             href="/student/assignments"
-            className="bg-brand hover:bg-brand/90 hidden items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition sm:inline-flex"
+            className="bg-pumpkin text-ink hidden items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition hover:brightness-105 sm:inline-flex"
           >
             <PlusCircleIcon className="size-4" />
             New Submission
           </Link>
           <Link
             href="/student/notifications"
-            className="text-muted hover:bg-canvas hover:text-ink relative rounded-lg p-2 transition"
+            className="relative rounded-lg p-2 text-white/85 transition hover:bg-white/10 hover:text-white"
             aria-label={`Notifications${unreadNotifications > 0 ? ` (${unreadNotifications} unread)` : ""}`}
           >
             <BellIcon className="size-5" />
             {unreadNotifications > 0 && (
-              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-orange-500" />
+              <span className="bg-pumpkin absolute top-1.5 right-1.5 size-2 rounded-full" />
             )}
           </Link>
           <Link
             href="/student/help"
-            className="text-muted hover:bg-canvas hover:text-ink rounded-lg p-2 transition"
+            className="rounded-lg p-2 text-white/85 transition hover:bg-white/10 hover:text-white"
             aria-label="Help"
           >
             <HelpIcon className="size-5" />
           </Link>
 
           <UserMenu
+            onDark
             name={studentName}
             subtitle={`ID: #${studentNumber}`}
             email={email}
