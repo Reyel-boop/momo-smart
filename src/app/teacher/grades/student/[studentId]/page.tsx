@@ -217,7 +217,7 @@ export default async function ReportCardPage({
                   <td className={`${cell} text-left`}>{d.label}</td>
                   <td className={cell}>{d.range}</td>
                   <td className={cell}>
-                    {d.label === "Did Not Meet Expectations"
+                    {d.label === "Developing" || d.label === "Emerging"
                       ? "Failed"
                       : "Passed"}
                   </td>
@@ -244,8 +244,8 @@ export default async function ReportCardPage({
 
         <p className="mt-5 text-[10px] leading-relaxed text-slate-500">
           Grades are computed from released scores in Momo using DepEd Order No.
-          8, s. 2015 (Written Work, Performance Tasks and Quarterly Assessment,
-          then transmuted). Terms: Term 1 {day(q[0]!)}–{day(q[1]!)}, Term 2{" "}
+          015, s. 2026 (Written Works, Performance Tasks and Exams, then the
+          Adjusted Transmutation Table for SY 2026–2027). Terms: Term 1 {day(q[0]!)}–{day(q[1]!)}, Term 2{" "}
           {day(q[1]!)}–{day(q[2]!)}, Term 3 {day(q[2]!)}–{day(q[3]!)}. TLE is a
           one-term subject, so all its work makes one grade. Blank cells mean no
           graded work yet

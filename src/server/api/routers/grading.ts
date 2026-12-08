@@ -611,7 +611,7 @@ export const gradingRouter = createTRPCRouter({
   /**
    * TLE grades for a class (Grades tab): Written Works 20% (Unit Questions +
    * Reviewer), Performance Tasks 60% (game stars out of the class goal),
-   * Quarterly Assessment 20% (the Exam). See server/lib/tle-grade.ts.
+   * Exams 20% (the Exam). See server/lib/tle-grade.ts.
    */
   tleGrades: teacherProcedure
     .input(z.object({ sectionId: z.string() }))

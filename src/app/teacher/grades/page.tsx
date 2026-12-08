@@ -264,7 +264,7 @@ const tone = (grade: number | null) =>
 
 /**
  * The class's TLE grade per student: Written Works 20% (Unit Questions +
- * Reviewer), Performance Tasks 60% (game stars), Quarterly Assessment 20%
+ * Reviewer), Performance Tasks 60% (game stars), Exams 20%
  * (the Exam). Work not done counts as 0.
  */
 function TleGradeCard({
@@ -284,12 +284,12 @@ function TleGradeCard({
       <CardHeader
         icon={<StarIcon className="size-[18px]" />}
         title="TLE Grade"
-        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (stars in ${tle.games.join(", ")}) · Quarterly Assessment 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
+        subtitle={`Written Works 20% (Unit Questions${tle.hasExam ? " + Reviewer" : ""}) · Performance Tasks 60% (stars in ${tle.games.join(", ")}) · Exams 20% (${tle.hasExam ? "Exam" : "none yet"}). Work not done counts as 0.`}
       />
       <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 pb-4">
         <StarGoal sectionId={sectionId} goal={tle.goal} />
         <p className="text-muted text-xs">
-          {tle.hasExam ? "The Exam counts once you open it. " : ""}Grades are transmuted the DepEd way (60% = 75).
+          {tle.hasExam ? "The Exam counts once you open it. " : ""}Grades use DepEd Order No. 015, s. 2026 (70% = 75).
         </p>
       </div>
       {students.length === 0 ? (
@@ -302,7 +302,7 @@ function TleGradeCard({
                 <th className={`bg-canvas sticky left-0 z-10 ${th} pl-5`}>Student</th>
                 <th className={th}>Written Works 20%</th>
                 <th className={th}>Performance Tasks 60%</th>
-                <th className={th}>Assessment 20%</th>
+                <th className={th}>Exams 20%</th>
                 <th className={th}>Initial</th>
                 <th className={th}>TLE Grade</th>
               </tr>

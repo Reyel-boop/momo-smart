@@ -52,7 +52,7 @@ const PLANS: Plan[] = [
     features: [
       "Unlimited classes",
       "Everything in Free",
-      "Automatic DepEd grades for every subject (WW · PT · QA)",
+      "Automatic DepEd grades for every subject (DO 015, s. 2026)",
       "Report cards per student",
       "Quizzes for every lesson, plus Exams and Reviewers",
       "Attendance and reminders",

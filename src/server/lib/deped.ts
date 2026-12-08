@@ -1,8 +1,13 @@
 /**
  * DepEd grading for the Learner's Progress Report Card (SF9), following
- * DepEd Order No. 8, s. 2015: each quarter's grade is the weighted Written
- * Work, Performance Task and Quarterly Assessment scores, transmuted so 60%
- * of the work becomes the passing grade of 75.
+ * DepEd Order No. 015, s. 2026 (Revised Guidelines on Classroom Assessment,
+ * Grading System, and Awards and Recognition), which replaced DO 8, s. 2015
+ * from SY 2026–2027: each term's grade is the weighted Written Works,
+ * Performance Tasks and Exams scores (Table 9), transmuted with the Adjusted
+ * Transmutation Table for SY 2026–2027 (Annex D, Table 4: 70% → 75).
+ *
+ * From SY 2027–2028 the order switches to zero-based grading (no
+ * transmutation; the initial grade is the term grade, 75 to pass).
  */
 
 export type LearningArea =
@@ -19,7 +24,7 @@ export const LEARNING_AREAS: Array<{
   { id: "MATH", name: "Mathematics", short: "Math" },
   { id: "SCI", name: "Science", short: "Science" },
   { id: "AP", name: "Araling Panlipunan (AP)", short: "AP" },
-  { id: "ESP", name: "Edukasyon sa Pagpapakatao (EsP)", short: "EsP" },
+  { id: "ESP", name: "Values Education (VE)", short: "VE" },
   {
     id: "TLE",
     name: "Technology and Livelihood Education (TLE)",
@@ -30,16 +35,27 @@ export const LEARNING_AREAS: Array<{
 
 type Component = "WW" | "PT" | "QA";
 
-/** Component weights per learning area (WW / PT / QA). */
-const WEIGHTS: Record<LearningArea, Record<Component, number>> = {
-  FIL: { WW: 30, PT: 50, QA: 20 },
-  ENG: { WW: 30, PT: 50, QA: 20 },
-  AP: { WW: 30, PT: 50, QA: 20 },
-  ESP: { WW: 30, PT: 50, QA: 20 },
-  MATH: { WW: 40, PT: 40, QA: 20 },
-  SCI: { WW: 40, PT: 40, QA: 20 },
+/**
+ * Component weights per learning area, DO 015 s. 2026 Table 9 (Key Stages
+ * 2–3, which includes Grades 7–10). "QA" is the order's Exams (EXs)
+ * component: Summative Tests and the Term Exam.
+ */
+export const WEIGHTS: Record<LearningArea, Record<Component, number>> = {
+  FIL: { WW: 20, PT: 50, QA: 30 },
+  ENG: { WW: 20, PT: 50, QA: 30 },
+  AP: { WW: 20, PT: 50, QA: 30 },
+  ESP: { WW: 20, PT: 50, QA: 30 },
+  MATH: { WW: 20, PT: 50, QA: 30 },
+  SCI: { WW: 20, PT: 50, QA: 30 },
   TLE: { WW: 20, PT: 60, QA: 20 },
   MAPEH: { WW: 20, PT: 60, QA: 20 },
+};
+
+/** What the three components are called in DO 015, s. 2026. */
+export const COMPONENT_NAMES: Record<Component, string> = {
+  WW: "Written Works",
+  PT: "Performance Tasks",
+  QA: "Exams",
 };
 
 const AREA_PREFIXES: Array<[RegExp, LearningArea]> = [
@@ -48,7 +64,7 @@ const AREA_PREFIXES: Array<[RegExp, LearningArea]> = [
   [/^(MATH)/i, "MATH"],
   [/^(SCI)/i, "SCI"],
   [/^(AP)\b/i, "AP"],
-  [/^(ESP|EDUK|VALUES)/i, "ESP"],
+  [/^(ESP|EDUK|VALUES|VE\b|GMRC)/i, "ESP"],
   [/^(TLE|TVL|ICT)/i, "TLE"],
   [/^(MAPEH|MUSIC|ARTS|PE\b|HEALTH)/i, "MAPEH"],
 ];
@@ -111,28 +127,46 @@ export function componentOf(assignment: {
   }
 }
 
-/** DepEd transmutation table as a formula (60 → 75, 100 → 100). */
+/**
+ * Adjusted Transmutation Table for SY 2026–2027 (DO 015 s. 2026, Annex D,
+ * Table 4): the lowest initial grade for each transmuted grade, 100 down
+ * to 60. An initial grade of 70.00 is the passing 75; 60 is the lowest.
+ */
+const TRANSMUTATION: Array<[number, number]> = [
+  [99.5, 100], [98.32, 99], [97.14, 98], [95.96, 97], [94.78, 96],
+  [93.6, 95], [92.42, 94], [91.24, 93], [90.06, 92], [88.88, 91],
+  [87.7, 90], [86.52, 89], [85.34, 88], [84.16, 87], [82.98, 86],
+  [81.8, 85], [80.62, 84], [79.44, 83], [78.26, 82], [77.08, 81],
+  [75.9, 80], [74.72, 79], [73.54, 78], [72.36, 77], [71.18, 76],
+  [70, 75], [65.34, 74], [60.67, 73], [56.01, 72], [51.34, 71],
+  [46.67, 70], [42.01, 69], [37.34, 68], [32.68, 67], [28.01, 66],
+  [23.35, 65], [18.68, 64], [14.01, 63], [9.35, 62], [4.68, 61],
+  [0, 60],
+];
+
+/** Initial grade (0–100) → term grade (60–100), per the table above. */
 export function transmute(initial: number): number {
-  const ig = Math.max(0, Math.min(100, initial));
-  if (ig >= 100) return 100;
-  if (ig >= 60) return 75 + Math.floor((ig - 60) / 1.6);
-  return 60 + Math.floor(ig / 4);
+  // The table is written to two decimals.
+  const ig = Math.round(Math.max(0, Math.min(100, initial)) * 100) / 100;
+  for (const [from, grade] of TRANSMUTATION) if (ig >= from) return grade;
+  return 60;
 }
 
+/** Qualitative descriptors of numeric grades (DO 015 s. 2026, Table 11). */
 export function descriptor(grade: number): string {
-  if (grade >= 90) return "Outstanding";
-  if (grade >= 85) return "Very Satisfactory";
-  if (grade >= 80) return "Satisfactory";
-  if (grade >= 75) return "Fairly Satisfactory";
-  return "Did Not Meet Expectations";
+  if (grade >= 90) return "Advancing";
+  if (grade >= 80) return "Benchmarking";
+  if (grade >= 75) return "Connecting";
+  if (grade >= 65) return "Developing";
+  return "Emerging";
 }
 
 export const DESCRIPTORS = [
-  { label: "Outstanding", range: "90–100" },
-  { label: "Very Satisfactory", range: "85–89" },
-  { label: "Satisfactory", range: "80–84" },
-  { label: "Fairly Satisfactory", range: "75–79" },
-  { label: "Did Not Meet Expectations", range: "Below 75" },
+  { label: "Advancing", range: "90–100" },
+  { label: "Benchmarking", range: "80–89" },
+  { label: "Connecting", range: "75–79" },
+  { label: "Developing", range: "65–74" },
+  { label: "Emerging", range: "0–64" },
 ];
 
 /**

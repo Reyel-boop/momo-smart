@@ -6,16 +6,16 @@
  *   Performance Tasks    60%  stars earned in the course's graded games
  *                             (GRADED_GAMES), out of the class's star goal
  *                             (Section.gameStarGoal)
- *   Quarterly Assessment 20%  the Exam, once the teacher has opened it
+ *   Exams                20%  the Exam, once the teacher has opened it
  *
  * Work not done counts as 0 (an unfinished Unit Questions set, a Reviewer
  * never taken, an Exam missed), so incomplete work lowers the grade. The
- * initial grade is transmuted the DepEd way (60% → 75). TLE is a one-term
+ * initial grade is transmuted with DO 015 s. 2026's table (70% → 75). TLE is a one-term
  * subject, so this is also the final rating.
  */
 import { gamesForCourse, STAR_GAMES_CP, STAR_GAMES_TEL } from "~/lib/games/catalog";
 import { examKindOf, EXAM_QUESTION_COUNT } from "~/lib/exam";
-import { descriptor, termGrade, type ScoredItem } from "~/server/lib/deped";
+import { descriptor, termGrade, WEIGHTS, type ScoredItem } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
@@ -48,7 +48,7 @@ export type TleRow = {
   ww: Part | null;
   /** Performance Tasks: game stars out of the class goal (capped at 100%). */
   pt: Part & { stars: number };
-  /** Quarterly Assessment: the Exam; null until the teacher opens it. */
+  /** Exams: the Exam; null until the teacher opens it. */
   qa: (Part & { taken: boolean }) | null;
   /** Started the Exam and hasn't submitted it yet. */
   examInProgress: boolean;
@@ -189,7 +189,7 @@ export async function tleGradesForSection(
     items.push({ component: "PT", score: Math.min(earned, goal), possible: goal });
     if (qa) items.push({ component: "QA", score: qa.score, possible: qa.possible });
 
-    const weights = { WW: 20, PT: 60, QA: 20 } as const;
+    const weights = WEIGHTS.TLE;
     let w = 0, used = 0;
     for (const it of items) { w += (it.score / it.possible) * 100 * weights[it.component]; used += weights[it.component]; }
     const initial = used ? Math.round((w / used) * 100) / 100 : null;
