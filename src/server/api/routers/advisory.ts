@@ -63,6 +63,7 @@ export const advisoryRouter = createTRPCRouter({
               id: true,
               name: true,
               gradeLevel: true,
+              adviserId: true,
               adviser: { select: { name: true } },
               _count: { select: { students: true } },
             },

@@ -20,10 +20,15 @@ const CHIP: Record<Status, string> = {
 export function ClaimSection({
   rooms,
 }: {
-  rooms: { id: string; label: string; adviser: string | null; learners: number }[];
+  rooms: { id: string; label: string; adviser: string | null; mine: boolean; learners: number }[];
 }) {
   const router = useRouter();
-  const claim = api.advisory.claim.useMutation({ onSuccess: () => router.refresh() });
+  const claim = api.advisory.claim.useMutation({
+    onSuccess: () => {
+      router.push("/teacher/advisory");
+      router.refresh();
+    },
+  });
   if (rooms.length === 0) {
     return (
       <p className="border-line bg-surface text-muted rounded-2xl border p-6 text-sm">
@@ -34,7 +39,9 @@ export function ClaimSection({
   return (
     <section className="border-line bg-surface rounded-2xl border p-6">
       <h2 className="text-ink text-lg font-extrabold">Which section do you advise?</h2>
-      <p className="text-muted mt-1 text-sm">Choose your advisory class. You can change it later.</p>
+      <p className="text-muted mt-1 text-sm">
+        Tap your advisory class. Sections with another adviser can&apos;t be chosen; ask the school admin if that&apos;s wrong. Your attendance records stay with each section if you switch.
+      </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {rooms.map((r) => (
           <button
@@ -42,9 +49,12 @@ export function ClaimSection({
             type="button"
             disabled={claim.isPending || !!r.adviser}
             onClick={() => claim.mutate({ homeroomId: r.id })}
-            className="border-line hover:border-brand hover:bg-brand-soft rounded-xl border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
+            className={`hover:border-brand hover:bg-brand-soft rounded-xl border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${r.mine ? "border-brand bg-brand-soft" : "border-line"}`}
           >
-            <span className="text-ink block font-bold">{r.label}</span>
+            <span className="text-ink block font-bold">
+              {r.label}
+              {r.mine ? " · your section now" : ""}
+            </span>
             <span className="text-muted block text-xs">
               {r.learners} learners{r.adviser ? ` · adviser: ${r.adviser}` : ""}
             </span>

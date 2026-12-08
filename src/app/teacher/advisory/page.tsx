@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import Link from "next/link";
 
 import { PageHeader } from "~/app/_components/page-header";
 import { api } from "~/trpc/server";
@@ -8,22 +9,38 @@ export const metadata: Metadata = { title: "Advisory · SF2 · Momo Smart" };
 export const dynamic = "force-dynamic";
 
 /** The adviser's daily QR attendance and School Form 2. */
-export default async function AdvisoryPage() {
+export default async function AdvisoryPage({ searchParams }: { searchParams: Promise<{ change?: string }> }) {
+  const { change } = await searchParams;
   const { mine, rooms, today } = await api.advisory.mine();
+  const choosing = !mine || change === "1";
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title={mine ? `Advisory: Grade ${mine.gradeLevel} – ${mine.name}` : "Advisory · SF2"}
         subtitle="Scan each learner's Momo QR when they arrive, then tap Finish today: anyone not scanned is marked absent. School Form 2 (Daily Attendance Report of Learners) is made from these days."
       />
-      {mine ? (
+      {mine && (
+        <p className="-mt-3 text-sm">
+          {choosing ? (
+            <Link href="/teacher/advisory" className="text-brand font-semibold hover:underline">
+              ← Keep Grade {mine.gradeLevel} – {mine.name}
+            </Link>
+          ) : (
+            <Link href="/teacher/advisory?change=1" className="text-brand font-semibold hover:underline">
+              Change my advisory section
+            </Link>
+          )}
+        </p>
+      )}
+      {!choosing ? (
         <AdvisoryDay today={today} />
       ) : (
         <ClaimSection
           rooms={rooms.map((r) => ({
             id: r.id,
             label: `Grade ${r.gradeLevel} – ${r.name}`,
-            adviser: r.adviser?.name ?? null,
+            adviser: r.adviserId && r.adviserId !== mine?.id ? (r.adviser?.name ?? "another teacher") : null,
+            mine: r.id === mine?.id,
             learners: r._count.students,
           }))}
         />
