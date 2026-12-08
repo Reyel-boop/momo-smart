@@ -37,6 +37,8 @@ export const env = createEnv({
     RESEND_API_KEY: z.string().optional(),
     /** Who those emails come from, e.g. "Momo Smart <no-reply@momo-smart.com>". */
     EMAIL_FROM: z.string().optional(),
+    /** Shared with CampusShield Pro, which sends each QR scan to Momo. */
+    CAMPUSSHIELD_SYNC_KEY: z.string().min(32).optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -67,6 +69,7 @@ export const env = createEnv({
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    CAMPUSSHIELD_SYNC_KEY: process.env.CAMPUSSHIELD_SYNC_KEY,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**
