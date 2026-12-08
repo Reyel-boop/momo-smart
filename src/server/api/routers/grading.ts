@@ -23,6 +23,7 @@ import {
 } from "~/server/lib/permissions";
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
 import { GAMES, type GameId } from "~/lib/games/catalog";
+import { classRecord } from "~/server/lib/class-record";
 import { gradedGames, tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma } from "../../../../generated/prisma";
 
@@ -663,6 +664,14 @@ export const gradingRouter = createTRPCRouter({
         data: { gameStarGoal: input.goal },
       });
       return { goal: input.goal };
+    }),
+
+  /** The printable DepEd class record for one class and term. */
+  classRecord: teacherProcedure
+    .input(z.object({ sectionId: z.string(), term: z.number().int().min(1).max(3) }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      return classRecord(ctx.db, input.sectionId, input.term as 1 | 2 | 3);
     }),
 
   /** The class record: hand-kept score columns and every learner's score. */

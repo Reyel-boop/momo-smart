@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { api } from "~/trpc/react";
 
@@ -34,7 +34,7 @@ export function ClassRecord({
   const router = useRouter();
   const utils = api.useUtils();
   const items = api.grading.manualItems.useQuery({ sectionId });
-  const list = items.data ?? [];
+  const list = useMemo(() => items.data ?? [], [items.data]);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [newKind, setNewKind] = useState<Kind | null>(null);

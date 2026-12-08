@@ -120,14 +120,22 @@ export default async function GradesPage({
         title="Grades"
         subtitle={`${activeSubject} — ${active.code} (${active.course.name}) • ${gradebook.rows.length} students • ${gradebook.assignments.length} published assignments${average !== null ? ` • class average ${average}%` : ""}.`}
         action={
-          <Link
-            href={`/teacher/grades/export?section=${active.id}`}
-            prefetch={false}
-            className="border-line bg-surface text-ink hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition"
-          >
-            <DownloadIcon className="size-4" />
-            Export CSV
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/teacher/grades/class-record?section=${active.id}`}
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              🖨️ Print class record
+            </Link>
+            <Link
+              href={`/teacher/grades/export?section=${active.id}`}
+              prefetch={false}
+              className="border-line bg-surface text-ink hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition"
+            >
+              <DownloadIcon className="size-4" />
+              Export CSV
+            </Link>
+          </div>
         }
       />
 
