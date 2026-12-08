@@ -119,6 +119,11 @@ export const protectedProcedure = t.procedure
     if (!ctx.session?.user) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
+    // Parents use only the parent portal (parentProcedure). The shared
+    // staff/student procedures pick data by role and must never see one.
+    if (ctx.session.user.role === "PARENT") {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Parents use the parent page." });
+    }
     return next({
       ctx: {
         // infers the `session` as non-nullable
@@ -157,6 +162,16 @@ export const teacherProcedure = t.procedure
   .use(({ ctx, next }) =>
     next({ ctx: { teacherId: ctx.session.user.teacherId } }),
   );
+
+/** Parent-portal procedure (role PARENT; admins never act as parents). */
+export const parentProcedure = t.procedure
+  .use(timingMiddleware)
+  .use(({ ctx, next }) => {
+    const user = ctx.session?.user;
+    if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+    if (user.role !== "PARENT") throw new TRPCError({ code: "FORBIDDEN", message: "Parents only." });
+    return next({ ctx: { session: { ...ctx.session, user } } });
+  });
 
 /**
  * Student-only procedure. Guarantees a non-null `ctx.studentId`, since every

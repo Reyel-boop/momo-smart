@@ -31,6 +31,8 @@ enum UserRole {
   STUDENT
   TEACHER
   ADMIN
+  /// A parent or guardian: sees only their linked children (parent portal).
+  PARENT
 }
 
 model User {
@@ -64,6 +66,7 @@ model User {
   sessions Session[]
   advisory Homeroom[] @relation("HomeroomAdviser")
   smsGateway SmsGateway?
+  children   ParentLink[]
 
   studentProfile StudentProfile?
   teacherProfile TeacherProfile?
@@ -146,10 +149,13 @@ model StudentProfile {
   parentPhone      String?
   /// The parent agreed to receive attendance texts (Data Privacy Act).
   parentSmsConsent Boolean @default(false)
+  /// Code a parent types to link their parent-portal account to this learner.
+  parentCode       String? @unique
 
   enrollments      Enrollment[]
   dailyAttendance  DailyAttendance[]
   manualScores     ManualScore[]
+  parentLinks      ParentLink[]
   submissions      Submission[]
   lessonProgress   LessonProgress[]
   lessonNotes      LessonNote[]
@@ -1800,5 +1806,19 @@ model ManualScore {
   student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([itemId, studentId])
+  @@index([studentId])
+}
+
+/// A parent-portal account (User with role PARENT) linked to one learner.
+model ParentLink {
+  id        String   @id @default(cuid())
+  parentId  String
+  studentId String
+  createdAt DateTime @default(now())
+
+  parent  User           @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
   @@index([studentId])
 }

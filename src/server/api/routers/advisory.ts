@@ -9,6 +9,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
+import { newParentCode } from "~/server/lib/parent-code";
 import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
 import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
 import type { PrismaClient } from "../../../../generated/prisma";
@@ -403,6 +404,29 @@ export const advisoryRouter = createTRPCRouter({
           .filter((x) => x.status !== "PRESENT")
           .map((x) => ({ date: x.date.toISOString().slice(0, 10), status: x.status, at: x.scannedAt })),
       };
+    }),
+
+  /** A learner's parent-portal code (made on first ask; "new" replaces it). */
+  parentCode: teacherProcedure
+    .input(z.object({ studentId: z.string(), renew: z.boolean().default(false) }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const learner = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { id: true, parentCode: true },
+      });
+      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (learner.parentCode && !input.renew) return { code: learner.parentCode };
+      for (let i = 0; i < 5; i++) {
+        const code = newParentCode();
+        try {
+          await ctx.db.studentProfile.update({ where: { id: learner.id }, data: { parentCode: code } });
+          return { code };
+        } catch {
+          // rare clash with another learner's code: try again
+        }
+      }
+      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Please try again." });
     }),
 
   /** Every learner's attendance QR in the adviser's section, for printing. */

@@ -12,6 +12,8 @@ export function homeForRole(role: UserRole | null | undefined): string {
       return "/admin";
     case "STUDENT":
       return "/student";
+    case "PARENT":
+      return "/parent";
     default:
       return "/";
   }

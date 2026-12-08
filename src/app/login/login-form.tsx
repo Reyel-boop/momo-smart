@@ -166,7 +166,7 @@ export function LoginForm({
         <p className="text-ink mt-3 text-center text-sm font-semibold">
           Create an account
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Link
             href="/signup?role=teacher"
             className="border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft rounded-xl border px-4 py-3 text-center text-sm font-bold transition"
@@ -178,6 +178,12 @@ export function LoginForm({
             className="border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft rounded-xl border px-4 py-3 text-center text-sm font-bold transition"
           >
             I&apos;m a Student
+          </Link>
+          <Link
+            href="/parent/join"
+            className="border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft col-span-2 rounded-xl border px-4 py-3 text-center text-sm font-bold transition sm:col-span-1"
+          >
+            I&apos;m a Parent
           </Link>
         </div>
       </div>

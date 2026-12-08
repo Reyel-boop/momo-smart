@@ -13,6 +13,7 @@ const CAMPUSSHIELD = "https://campusshieldpro.onrender.com";
 export async function GET(req: Request) {
   const session = await auth();
   if (!session?.user) return Response.redirect(new URL("/login", req.url));
+  if (session.user.role !== "TEACHER" && session.user.role !== "ADMIN") return Response.redirect(new URL("/", req.url));
   const email = session.user.email?.toLowerCase();
   if (!env.CAMPUSSHIELD_SYNC_KEY || !email) return Response.redirect(`${CAMPUSSHIELD}/login.html`);
 

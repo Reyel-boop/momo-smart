@@ -4,6 +4,7 @@ import { announcementRouter } from "~/server/api/routers/announcement";
 import { assessmentRouter } from "~/server/api/routers/assessment";
 import { assignmentRouter } from "~/server/api/routers/assignment";
 import { advisoryRouter } from "~/server/api/routers/advisory";
+import { parentRouter } from "~/server/api/routers/parent";
 import { attendanceRouter } from "~/server/api/routers/attendance";
 import { calendarRouter } from "~/server/api/routers/calendar";
 import { courseRouter } from "~/server/api/routers/course";
@@ -63,6 +64,7 @@ export const appRouter = createTRPCRouter({
   assessment: assessmentRouter,
   attendance: attendanceRouter,
   advisory: advisoryRouter,
+  parent: parentRouter,
   alert: alertRouter,
   dashboard: dashboardRouter,
   announcement: announcementRouter,

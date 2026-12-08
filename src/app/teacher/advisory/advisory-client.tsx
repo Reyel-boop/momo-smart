@@ -406,7 +406,40 @@ function ParentRow({
         {save.isPending ? "Saving…" : "Save"}
       </button>
       {save.error && <span className="text-xs text-rose-600">{save.error.message}</span>}
+      <ParentCode studentId={studentId} />
     </div>
+  );
+}
+
+/** The learner's parent-portal code, to give the parent (made on first tap). */
+function ParentCode({ studentId }: { studentId: string }) {
+  const code = api.advisory.parentCode.useMutation();
+  return (
+    <span className="flex items-center gap-2 text-xs">
+      {code.data ? (
+        <>
+          <span className="text-muted font-semibold">Parent portal code:</span>
+          <b className="bg-surface border-line rounded-md border px-2 py-0.5 font-mono text-sm tracking-widest">{code.data.code}</b>
+          <button
+            type="button"
+            onClick={() => confirm("Make a new code? The old one will stop working for parents who haven't joined yet.") && code.mutate({ studentId, renew: true })}
+            className="text-muted hover:text-ink font-semibold underline"
+          >
+            new code
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          disabled={code.isPending}
+          onClick={() => code.mutate({ studentId })}
+          className="border-brand text-brand hover:bg-brand-soft rounded-md border px-2.5 py-1 font-bold"
+        >
+          {code.isPending ? "…" : "👪 Show parent portal code"}
+        </button>
+      )}
+      {code.error && <span className="text-rose-600">{code.error.message}</span>}
+    </span>
   );
 }
 

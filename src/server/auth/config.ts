@@ -59,7 +59,7 @@ type SessionClaims = {
   isOwner: boolean;
 };
 
-const ROLES: UserRole[] = ["STUDENT", "TEACHER", "ADMIN"];
+const ROLES: UserRole[] = ["STUDENT", "TEACHER", "ADMIN", "PARENT"];
 
 const asString = (value: unknown): string | null =>
   typeof value === "string" && value.length > 0 ? value : null;
