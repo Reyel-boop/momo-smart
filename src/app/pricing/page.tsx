@@ -8,7 +8,7 @@ import { env } from "~/env";
 export const metadata: Metadata = {
   title: "Pricing · Momo Smart",
   description:
-    "Momo Smart is free for one class. Teacher Pro is ₱99 a month or ₱999 a school year: unlimited classes, automatic TLE grades and report cards.",
+    "Momo Smart is free for one class. Teacher Pro is ₱99 a month or ₱999 a school year: unlimited classes, automatic DepEd grades for every subject and report cards.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -52,9 +52,9 @@ const PLANS: Plan[] = [
     features: [
       "Unlimited classes",
       "Everything in Free",
-      "Automatic TLE grades (WW 20% · PT 60% · QA 20%)",
+      "Automatic DepEd grades for every subject (WW · PT · QA)",
       "Report cards per student",
-      "Exam and Reviewer for TLE",
+      "Quizzes for every lesson, plus Exams and Reviewers",
       "Attendance and reminders",
       "Priority help",
     ],
