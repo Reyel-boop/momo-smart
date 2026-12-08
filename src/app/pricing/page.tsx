@@ -66,11 +66,12 @@ const PLANS: Plan[] = [
     price: "₱149",
     per: "a month",
     note: "or ₱1,499 a school year (2 months free)",
-    blurb: "For class advisers: daily QR attendance and School Form 2 done for you.",
+    blurb: "For class advisers: QR attendance, parent texts and School Form 2 done for you.",
     features: [
       "Everything in Teacher Pro",
       "QR attendance for your advisory class",
       "School Form 2 (SF2) made automatically, ready to print",
+      "Texts parents when learners arrive or are absent, from your own Android phone",
       "Attendance from CampusShield Pro (coming soon)",
       "Absence alerts: 5 days absent in a row",
     ],

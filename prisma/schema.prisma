@@ -63,6 +63,7 @@ model User {
   accounts Account[]
   sessions Session[]
   advisory Homeroom[] @relation("HomeroomAdviser")
+  smsGateway SmsGateway?
 
   studentProfile StudentProfile?
   teacherProfile TeacherProfile?
@@ -141,6 +142,10 @@ model StudentProfile {
   photoUrl       String?
   /// "M" or "F", for the Male / Female lists of School Form 2.
   sex            String?
+  /// Parent or guardian mobile number for attendance texts (+639XXXXXXXXX).
+  parentPhone      String?
+  /// The parent agreed to receive attendance texts (Data Privacy Act).
+  parentSmsConsent Boolean @default(false)
 
   enrollments      Enrollment[]
   dailyAttendance  DailyAttendance[]
@@ -1734,6 +1739,8 @@ model DailyAttendance {
   status     AttendanceStatus @default(PRESENT)
   scannedAt  DateTime?
   markedById String?
+  /// When the parent was texted that the learner arrived (no repeats).
+  smsSentAt  DateTime?
   updatedAt  DateTime         @updatedAt
 
   homeroom Homeroom       @relation(fields: [homeroomId], references: [id], onDelete: Cascade)
@@ -1741,4 +1748,20 @@ model DailyAttendance {
 
   @@unique([studentId, date])
   @@index([homeroomId, date])
+}
+
+/// A teacher's own Android phone, running SMS Gateway for Android (cloud
+/// mode), which sends attendance texts to parents from the teacher's number.
+model SmsGateway {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  /// The username shown in the app's Cloud Server section.
+  login       String
+  /// The password from the app, encrypted (AES-256-GCM).
+  secret      String
+  sendArrival Boolean  @default(true)
+  sendAbsent  Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

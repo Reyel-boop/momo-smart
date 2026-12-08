@@ -5,9 +5,11 @@
  * absent. SF2 for a month is made from those days.
  */
 import { TRPCError } from "@trpc/server";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
+import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
 import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
 import type { PrismaClient } from "../../../../generated/prisma";
 
@@ -37,6 +39,8 @@ async function learnersOf(db: PrismaClient, homeroomId: string) {
       studentNumber: true,
       sex: true,
       photoUrl: true,
+      parentPhone: true,
+      parentSmsConsent: true,
       user: { select: { name: true, image: true } },
     },
     orderBy: { user: { name: "asc" } },
@@ -113,6 +117,8 @@ export const advisoryRouter = createTRPCRouter({
         name: l.user.name ?? l.studentNumber,
         lrn: l.studentNumber,
         sex: l.sex,
+        parentPhone: l.parentPhone,
+        parentConsent: l.parentSmsConsent,
         photo: l.photoUrl ?? l.user.image,
         status: byStudent.get(l.id)?.status ?? null,
         scannedAt: byStudent.get(l.id)?.scannedAt ?? null,
@@ -148,6 +154,12 @@ export const advisoryRouter = createTRPCRouter({
         create: { homeroomId: room.id, studentId, date, status, scannedAt: new Date(), markedById: ctx.session.user.id },
         update: { status, scannedAt: new Date(), markedById: ctx.session.user.id },
       });
+      // Text the parent from the adviser's phone (today's scans only, once).
+      if (input.date === manilaDate().toISOString().slice(0, 10)) {
+        const db = ctx.db;
+        const adviser = ctx.session.user.id;
+        after(() => textParents(db, adviser, "arrival", [studentId], date));
+      }
       return { ok: true as const, studentId, name, status, again: before?.status === status };
     }),
 
@@ -179,6 +191,15 @@ export const advisoryRouter = createTRPCRouter({
     const room = await myHomeroom(ctx.db, ctx.session.user.id);
     const date = dateOf(input.date);
     const learners = await learnersOf(ctx.db, room.id);
+    const marked = new Set(
+      (
+        await ctx.db.dailyAttendance.findMany({
+          where: { homeroomId: room.id, date },
+          select: { studentId: true },
+        })
+      ).map((m) => m.studentId),
+    );
+    const newlyAbsent = learners.filter((l) => !marked.has(l.id)).map((l) => l.id);
     const result = await ctx.db.dailyAttendance.createMany({
       data: learners.map((l) => ({
         homeroomId: room.id,
@@ -189,8 +210,90 @@ export const advisoryRouter = createTRPCRouter({
       })),
       skipDuplicates: true,
     });
+    if (input.date === manilaDate().toISOString().slice(0, 10)) {
+      const db = ctx.db;
+      const adviser = ctx.session.user.id;
+      after(() => textParents(db, adviser, "absent", newlyAbsent, date));
+    }
     return { absent: result.count };
   }),
+
+  /** A parent's mobile number and whether they agreed to attendance texts. */
+  setParent: teacherProcedure
+    .input(z.object({ studentId: z.string(), phone: z.string().max(30), consent: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const phone = input.phone.trim() ? phMobile(input.phone) : null;
+      if (input.phone.trim() && !phone) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Use a Philippine mobile number, e.g. 0917 123 4567." });
+      }
+      const updated = await ctx.db.studentProfile.updateMany({
+        where: { id: input.studentId, sectionId: room.id },
+        data: { parentPhone: phone, parentSmsConsent: phone ? input.consent : false },
+      });
+      if (!updated.count) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      return { phone };
+    }),
+
+  /** The adviser's texting phone (never returns the password). */
+  gateway: teacherProcedure.query(async ({ ctx }) => {
+    const gw = await ctx.db.smsGateway.findUnique({
+      where: { userId: ctx.session.user.id },
+      select: { login: true, sendArrival: true, sendAbsent: true, updatedAt: true },
+    });
+    return gw;
+  }),
+
+  /** Saves the username and password from SMS Gateway for Android. */
+  saveGateway: teacherProcedure
+    .input(
+      z.object({
+        login: z.string().trim().min(1).max(100),
+        password: z.string().max(200).optional(),
+        sendArrival: z.boolean(),
+        sendAbsent: z.boolean(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.smsGateway.findUnique({ where: { userId: ctx.session.user.id }, select: { id: true } });
+      if (!existing && !input.password) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Enter the password shown in the app." });
+      }
+      const data = {
+        login: input.login,
+        sendArrival: input.sendArrival,
+        sendAbsent: input.sendAbsent,
+        ...(input.password ? { secret: sealSecret(input.password) } : {}),
+      };
+      await ctx.db.smsGateway.upsert({
+        where: { userId: ctx.session.user.id },
+        create: { userId: ctx.session.user.id, login: input.login, secret: sealSecret(input.password!), sendArrival: input.sendArrival, sendAbsent: input.sendAbsent },
+        update: data,
+      });
+      return { ok: true };
+    }),
+
+  /** Stops texting and forgets the phone's password. */
+  removeGateway: teacherProcedure.mutation(async ({ ctx }) => {
+    await ctx.db.smsGateway.deleteMany({ where: { userId: ctx.session.user.id } });
+    return { ok: true };
+  }),
+
+  /** Sends a test text through the adviser's phone. */
+  testGateway: teacherProcedure
+    .input(z.object({ phone: z.string().max(30) }))
+    .mutation(async ({ ctx, input }) => {
+      const phone = phMobile(input.phone);
+      if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "Use a Philippine mobile number, e.g. 0917 123 4567." });
+      const gw = await ctx.db.smsGateway.findUnique({ where: { userId: ctx.session.user.id } });
+      if (!gw) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Save your phone's username and password first." });
+      try {
+        await sendThroughPhone(gw, phone, "Momo Smart: this is a test. Attendance texts to parents are working.");
+      } catch (error) {
+        throw new TRPCError({ code: "BAD_GATEWAY", message: error instanceof Error ? error.message : "Not sent." });
+      }
+      return { ok: true };
+    }),
 
   /** Sets a learner's sex for SF2's Male / Female lists. */
   setSex: teacherProcedure

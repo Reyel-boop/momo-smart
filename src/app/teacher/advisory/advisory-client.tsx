@@ -78,6 +78,7 @@ export function AdvisoryDay({ today }: { today: string }) {
   const [late, setLate] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+  const [showParents, setShowParents] = useState(false);
   const utils = api.useUtils();
   const day = api.advisory.day.useQuery({ date });
   const refresh = () => void utils.advisory.day.invalidate({ date });
@@ -195,11 +196,22 @@ export function AdvisoryDay({ today }: { today: string }) {
             📄 Open School Form 2 for {month}
           </Link>
         </section>
+
+        <TextingCard />
       </div>
 
       <section className="border-line bg-surface overflow-hidden rounded-2xl border">
         <div className="border-line flex items-center justify-between border-b px-5 py-3">
-          <h2 className="text-ink font-extrabold">Learners ({learners.length})</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-ink font-extrabold">Learners ({learners.length})</h2>
+            <button
+              type="button"
+              onClick={() => setShowParents((v) => !v)}
+              className="text-brand text-xs font-bold hover:underline"
+            >
+              {showParents ? "Hide parents' numbers" : "📱 Parents' numbers"}
+            </button>
+          </div>
           {missingSex > 0 && (
             <p className="text-xs font-semibold text-amber-700">Set M/F for {missingSex} learner(s): SF2 lists males and females separately.</p>
           )}
@@ -211,7 +223,8 @@ export function AdvisoryDay({ today }: { today: string }) {
         ) : (
           <ul className="divide-line divide-y">
             {learners.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
+              <li key={l.id} className="px-5 py-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-ink truncate text-sm font-bold">{l.name}</p>
                   <p className="text-muted text-xs">
@@ -244,6 +257,10 @@ export function AdvisoryDay({ today }: { today: string }) {
                     </button>
                   ))}
                 </div>
+                </div>
+                {showParents && (
+                  <ParentRow studentId={l.id} phone={l.parentPhone} consent={l.parentConsent} onSaved={refresh} />
+                )}
               </li>
             ))}
           </ul>
@@ -330,5 +347,144 @@ function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: (
         Stop camera
       </button>
     </div>
+  );
+}
+
+/** A learner's parent mobile number and consent to attendance texts. */
+function ParentRow({
+  studentId,
+  phone,
+  consent,
+  onSaved,
+}: {
+  studentId: string;
+  phone: string | null;
+  consent: boolean;
+  onSaved: () => void;
+}) {
+  const [value, setValue] = useState(phone ? `0${phone.slice(3)}` : "");
+  const [agreed, setAgreed] = useState(consent);
+  const save = api.advisory.setParent.useMutation({ onSuccess: onSaved });
+  const changed = value !== (phone ? `0${phone.slice(3)}` : "") || agreed !== consent;
+  return (
+    <div className="bg-canvas mt-2 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2">
+      <input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        inputMode="tel"
+        placeholder="Parent's mobile, e.g. 0917 123 4567"
+        className="border-line bg-surface text-ink w-56 rounded-md border px-2 py-1 text-sm"
+      />
+      <label className="text-ink flex items-center gap-1.5 text-xs font-semibold">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="size-4" />
+        Parent agreed to receive texts
+      </label>
+      <button
+        type="button"
+        disabled={!changed || save.isPending}
+        onClick={() => save.mutate({ studentId, phone: value, consent: agreed })}
+        className="bg-navy rounded-md px-3 py-1 text-xs font-bold text-white disabled:opacity-40"
+      >
+        {save.isPending ? "Saving…" : "Save"}
+      </button>
+      {save.error && <span className="text-xs text-rose-600">{save.error.message}</span>}
+    </div>
+  );
+}
+
+/** The adviser's Android phone that texts parents (SMS Gateway for Android). */
+function TextingCard() {
+  const gw = api.advisory.gateway.useQuery();
+  const utils = api.useUtils();
+  const [open, setOpen] = useState(false);
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
+  const [arrival, setArrival] = useState(true);
+  const [absent, setAbsent] = useState(true);
+  const [testTo, setTestTo] = useState("");
+  useEffect(() => {
+    if (gw.data) {
+      setLogin(gw.data.login);
+      setArrival(gw.data.sendArrival);
+      setAbsent(gw.data.sendAbsent);
+    }
+  }, [gw.data]);
+  const save = api.advisory.saveGateway.useMutation({
+    onSuccess: () => {
+      setPassword("");
+      void utils.advisory.gateway.invalidate();
+    },
+  });
+  const remove = api.advisory.removeGateway.useMutation({ onSuccess: () => void utils.advisory.gateway.invalidate() });
+  const test = api.advisory.testGateway.useMutation();
+  const on = !!gw.data;
+
+  return (
+    <section className="border-line bg-surface rounded-2xl border p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-ink font-extrabold">📱 Text parents</h2>
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${on ? "bg-emerald-100 text-emerald-800" : "bg-canvas text-muted"}`}>
+          {on ? "On" : "Off"}
+        </span>
+      </div>
+      <p className="text-muted mt-1 text-sm">
+        Your Android phone texts parents from your own number when a learner is scanned, and when you finish the day for those absent. Only parents who agreed get texts.
+      </p>
+      <button type="button" onClick={() => setOpen((v) => !v)} className="text-brand mt-2 text-sm font-bold hover:underline">
+        {open ? "Close setup" : on ? "Settings" : "Set up my phone"}
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3 text-sm">
+          {!on && (
+            <ol className="text-muted list-decimal space-y-1 pl-5 text-xs leading-relaxed">
+              <li>On your Android phone, install <b>SMS Gateway for Android</b> from github.com/capcom6/android-sms-gateway/releases (allow &ldquo;install unknown apps&rdquo;).</li>
+              <li>Open it, turn on <b>Cloud Server</b>, tap <b>Start Service</b>, keep <b>Sign Up</b> and confirm. Allow SMS permission.</li>
+              <li>In the app&apos;s <b>Cloud Server</b> section, copy the <b>username</b> and <b>password</b> into the boxes below.</li>
+            </ol>
+          )}
+          <input value={login} onChange={(e) => setLogin(e.target.value)} placeholder="Username from the app" className="border-line bg-canvas text-ink w-full rounded-lg border px-3 py-2" />
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            placeholder={on ? "Password (leave blank to keep)" : "Password from the app"}
+            className="border-line bg-canvas text-ink w-full rounded-lg border px-3 py-2"
+          />
+          <label className="text-ink flex items-center gap-2 font-semibold">
+            <input type="checkbox" checked={arrival} onChange={(e) => setArrival(e.target.checked)} className="size-4" />
+            Text when a learner arrives (or is late)
+          </label>
+          <label className="text-ink flex items-center gap-2 font-semibold">
+            <input type="checkbox" checked={absent} onChange={(e) => setAbsent(e.target.checked)} className="size-4" />
+            Text when a learner is absent (Finish today)
+          </label>
+          <button
+            type="button"
+            disabled={save.isPending || !login.trim()}
+            onClick={() => save.mutate({ login, password: password || undefined, sendArrival: arrival, sendAbsent: absent })}
+            className="bg-navy w-full rounded-lg px-3 py-2 font-bold text-white disabled:opacity-40"
+          >
+            {save.isPending ? "Saving…" : "Save"}
+          </button>
+          {save.error && <p className="text-xs text-rose-600">{save.error.message}</p>}
+          {save.isSuccess && <p className="text-xs font-semibold text-emerald-700">Saved.</p>}
+          {on && (
+            <>
+              <div className="flex gap-2">
+                <input value={testTo} onChange={(e) => setTestTo(e.target.value)} inputMode="tel" placeholder="Your other number, for a test" className="border-line bg-canvas text-ink min-w-0 flex-1 rounded-lg border px-3 py-2" />
+                <button type="button" disabled={test.isPending || !testTo.trim()} onClick={() => test.mutate({ phone: testTo })} className="border-line text-ink rounded-lg border px-3 py-2 font-bold disabled:opacity-40">
+                  {test.isPending ? "Sending…" : "Send test"}
+                </button>
+              </div>
+              {test.error && <p className="text-xs text-rose-600">{test.error.message}</p>}
+              {test.isSuccess && <p className="text-xs font-semibold text-emerald-700">Sent to your phone to text out. Check that it arrives.</p>}
+              <button type="button" onClick={() => confirm("Stop texting parents and remove this phone?") && remove.mutate()} className="text-xs font-bold text-rose-600 hover:underline">
+                Stop texting and remove this phone
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
