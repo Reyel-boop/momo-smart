@@ -355,6 +355,22 @@ export const advisoryRouter = createTRPCRouter({
       };
     }),
 
+  /** Every learner's attendance QR in the adviser's section, for printing. */
+  qrSheet: teacherProcedure.query(async ({ ctx }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const learners = await learnersOf(ctx.db, room.id);
+    return {
+      room,
+      learners: learners.map((l) => ({
+        id: l.id,
+        name: l.user.name ?? l.studentNumber,
+        lrn: l.studentNumber,
+        sex: l.sex,
+        code: studentQr(l.id),
+      })),
+    };
+  }),
+
   /** The signed-in student's attendance QR. */
   myQr: studentProcedure.query(async ({ ctx }) => {
     const me = await ctx.db.studentProfile.findUnique({

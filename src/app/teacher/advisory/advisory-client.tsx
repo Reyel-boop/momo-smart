@@ -195,6 +195,12 @@ export function AdvisoryDay({ today }: { today: string }) {
           >
             📄 Open School Form 2 for {month}
           </Link>
+          <Link
+            href="/teacher/advisory/qr"
+            className="border-line text-ink hover:bg-canvas mt-2 block rounded-xl border px-4 py-2.5 text-center text-sm font-bold transition"
+          >
+            🖨️ Print learners&apos; QR codes
+          </Link>
         </section>
 
         <TextingCard />
