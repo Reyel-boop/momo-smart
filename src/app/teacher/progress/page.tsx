@@ -116,6 +116,14 @@ export default async function ProgressPage({
       <PageHeader
         title="Class Progress"
         subtitle="Every student of a section in one glance. Students who need help are listed first; open a name for the full record."
+        action={
+          <Link
+            href={`/teacher/progress/items?section=${section.id}`}
+            className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+          >
+            📊 Item analysis
+          </Link>
+        }
       />
       <SectionTabs
         sections={sections.map((s) => ({

@@ -666,6 +666,84 @@ export const gradingRouter = createTRPCRouter({
       return { goal: input.goal };
     }),
 
+  /** Quizzes and Exams of a class that learners have answered (item analysis). */
+  itemAnalysisSets: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const sets = await ctx.db.assessment.findMany({
+        where: { sectionId: input.sectionId, bankForUnitId: null, attempts: { some: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } } } },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, title: true, _count: { select: { attempts: { where: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } } } } } },
+      });
+      return sets.map((x) => ({ id: x.id, title: x.title, takers: x._count.attempts }));
+    }),
+
+  /**
+   * Item analysis of one quiz or Exam: for every question, how many learners
+   * got it right (finished tries only, each learner's latest try), and how
+   * many picked each choice. Hardest questions first.
+   */
+  itemAnalysis: teacherProcedure
+    .input(z.object({ assessmentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const set = await ctx.db.assessment.findUnique({
+        where: { id: input.assessmentId },
+        select: {
+          id: true,
+          title: true,
+          sectionId: true,
+          questions: {
+            orderBy: { order: "asc" },
+            select: {
+              id: true,
+              order: true,
+              prompt: true,
+              type: true,
+              options: { orderBy: { order: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
+            },
+          },
+          attempts: {
+            where: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } },
+            orderBy: { submittedAt: "desc" },
+            select: {
+              studentId: true,
+              responses: { select: { questionId: true, selectedOptionIds: true, isCorrect: true } },
+            },
+          },
+        },
+      });
+      if (!set?.sectionId) throw new TRPCError({ code: "NOT_FOUND", message: "Not found." });
+      await assertTeachesSection(ctx.db, ctx.session.user, set.sectionId);
+
+      // Each learner's latest finished try.
+      const seen = new Set<string>();
+      const latest = set.attempts.filter((a) => (seen.has(a.studentId) ? false : (seen.add(a.studentId), true)));
+      const questions = set.questions.map((q) => {
+        let answered = 0;
+        let right = 0;
+        const picks = new Map<string, number>();
+        for (const a of latest) {
+          const r = a.responses.find((x) => x.questionId === q.id);
+          if (!r) continue;
+          answered++;
+          if (r.isCorrect) right++;
+          for (const o of r.selectedOptionIds) picks.set(o, (picks.get(o) ?? 0) + 1);
+        }
+        return {
+          id: q.id,
+          number: q.order,
+          prompt: q.prompt,
+          answered,
+          right,
+          percent: answered ? Math.round((right / answered) * 100) : null,
+          options: q.options.map((o) => ({ label: o.label, text: o.text, isCorrect: o.isCorrect, picks: picks.get(o.id) ?? 0 })),
+        };
+      });
+      questions.sort((a, b) => (a.percent ?? 101) - (b.percent ?? 101));
+      return { title: set.title, takers: latest.length, questions };
+    }),
+
   /** The printable DepEd class record for one class and term. */
   classRecord: teacherProcedure
     .input(z.object({ sectionId: z.string(), term: z.number().int().min(1).max(3) }))
