@@ -122,12 +122,6 @@ export default async function GradesPage({
         action={
           <div className="flex flex-wrap gap-2">
             <Link
-              href={`/teacher/grades/class-record?section=${active.id}`}
-              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
-            >
-              🖨️ Print class record
-            </Link>
-            <Link
               href={`/teacher/grades/export?section=${active.id}`}
               prefetch={false}
               className="border-line bg-surface text-ink hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition"
@@ -148,6 +142,35 @@ export default async function GradesPage({
         activeId={active.id}
         basePath="/teacher/grades"
       />
+
+      <section className="border-line bg-surface shadow-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4">
+        <div>
+          <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
+          <p className="text-muted text-sm">
+            Every score of {active.code}: Written Works, Performance Tasks, Exams, PS, WS and grades, DepEd format.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/teacher/grades/class-record?section=${active.id}`}
+            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
+          >
+            👀 View
+          </Link>
+          <Link
+            href={`/teacher/grades/class-record?section=${active.id}`}
+            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
+          >
+            🖨️ Print
+          </Link>
+          <a
+            href={`/teacher/grades/class-record/xlsx?section=${active.id}`}
+            className="bg-navy hover:bg-navy-deep rounded-xl px-4 py-2.5 text-sm font-bold text-white transition"
+          >
+            ⬇️ Download Excel
+          </a>
+        </div>
+      </section>
 
       {tle && <TleGradeCard sectionId={active.id} tle={tle} students={gradebook.rows.map((r) => r.student)} />}
 
