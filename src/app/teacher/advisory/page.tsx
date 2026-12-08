@@ -20,17 +20,23 @@ export default async function AdvisoryPage({ searchParams }: { searchParams: Pro
         subtitle="Scan each learner's Momo QR when they arrive, then tap Finish today: anyone not scanned is marked absent. School Form 2 (Daily Attendance Report of Learners) is made from these days."
       />
       {mine && (
-        <p className="-mt-3 text-sm">
+        <div className="-mt-2">
           {choosing ? (
-            <Link href="/teacher/advisory" className="text-brand font-semibold hover:underline">
+            <Link
+              href="/teacher/advisory"
+              className="border-line bg-surface text-ink hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold shadow-sm transition"
+            >
               ← Keep Grade {mine.gradeLevel} – {mine.name}
             </Link>
           ) : (
-            <Link href="/teacher/advisory?change=1" className="text-brand font-semibold hover:underline">
-              Change my advisory section
+            <Link
+              href="/teacher/advisory?change=1"
+              className="border-brand bg-brand-soft text-brand hover:bg-brand inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-bold shadow-sm transition hover:text-white"
+            >
+              🔄 Change my advisory section
             </Link>
           )}
-        </p>
+        </div>
       )}
       {!choosing ? (
         <AdvisoryDay today={today} />
