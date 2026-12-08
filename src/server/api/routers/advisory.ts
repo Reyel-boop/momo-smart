@@ -475,6 +475,77 @@ export const advisoryRouter = createTRPCRouter({
     };
   }),
 
+  /**
+   * The subject classes an advisee can take this school year, with the ones
+   * they're in ticked. Classes for the learner's grade level come first.
+   */
+  learnerClasses: teacherProcedure
+    .input(z.object({ studentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const learner = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { id: true, gradeLevel: true, enrollments: { where: { status: "ACTIVE" }, select: { sectionId: true } } },
+      });
+      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      const term = await ctx.db.term.findFirst({ where: { isCurrent: true }, select: { id: true } });
+      const classes = await ctx.db.section.findMany({
+        where: { schoolId: room.schoolId, ...(term ? { termId: term.id } : {}) },
+        select: {
+          id: true,
+          code: true,
+          course: { select: { code: true, name: true } },
+          teacher: { select: { user: { select: { name: true, title: true } } } },
+        },
+      });
+      const mine = new Set(learner.enrollments.map((e) => e.sectionId));
+      const gradeOf = (code: string) => Number(/(\d{1,2})/.exec(code)?.[1] ?? 0);
+      return {
+        gradeLevel: learner.gradeLevel,
+        classes: classes
+          .map((c) => ({
+            id: c.id,
+            subject: c.course.name,
+            section: c.code,
+            grade: gradeOf(c.course.code),
+            teacher: [c.teacher.user.title, c.teacher.user.name].filter(Boolean).join(" "),
+            enrolled: mine.has(c.id),
+          }))
+          .sort(
+            (a, b) =>
+              Number(b.grade === learner.gradeLevel) - Number(a.grade === learner.gradeLevel) ||
+              a.grade - b.grade ||
+              a.subject.localeCompare(b.subject) ||
+              a.section.localeCompare(b.section),
+          ),
+      };
+    }),
+
+  /** Puts an advisee in a subject class, or takes them out (kept as dropped). */
+  setLearnerClass: teacherProcedure
+    .input(z.object({ studentId: z.string(), sectionId: z.string(), enrolled: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const [learner, cls] = await Promise.all([
+        ctx.db.studentProfile.findFirst({ where: { id: input.studentId, sectionId: room.id }, select: { id: true } }),
+        ctx.db.section.findFirst({ where: { id: input.sectionId, schoolId: room.schoolId }, select: { id: true } }),
+      ]);
+      if (!learner || !cls) throw new TRPCError({ code: "NOT_FOUND", message: "Learner or class not found." });
+      if (input.enrolled) {
+        await ctx.db.enrollment.upsert({
+          where: { sectionId_studentId: { sectionId: cls.id, studentId: learner.id } },
+          create: { sectionId: cls.id, studentId: learner.id },
+          update: { status: "ACTIVE", droppedAt: null },
+        });
+      } else {
+        await ctx.db.enrollment.updateMany({
+          where: { sectionId: cls.id, studentId: learner.id, status: "ACTIVE" },
+          data: { status: "DROPPED", droppedAt: new Date() },
+        });
+      }
+      return { ok: true };
+    }),
+
   /** A learner's parent-portal code (made on first ask; "new" replaces it). */
   parentCode: teacherProcedure
     .input(z.object({ studentId: z.string(), renew: z.boolean().default(false) }))

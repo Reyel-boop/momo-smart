@@ -268,6 +268,9 @@ export function AdvisoryDay({ today }: { today: string }) {
                     {l.name}
                   </Link>
                   <p className="text-muted text-xs">
+                    <Link href={`/teacher/advisory/learner/${l.id}`} className="text-brand mr-1 font-bold hover:underline">
+                      📚 Subjects
+                    </Link>
                     LRN {l.lrn}
                     {l.scannedAt ? ` · scanned ${new Date(l.scannedAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}` : ""}
                   </p>

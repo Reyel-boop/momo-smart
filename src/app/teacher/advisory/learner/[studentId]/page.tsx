@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
 import { api } from "~/trpc/server";
+import { LearnerSubjects } from "./subjects";
 
-export const metadata: Metadata = { title: "Attendance report · Momo Smart" };
+export const metadata: Metadata = { title: "Learner · Momo Smart" };
 export const dynamic = "force-dynamic";
 
 const PRINT_CSS = `@media print {
@@ -50,6 +51,8 @@ export default async function LearnerAttendancePage({ params }: { params: Promis
         </Link>
         <PrintButton />
       </div>
+
+      <LearnerSubjects studentId={studentId} />
 
       <div id="att-report" className="border-line bg-surface shadow-card space-y-5 rounded-2xl border p-6">
         <div>
