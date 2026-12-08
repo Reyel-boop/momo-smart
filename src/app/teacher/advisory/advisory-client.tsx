@@ -218,9 +218,10 @@ export function AdvisoryDay({ today }: { today: string }) {
           <p className="text-muted mt-0.5 text-xs">Made from Momo&apos;s attendance and grades. Open, then Print.</p>
           <div className="mt-3 grid gap-2">
             {[
+              { href: "/teacher/advisory/sf1", label: "SF1 · School register", hint: "learner list" },
               { href: `/teacher/advisory/sf2?month=${month}`, label: "SF2 · Daily attendance", hint: "monthly" },
               { href: "/teacher/advisory/sf5", label: "SF5 · Promotion report", hint: "end of year" },
-              { href: "/teacher/advisory/report-cards", label: "SF9 · Report cards", hint: "each learner" },
+              { href: "/teacher/advisory/report-cards", label: "SF9 · Report cards / SF10", hint: "each learner" },
               { href: "/teacher/advisory/honors", label: "🏅 Honors · List of awardees", hint: "Academic Excellence" },
             ].map((r) => (
               <Link

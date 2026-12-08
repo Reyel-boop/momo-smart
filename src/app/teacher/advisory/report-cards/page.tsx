@@ -12,22 +12,26 @@ export default async function ReportCardsPage() {
   const y = await api.advisory.yearEnd();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title="Report cards (SF9)" subtitle={`Grade ${y.room.gradeLevel} – ${y.room.name}. Tap a learner to open and print their report card.`} />
+      <PageHeader title="Report cards (SF9) and SF10" subtitle={`Grade ${y.room.gradeLevel} – ${y.room.name}. Tap a learner to open and print their report card.`} />
       <Link href="/teacher/advisory" className="text-brand text-sm font-semibold hover:underline">
         ← Advisory
       </Link>
       <ul className="border-line bg-surface divide-line divide-y rounded-2xl border">
         {y.rows.map((r, i) => (
-          <li key={r.id}>
-            <Link href={`/teacher/grades/student/${r.id}`} className="hover:bg-canvas flex items-center justify-between gap-3 px-5 py-3">
-              <span className="text-ink font-semibold">
-                <span className="text-muted mr-2 text-xs">{i + 1}.</span>
-                {r.name}
-              </span>
-              <span className="text-muted text-sm">
-                {r.ga !== null ? `GA ${r.ga}` : "no grades yet"} · Open ›
-              </span>
-            </Link>
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+            <span className="text-ink font-semibold">
+              <span className="text-muted mr-2 text-xs">{i + 1}.</span>
+              {r.name}
+              <span className="text-muted ml-2 text-xs font-normal">{r.ga !== null ? `GA ${r.ga}` : "no grades yet"}</span>
+            </span>
+            <span className="flex gap-2">
+              <Link href={`/teacher/grades/student/${r.id}`} className="border-line text-ink hover:bg-canvas rounded-lg border px-3 py-1.5 text-sm font-bold">
+                SF9
+              </Link>
+              <Link href={`/teacher/advisory/learner/${r.id}/sf10`} className="border-line text-ink hover:bg-canvas rounded-lg border px-3 py-1.5 text-sm font-bold">
+                SF10
+              </Link>
+            </span>
           </li>
         ))}
       </ul>

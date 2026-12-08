@@ -151,6 +151,9 @@ model StudentProfile {
   parentSmsConsent Boolean @default(false)
   /// Code a parent types to link their parent-portal account to this learner.
   parentCode       String? @unique
+  /// School Form 1 / 10 details (birth date, address, parents, eligibility…),
+  /// see src/lib/learner-info.ts.
+  info             Json?
 
   enrollments      Enrollment[]
   dailyAttendance  DailyAttendance[]
@@ -186,6 +189,10 @@ model School {
   /// DepEd School ID, e.g. "301234".
   depedId   String?
   address   String?
+  /// For DepEd school forms (SF1, SF10).
+  region    String?
+  division  String?
+  district  String?
   /// Teachers (and students without a class code) sign up with this code.
   joinCode  String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
   createdAt DateTime @default(now())

@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
 import { buildReportCard } from "~/server/api/routers/grading";
+import { learnerInfo, readInfo } from "~/lib/learner-info";
 import { newParentCode } from "~/server/lib/parent-code";
 import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
 import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
@@ -545,6 +546,91 @@ export const advisoryRouter = createTRPCRouter({
       }
       return { ok: true };
     }),
+
+  /** An advisee's SF1/SF10 details. */
+  learnerInfo: teacherProcedure.input(z.object({ studentId: z.string() })).query(async ({ ctx, input }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const l = await ctx.db.studentProfile.findFirst({
+      where: { id: input.studentId, sectionId: room.id },
+      select: { info: true },
+    });
+    if (!l) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+    return readInfo(l.info);
+  }),
+
+  /** Saves an advisee's SF1/SF10 details. */
+  saveLearnerInfo: teacherProcedure
+    .input(z.object({ studentId: z.string(), info: learnerInfo }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const clean: Record<string, string> = {};
+      for (const [k, v] of Object.entries(input.info)) {
+        const t = (v ?? "").trim();
+        if (t) clean[k] = t;
+      }
+      const updated = await ctx.db.studentProfile.updateMany({
+        where: { id: input.studentId, sectionId: room.id },
+        data: { info: clean },
+      });
+      if (!updated.count) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      return { ok: true };
+    }),
+
+  /** School Form 1 (School Register) of the advisory section. */
+  sf1: teacherProcedure.query(async ({ ctx }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const [school, learners, adviser, term] = await Promise.all([
+      ctx.db.school.findUnique({
+        where: { id: room.schoolId },
+        select: { name: true, depedId: true, region: true, division: true, district: true },
+      }),
+      ctx.db.studentProfile.findMany({
+        where: { sectionId: room.id, user: { isActive: true } },
+        orderBy: { user: { name: "asc" } },
+        select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
+      }),
+      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
+      ctx.db.term.findFirst({ where: { isCurrent: true }, select: { schoolYear: true } }),
+    ]);
+    return {
+      room,
+      school,
+      schoolYear: term?.schoolYear ?? null,
+      adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
+      learners: learners.map((l) => ({
+        id: l.id,
+        lrn: l.studentNumber,
+        name: l.user.name ?? l.studentNumber,
+        sex: l.sex,
+        info: readInfo(l.info),
+      })),
+    };
+  }),
+
+  /** School Form 10 (Learner's Permanent Academic Record) of an advisee. */
+  sf10: teacherProcedure.input(z.object({ studentId: z.string() })).query(async ({ ctx, input }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const l = await ctx.db.studentProfile.findFirst({
+      where: { id: input.studentId, sectionId: room.id },
+      select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
+    });
+    if (!l) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+    const [school, adviser, card] = await Promise.all([
+      ctx.db.school.findUnique({
+        where: { id: room.schoolId },
+        select: { name: true, depedId: true, region: true, division: true, district: true, address: true },
+      }),
+      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
+      buildReportCard(ctx.db, l.id).catch(() => null),
+    ]);
+    return {
+      room,
+      school,
+      adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
+      learner: { id: l.id, lrn: l.studentNumber, name: l.user.name ?? l.studentNumber, sex: l.sex, info: readInfo(l.info) },
+      card,
+    };
+  }),
 
   /** A learner's parent-portal code (made on first ask; "new" replaces it). */
   parentCode: teacherProcedure

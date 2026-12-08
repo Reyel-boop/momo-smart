@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { hash } from "bcryptjs";
 import { z } from "zod";
 
+import { learnerInfo, readInfo } from "~/lib/learner-info";
 import type { PrismaClient } from "../../../generated/prisma";
 
 /** One student read from School Form 1 (or a class list). */
@@ -11,6 +12,9 @@ export const rosterRow = z.object({
   name: z.string().trim().min(1).max(120),
   gradeLevel: z.number().int().min(1).max(12),
   email: z.string().trim().toLowerCase().email().optional(),
+  /** From School Form 1: sex and the learner's details (SF1/SF10). */
+  sex: z.enum(["M", "F"]).nullable().optional(),
+  info: learnerInfo.optional(),
 });
 /** The section (homeroom) a School Form 1 upload places students in. */
 export const homeroom = z.object({
@@ -110,6 +114,8 @@ export async function importRoster(
                 studentNumber: row.studentNumber,
                 gradeLevel: row.gradeLevel,
                 graduationYear: graduationYear(row.gradeLevel),
+                ...(row.sex ? { sex: row.sex } : {}),
+                ...(row.info ? { info: row.info } : {}),
                 ...placement,
               },
             },
@@ -117,10 +123,19 @@ export async function importRoster(
           select: { studentProfile: { select: { id: true } } },
         });
         studentId = user.studentProfile!.id;
-      } else if (room) {
+      } else {
+        // Already registered: place in the section and fill in SF1 details
+        // (new values win; details missing from this upload are kept).
+        const before = row.info
+          ? readInfo((await db.studentProfile.findUnique({ where: { id: studentId }, select: { info: true } }))?.info)
+          : null;
         await db.studentProfile.update({
           where: { id: studentId },
-          data: placement,
+          data: {
+            ...placement,
+            ...(row.sex ? { sex: row.sex } : {}),
+            ...(row.info ? { info: { ...before, ...row.info } } : {}),
+          },
         });
       }
 

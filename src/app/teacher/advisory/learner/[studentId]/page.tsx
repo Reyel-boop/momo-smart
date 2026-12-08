@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
 import { api } from "~/trpc/server";
+import { LearnerInfoForm } from "./info-form";
 import { LearnerSubjects } from "./subjects";
 
 export const metadata: Metadata = { title: "Learner · Momo Smart" };
@@ -51,6 +52,8 @@ export default async function LearnerAttendancePage({ params }: { params: Promis
         </Link>
         <PrintButton />
       </div>
+
+      <LearnerInfoForm studentId={studentId} />
 
       <LearnerSubjects studentId={studentId} />
 

@@ -1,0 +1,198 @@
+import { type Metadata } from "next";
+import Link from "next/link";
+
+import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { api } from "~/trpc/server";
+
+export const metadata: Metadata = { title: "School Form 10 · Momo Smart" };
+export const dynamic = "force-dynamic";
+
+const PRINT_CSS = `@media print {
+  body * { visibility: hidden !important; }
+  #sf10, #sf10 * { visibility: visible !important; }
+  #sf10 { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  @page { size: legal portrait; margin: 10mm; }
+}`;
+
+const mdY = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}` : "");
+
+function Field({ label, value, wide }: { label: string; value?: string | number | null; wide?: boolean }) {
+  return (
+    <p className={wide ? "col-span-2" : ""}>
+      {label}: <span className="inline-block min-w-[80px] border-b border-slate-500 px-1 font-bold">{value ?? ""}</span>
+    </p>
+  );
+}
+
+/** School Form 10 (SF10-JHS): Learner's Permanent Academic Record. */
+export default async function Sf10Page({ params }: { params: Promise<{ studentId: string }> }) {
+  const { studentId } = await params;
+  const r = await api.advisory.sf10({ studentId });
+  const i = r.learner.info;
+  const card = r.card;
+  const cell = "border border-slate-500 px-2 py-1";
+  const rows = card?.rows ?? [];
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-4">
+      <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
+      <div className="flex items-center justify-between gap-3 print:hidden">
+        <Link href={`/teacher/advisory/learner/${studentId}`} className="text-brand text-sm font-semibold hover:underline">
+          ← {r.learner.name}
+        </Link>
+        <PrintButton />
+      </div>
+      {!i.birthDate && (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 print:hidden">
+          Some learner details are empty. Go back and tap <b>Edit details</b>, or upload the class&apos;s SF1.
+        </p>
+      )}
+
+      <div id="sf10" className="space-y-4 bg-white p-6 text-[10px] text-slate-900 shadow-sm">
+        <div className="text-center">
+          <p className="text-[9px]">Republic of the Philippines · Department of Education</p>
+          <p className="text-sm font-black">Learner Permanent Record for Junior High School (SF10-JHS)</p>
+          <p className="text-[8.5px] italic">(Formerly Form 137)</p>
+        </div>
+
+        <section>
+          <p className="bg-slate-200 px-2 py-0.5 text-center font-black">LEARNER&apos;S INFORMATION</p>
+          <div className="mt-2 grid grid-cols-4 gap-x-3 gap-y-1.5">
+            <Field label="LAST NAME" value={i.lastName ?? r.learner.name} />
+            <Field label="FIRST NAME" value={i.firstName} />
+            <Field label="NAME EXT." value={i.extName} />
+            <Field label="MIDDLE NAME" value={i.middleName} />
+            <Field label="Learner Reference Number (LRN)" value={r.learner.lrn} wide />
+            <Field label="Birthdate (mm/dd/yyyy)" value={mdY(i.birthDate)} />
+            <Field label="Sex" value={r.learner.sex === "M" ? "Male" : r.learner.sex === "F" ? "Female" : ""} />
+          </div>
+        </section>
+
+        <section>
+          <p className="bg-slate-200 px-2 py-0.5 text-center font-black">ELIGIBILITY FOR JHS ENROLMENT</p>
+          <div className="mt-2 grid grid-cols-4 gap-x-3 gap-y-1.5">
+            <p className="col-span-2">
+              <span className="mr-1 inline-block size-3 border border-slate-600 text-center leading-[10px]">{i.elemSchool ? "✓" : ""}</span>
+              Elementary School Completer
+            </p>
+            <Field label="General Average" value={i.elemGenAverage} />
+            <Field label="Date of completion" value={mdY(i.elemCompleted)} />
+            <Field label="Name of Elementary School" value={i.elemSchool} wide />
+            <Field label="School ID" value={i.elemSchoolId} />
+            <Field label="Address of School" value={i.elemSchoolAddress} />
+          </div>
+        </section>
+
+        <section>
+          <p className="bg-slate-200 px-2 py-0.5 text-center font-black">SCHOLASTIC RECORD</p>
+          <div className="mt-2 grid grid-cols-4 gap-x-3 gap-y-1.5">
+            <Field label="School" value={r.school?.name} wide />
+            <Field label="School ID" value={r.school?.depedId} />
+            <Field label="District" value={r.school?.district} />
+            <Field label="Division" value={r.school?.division} />
+            <Field label="Region" value={r.school?.region} />
+            <Field label="Classified as Grade" value={r.room.gradeLevel} />
+            <Field label="Section" value={r.room.name} />
+            <Field label="School Year" value={card?.schoolYear} />
+            <Field label="Name of Adviser" value={r.adviser} wide />
+          </div>
+          <table className="mt-3 w-full border-collapse">
+            <thead className="bg-slate-100 text-center font-bold">
+              <tr>
+                <th className={`${cell} text-left`} rowSpan={2}>LEARNING AREAS</th>
+                <th className={cell} colSpan={3}>Term Rating</th>
+                <th className={cell} rowSpan={2}>FINAL RATING</th>
+                <th className={cell} rowSpan={2}>REMARKS</th>
+              </tr>
+              <tr>
+                <th className={cell}>1</th>
+                <th className={cell}>2</th>
+                <th className={cell}>3</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((x) => (
+                <tr key={x.key}>
+                  <td className={cell}>{x.name}</td>
+                  {x.singleTerm ? (
+                    <td className={`${cell} text-center`} colSpan={3}>
+                      {x.terms[0] ?? ""}
+                    </td>
+                  ) : (
+                    x.terms.map((g, k) => (
+                      <td key={k} className={`${cell} text-center`}>
+                        {g ?? ""}
+                      </td>
+                    ))
+                  )}
+                  <td className={`${cell} text-center font-bold`}>{x.final ?? ""}</td>
+                  <td className={`${cell} text-center`}>{x.remarks ?? ""}</td>
+                </tr>
+              ))}
+              <tr className="font-bold">
+                <td className={`${cell} text-right`} colSpan={4}>
+                  General Average
+                </td>
+                <td className={`${cell} text-center`}>{card?.generalAverage ?? ""}</td>
+                <td className={`${cell} text-center`}>
+                  {card?.generalAverage == null ? "" : card.generalAverage >= 75 ? "Passed" : "Failed"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <table className="mt-2 w-full border-collapse">
+            <thead className="bg-slate-100 text-center font-bold">
+              <tr>
+                <th className={cell} colSpan={5}>
+                  Remedial Classes — Conducted from (mm/dd/yyyy) ______ to (mm/dd/yyyy) ______
+                </th>
+              </tr>
+              <tr>
+                <th className={cell}>Learning Areas</th>
+                <th className={cell}>Final Rating</th>
+                <th className={cell}>Remedial Class Mark</th>
+                <th className={cell}>Recomputed Final Grade</th>
+                <th className={cell}>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[0, 1].map((k) => (
+                <tr key={k}>
+                  {[0, 1, 2, 3, 4].map((c) => (
+                    <td key={c} className={`${cell} h-5`} />
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="pt-2">
+          <p className="bg-slate-200 px-2 py-0.5 text-center font-black">CERTIFICATION</p>
+          <p className="mt-2">
+            I CERTIFY that this is a true record of <b>{r.learner.name}</b> with LRN <b>{r.learner.lrn}</b> and that he/she is
+            eligible for admission to Grade ______.
+          </p>
+          <div className="mt-8 grid grid-cols-3 gap-8 text-center">
+            <div>
+              <div className="border-b border-slate-600" />
+              <p>Date</p>
+            </div>
+            <div>
+              <div className="border-b border-slate-600" />
+              <p>Name of Principal/School Head over Printed Name</p>
+            </div>
+            <div>
+              <div className="border-b border-slate-600 pt-6" />
+              <p>(Affix School Seal here)</p>
+            </div>
+          </div>
+        </section>
+        <p className="text-[7.5px] text-slate-500">
+          This school year&apos;s record from Momo Smart (grades per DO 015, s. 2026). Earlier school years come from the
+          learner&apos;s previous SF10.
+        </p>
+      </div>
+    </div>
+  );
+}

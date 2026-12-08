@@ -122,6 +122,8 @@ export function Sf1Upload({
       studentNumber: s.lrn,
       name: s.name,
       gradeLevel: Number(grade),
+      sex: s.sex,
+      info: s.info,
     }));
     const homeroom = { name: sectionName.trim(), gradeLevel: Number(grade) };
     setImporting(true);

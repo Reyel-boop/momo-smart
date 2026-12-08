@@ -1,0 +1,80 @@
+import { z } from "zod";
+
+/**
+ * A learner's School Form 1 (School Register) and School Form 10 (Permanent
+ * Record) details, kept together in StudentProfile.info. Every field is
+ * optional text; dates are "YYYY-MM-DD".
+ */
+export const learnerInfo = z.object({
+  lastName: z.string().max(80).optional(),
+  firstName: z.string().max(80).optional(),
+  middleName: z.string().max(80).optional(),
+  extName: z.string().max(20).optional(),
+  birthDate: z.string().max(10).optional(),
+  birthPlace: z.string().max(160).optional(),
+  motherTongue: z.string().max(60).optional(),
+  ipGroup: z.string().max(80).optional(),
+  religion: z.string().max(80).optional(),
+  houseStreet: z.string().max(160).optional(),
+  barangay: z.string().max(80).optional(),
+  municipality: z.string().max(80).optional(),
+  province: z.string().max(80).optional(),
+  fatherName: z.string().max(120).optional(),
+  motherName: z.string().max(120).optional(),
+  guardianName: z.string().max(120).optional(),
+  guardianRelationship: z.string().max(40).optional(),
+  contactNumber: z.string().max(40).optional(),
+  learningModality: z.string().max(60).optional(),
+  remarks: z.string().max(200).optional(),
+  // SF10: eligibility for Junior High School enrollment.
+  elemSchool: z.string().max(160).optional(),
+  elemSchoolId: z.string().max(20).optional(),
+  elemSchoolAddress: z.string().max(200).optional(),
+  elemGenAverage: z.string().max(10).optional(),
+  elemCompleted: z.string().max(10).optional(),
+});
+export type LearnerInfo = z.infer<typeof learnerInfo>;
+
+/** Reads the stored JSON safely (unknown keys dropped). */
+export function readInfo(json: unknown): LearnerInfo {
+  const parsed = learnerInfo.safeParse(json ?? {});
+  return parsed.success ? parsed.data : {};
+}
+
+/** Labels for forms, in SF1 order. */
+export const INFO_FIELDS: Array<{ key: keyof LearnerInfo; label: string; group: string; type?: "date" }> = [
+  { key: "lastName", label: "Last name", group: "Name" },
+  { key: "firstName", label: "First name", group: "Name" },
+  { key: "middleName", label: "Middle name", group: "Name" },
+  { key: "extName", label: "Extension (Jr., III)", group: "Name" },
+  { key: "birthDate", label: "Birth date", group: "Birth", type: "date" },
+  { key: "birthPlace", label: "Place of birth", group: "Birth" },
+  { key: "motherTongue", label: "Mother tongue", group: "Background" },
+  { key: "ipGroup", label: "IP (ethnic group)", group: "Background" },
+  { key: "religion", label: "Religion", group: "Background" },
+  { key: "houseStreet", label: "House #/ Street/ Sitio/ Purok", group: "Address" },
+  { key: "barangay", label: "Barangay", group: "Address" },
+  { key: "municipality", label: "Municipality/ City", group: "Address" },
+  { key: "province", label: "Province", group: "Address" },
+  { key: "fatherName", label: "Father's name", group: "Parents & guardian" },
+  { key: "motherName", label: "Mother's maiden name", group: "Parents & guardian" },
+  { key: "guardianName", label: "Guardian (if not parent)", group: "Parents & guardian" },
+  { key: "guardianRelationship", label: "Guardian's relationship", group: "Parents & guardian" },
+  { key: "contactNumber", label: "Contact number", group: "Parents & guardian" },
+  { key: "learningModality", label: "Learning modality", group: "Other" },
+  { key: "remarks", label: "Remarks", group: "Other" },
+  { key: "elemSchool", label: "Elementary school", group: "SF10 · Elementary completion" },
+  { key: "elemSchoolId", label: "Its School ID", group: "SF10 · Elementary completion" },
+  { key: "elemSchoolAddress", label: "Its address", group: "SF10 · Elementary completion" },
+  { key: "elemGenAverage", label: "General average (Grade 6)", group: "SF10 · Elementary completion" },
+  { key: "elemCompleted", label: "Date completed", group: "SF10 · Elementary completion", type: "date" },
+];
+
+/** Age as of a date (DepEd SF1 uses October 31 of the school year). */
+export function ageOn(birthDate: string | undefined, on: Date): number | null {
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+  const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
+  let age = on.getUTCFullYear() - y;
+  if (on.getUTCMonth() + 1 < m || (on.getUTCMonth() + 1 === m && on.getUTCDate() < d)) age--;
+  return age >= 0 && age < 100 ? age : null;
+}

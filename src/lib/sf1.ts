@@ -9,7 +9,9 @@
  * skipped.
  */
 
-export type Sf1Student = { lrn: string; name: string; sex: "M" | "F" | null };
+import type { LearnerInfo } from "./learner-info";
+
+export type Sf1Student = { lrn: string; name: string; sex: "M" | "F" | null; info: LearnerInfo };
 export type Sf1 = {
   gradeLevel: number | null;
   section: string | null;
@@ -91,6 +93,52 @@ function labelValue(rows: Cell[][], label: RegExp): string | null {
   return null;
 }
 
+/** SF1 columns beyond LRN/name/sex, found by their header words. */
+const INFO_COLUMNS: Array<[keyof LearnerInfo, RegExp]> = [
+  ["birthDate", /birth\s*date/i],
+  ["motherTongue", /mother\s*tongue/i],
+  ["ipGroup", /\bip\b|ethnic/i],
+  ["religion", /religion/i],
+  ["houseStreet", /house|street|sitio|purok/i],
+  ["barangay", /barangay/i],
+  ["municipality", /municipal|city/i],
+  ["province", /province/i],
+  ["fatherName", /father/i],
+  ["motherName", /maiden|mother'?s\s*name/i],
+  ["guardianRelationship", /relationship/i],
+  ["guardianName", /guardian/i],
+  ["contactNumber", /contact/i],
+  ["learningModality", /modality/i],
+  ["remarks", /remarks/i],
+];
+
+/** Excel date serial, "mm/dd/yyyy" or "yyyy-mm-dd" → "yyyy-mm-dd". */
+function sf1Date(cell: Cell): string | undefined {
+  if (typeof cell === "number" && cell > 10000 && cell < 80000) {
+    return new Date(Math.round((cell - 25569) * 86_400_000)).toISOString().slice(0, 10);
+  }
+  const t = text(cell);
+  let m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(t);
+  if (m) return `${m[3]}-${m[1]!.padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
+  m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+}
+
+/** "LAST,FIRST, MIDDLE" (or with EXT) → name parts for SF1/SF10. */
+function nameParts(raw: string): Pick<LearnerInfo, "lastName" | "firstName" | "middleName" | "extName"> {
+  const parts = raw.split(",").map((p) => blank(p.replace(/\s+/g, " ").trim()));
+  if (parts.length < 2) return {};
+  const [last = "", first = "", ext = "", middle = ""] =
+    parts.length === 3 ? [parts[0], parts[1], "", parts[2]] : parts;
+  const out: Pick<LearnerInfo, "lastName" | "firstName" | "middleName" | "extName"> = {
+    lastName: titleCase(last),
+    firstName: titleCase(first),
+  };
+  if (middle) out.middleName = titleCase(middle);
+  if (ext) out.extName = suffixOf(ext);
+  return out;
+}
+
 export function parseSchoolForm1(rows: Cell[][]): Sf1 | null {
   const headerIndex = rows.findIndex((row) =>
     row.some((cell) => /^lrn$/i.test(text(cell))),
@@ -100,6 +148,25 @@ export function parseSchoolForm1(rows: Cell[][]): Sf1 | null {
   const lrnCol = header.findIndex((h) => /^lrn$/i.test(h));
   let sexCol = header.findIndex((h, i) => i > lrnCol && /^sex/i.test(h));
   if (sexCol === -1) sexCol = lrnCol + 2;
+
+  // Column labels: the header row (carried across merged group cells) plus
+  // the sub-header row under it, e.g. "ADDRESS Barangay".
+  const sub = (rows[headerIndex + 1] ?? []).map(text);
+  const subIsHeader = !sub.some((c) => /^\d{12}$/.test(c.replace(/\s+/g, "")));
+  const labels: string[] = [];
+  let group = "";
+  for (let i = 0; i < Math.max(header.length, sub.length); i++) {
+    const own = header[i] ?? "";
+    if (own) group = own;
+    labels.push(`${own || group} ${subIsHeader ? (sub[i] ?? "") : ""}`.trim());
+  }
+  const infoCols: Array<[keyof LearnerInfo, number]> = [];
+  for (const [key, pattern] of INFO_COLUMNS) {
+    const i = labels.findIndex(
+      (l, idx) => idx > sexCol && pattern.test(l) && !infoCols.some(([, used]) => used === idx),
+    );
+    if (i !== -1) infoCols.push([key, i]);
+  }
 
   const students: Sf1Student[] = [];
   const seen = new Set<string>();
@@ -128,10 +195,16 @@ export function parseSchoolForm1(rows: Cell[][]): Sf1 | null {
     }
     seen.add(lrn);
     const sex = text(row[sexCol]).toUpperCase();
+    const info: LearnerInfo = nameParts(rawName);
+    for (const [key, col] of infoCols) {
+      const value = key === "birthDate" ? sf1Date(row[col]) : text(row[col]) || undefined;
+      if (value) info[key] = value.slice(0, 200);
+    }
     students.push({
       lrn,
       name: sf1Name(rawName),
       sex: sex.startsWith("M") ? "M" : sex.startsWith("F") ? "F" : null,
+      info,
     });
   }
 

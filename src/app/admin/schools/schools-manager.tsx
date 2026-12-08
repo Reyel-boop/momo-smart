@@ -321,6 +321,9 @@ function EditSchool({
   const [name, setName] = useState(school.name);
   const [depedId, setDepedId] = useState(school.depedId ?? "");
   const [address, setAddress] = useState(school.address ?? "");
+  const [region, setRegion] = useState(school.region ?? "");
+  const [division, setDivision] = useState(school.division ?? "");
+  const [district, setDistrict] = useState(school.district ?? "");
   const [error, setError] = useState<string | null>(null);
   const update = api.school.update.useMutation({
     onSuccess: () => {
@@ -335,7 +338,7 @@ function EditSchool({
       onSubmit={(event) => {
         event.preventDefault();
         setError(null);
-        update.mutate({ id: school.id, name, depedId, address });
+        update.mutate({ id: school.id, name, depedId, address, region, division, district });
       }}
       className="flex flex-wrap items-end gap-2 px-5 pb-4"
     >
@@ -376,6 +379,27 @@ function EditSchool({
           className={`${field} mt-1 w-full`}
         />
       </div>
+      {(
+        [
+          ["Region", region, setRegion, "e.g. VII"],
+          ["Division", division, setDivision, "e.g. Cebu Province"],
+          ["District", district, setDistrict, "e.g. Liloan"],
+        ] as const
+      ).map(([text, value, set, hint]) => (
+        <div key={text} className="w-36">
+          <label htmlFor={`edit-${text}-${school.id}`} className={label}>
+            {text}
+          </label>
+          <input
+            id={`edit-${text}-${school.id}`}
+            value={value}
+            onChange={(e) => set(e.target.value)}
+            placeholder={hint}
+            maxLength={80}
+            className={`${field} mt-1 w-full`}
+          />
+        </div>
+      ))}
       <button type="submit" disabled={update.isPending} className={primary}>
         {update.isPending ? "Saving…" : "Save"}
       </button>

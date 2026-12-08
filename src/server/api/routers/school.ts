@@ -15,6 +15,9 @@ const schoolInput = z.object({
   name: z.string().trim().min(3, "Enter the school's name.").max(120),
   depedId: z.string().trim().max(20).optional(),
   address: z.string().trim().max(200).optional(),
+  region: z.string().trim().max(60).optional(),
+  division: z.string().trim().max(80).optional(),
+  district: z.string().trim().max(80).optional(),
 });
 
 const orNull = (value: string | undefined) =>
@@ -36,6 +39,9 @@ export const schoolRouter = createTRPCRouter({
         name: true,
         depedId: true,
         address: true,
+        region: true,
+        division: true,
+        district: true,
         joinCode: true,
         createdAt: true,
         _count: {
@@ -107,6 +113,9 @@ export const schoolRouter = createTRPCRouter({
             name: input.name,
             depedId: orNull(input.depedId),
             address: orNull(input.address),
+            ...(input.region !== undefined ? { region: orNull(input.region) } : {}),
+            ...(input.division !== undefined ? { division: orNull(input.division) } : {}),
+            ...(input.district !== undefined ? { district: orNull(input.district) } : {}),
           },
         });
       } catch (error) {
