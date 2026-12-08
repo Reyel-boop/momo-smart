@@ -1,39 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { api } from "~/trpc/react";
 
 type Kind = "WW" | "PT" | "QA";
 
-/** The three DepEd components, in plain words. */
-const KINDS: Array<{ id: Kind; icon: string; label: string; hint: string }> = [
-  { id: "WW", icon: "📝", label: "Written work", hint: "quiz, seatwork, short test" },
-  { id: "PT", icon: "🛠️", label: "Performance task", hint: "project, demo, recitation" },
-  { id: "QA", icon: "📄", label: "Exam", hint: "periodical or long exam" },
+/** The three DepEd components, as teachers say them. */
+const KINDS: Array<{ id: Kind; button: string; name: string; label: string }> = [
+  { id: "WW", button: "+ Quiz", name: "Quiz", label: "📝 Quiz / written work" },
+  { id: "PT", button: "+ Project", name: "Project", label: "🛠️ Project / performance task" },
+  { id: "QA", button: "+ Exam", name: "Exam", label: "📄 Exam" },
 ];
-const KIND_LABEL: Record<string, string> = {
-  WW: "📝 Written work",
-  PT: "🛠️ Performance task",
-  QA: "📄 Exam",
-};
-
-/** One-tap names that also pick the kind of work. */
-const QUICK: Array<{ name: string; kind: Kind }> = [
-  { name: "Quiz", kind: "WW" },
-  { name: "Seatwork", kind: "WW" },
-  { name: "Project", kind: "PT" },
-  { name: "Recitation", kind: "PT" },
-  { name: "Long test", kind: "QA" },
-];
+const LABEL = Object.fromEntries(KINDS.map((k) => [k.id, k.label])) as Record<string, string>;
 
 type Student = { id: string; name: string | null; studentNumber: string };
 
 /**
- * "Add your own scores": score columns the teacher keeps by hand (a paper
- * quiz, a project…). They count in the DepEd grade with Momo's automatic
- * work. Empty = not checked yet; 0 = not submitted.
+ * Grades the teacher types in by hand (a paper quiz, a project, an exam),
+ * like a paper class record. They count in the DepEd grade together with
+ * Momo's automatic scores.
  */
 export function ClassRecord({
   sectionId,
@@ -47,120 +34,96 @@ export function ClassRecord({
   const router = useRouter();
   const utils = api.useUtils();
   const items = api.grading.manualItems.useQuery({ sectionId });
+  const list = items.data ?? [];
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [newKind, setNewKind] = useState<Kind | null>(null);
+  const [title, setTitle] = useState("");
+  const [max, setMax] = useState("");
+  const [term, setTerm] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+
+  // Show the newest activity when the page opens.
+  useEffect(() => {
+    if (!openId && list.length) setOpenId(list[list.length - 1]!.id);
+  }, [list, openId]);
+
   const refresh = () => {
     void utils.grading.manualItems.invalidate({ sectionId });
     router.refresh();
   };
-
-  const [adding, setAdding] = useState(false);
-  const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<Kind>("WW");
-  const [term, setTerm] = useState(1);
-  const [max, setMax] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
   const add = api.grading.addManualItem.useMutation({
-    onSuccess: () => {
-      setAdding(false);
-      setTitle("");
+    onSuccess: (created) => {
+      setNewKind(null);
       setMax("");
+      setOpenId(created.id);
       refresh();
     },
   });
-  const remove = api.grading.deleteManualItem.useMutation({ onSuccess: refresh });
+  const remove = api.grading.deleteManualItem.useMutation({
+    onSuccess: () => {
+      setOpenId(null);
+      refresh();
+    },
+  });
   const save = api.grading.setManualScore.useMutation({ onSuccess: refresh });
 
-  const list = items.data ?? [];
+  const start = (k: (typeof KINDS)[number]) => {
+    const n = list.filter((i) => i.component === k.id).length + 1;
+    setNewKind(k.id);
+    setTitle(`${k.name} ${n}`);
+    setMax("");
+  };
   const maxN = Number(max);
-  const canAdd = title.trim().length > 0 && maxN > 0 && !add.isPending;
+  const open = list.find((i) => i.id === openId) ?? null;
+  const filled = open ? students.filter((s) => open.scores[s.id] !== undefined).length : 0;
 
   return (
     <section className="border-line bg-surface shadow-card overflow-hidden rounded-2xl border">
-      {/* Title and the 3 steps */}
-      <div className="border-line border-b px-5 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-ink text-lg font-extrabold">✍️ Add your own scores</h2>
-          <button
-            type="button"
-            onClick={() => setAdding((v) => !v)}
-            className="bg-navy hover:bg-navy-deep rounded-xl px-4 py-2.5 text-sm font-bold text-white transition"
-          >
-            {adding ? "Cancel" : "+ New score column"}
-          </button>
+      <div className="px-5 py-4">
+        <h2 className="text-ink text-lg font-extrabold">✍️ Type grades by hand</h2>
+        <p className="text-muted mt-1 text-sm">
+          For work done on paper. Pick what it is, type the perfect score, then type each learner&apos;s score.
+        </p>
+
+        {/* Step 1: what is it? */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {KINDS.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => start(k)}
+              className={`rounded-xl border-2 px-5 py-3 text-base font-extrabold transition ${
+                newKind === k.id
+                  ? "border-brand bg-brand text-white"
+                  : "border-brand/40 bg-brand-soft text-brand hover:border-brand"
+              }`}
+            >
+              {k.button}
+            </button>
+          ))}
         </div>
-        <ol className="text-muted mt-2 grid gap-1 text-sm sm:grid-cols-3">
-          <li>
-            <b className="text-ink">1.</b> Tap <b>+ New score column</b> for a quiz, project or exam done on paper.
-          </li>
-          <li>
-            <b className="text-ink">2.</b> Type each learner&apos;s score in the table.
-          </li>
-          <li>
-            <b className="text-ink">3.</b> Done. The grade updates by itself.
-          </li>
-        </ol>
-      </div>
 
-      {/* New column */}
-      {adding && (
-        <form
-          className="bg-canvas border-line space-y-4 border-b px-5 py-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (canAdd) {
-              add.mutate({ sectionId, title, component: kind, term: singleTerm ? 1 : term, maxPoints: maxN });
-            }
-          }}
-        >
-          <div>
-            <p className="text-ink text-sm font-bold">What is it?</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {QUICK.map((q) => (
-                <button
-                  key={q.name}
-                  type="button"
-                  onClick={() => {
-                    const n = list.filter((i) => i.title.startsWith(q.name)).length + 1;
-                    setTitle(`${q.name} ${n}`);
-                    setKind(q.kind);
-                  }}
-                  className="border-line bg-surface text-ink hover:border-brand rounded-full border px-3 py-1 text-sm font-semibold"
-                >
-                  {q.name}
-                </button>
-              ))}
-            </div>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="or type a name, e.g. Quiz 3"
-              maxLength={80}
-              className="border-line bg-surface text-ink mt-2 w-full max-w-sm rounded-lg border px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <p className="text-ink text-sm font-bold">What kind of work?</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
-              {KINDS.map((k) => (
-                <button
-                  key={k.id}
-                  type="button"
-                  onClick={() => setKind(k.id)}
-                  className={`rounded-xl border-2 px-3 py-2.5 text-left transition ${
-                    kind === k.id ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/50"
-                  }`}
-                >
-                  <span className="text-ink block text-sm font-bold">
-                    {k.icon} {k.label}
-                  </span>
-                  <span className="text-muted block text-xs">{k.hint}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-4">
+        {/* Step 2: name and perfect score */}
+        {newKind && (
+          <form
+            className="bg-canvas mt-4 flex flex-wrap items-end gap-4 rounded-xl p-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (title.trim() && maxN > 0) {
+                add.mutate({ sectionId, title, component: newKind, term: singleTerm ? 1 : term, maxPoints: maxN });
+              }
+            }}
+          >
+            <label className="text-ink text-sm font-bold">
+              Name
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={80}
+                className="border-line bg-surface text-ink mt-1 block w-44 rounded-lg border px-3 py-2 text-base font-normal"
+              />
+            </label>
             <label className="text-ink text-sm font-bold">
               Perfect score
               <input
@@ -168,7 +131,8 @@ export function ClassRecord({
                 onChange={(e) => setMax(e.target.value)}
                 inputMode="decimal"
                 placeholder="e.g. 20"
-                className="border-line bg-surface text-ink mt-1 block w-28 rounded-lg border px-3 py-2 text-sm font-normal"
+                autoFocus
+                className="border-line bg-surface text-ink mt-1 block w-28 rounded-lg border px-3 py-2 text-base font-normal"
               />
             </label>
             {!singleTerm && (
@@ -177,7 +141,7 @@ export function ClassRecord({
                 <select
                   value={term}
                   onChange={(e) => setTerm(Number(e.target.value))}
-                  className="border-line bg-surface text-ink mt-1 block rounded-lg border px-3 py-2 text-sm font-normal"
+                  className="border-line bg-surface text-ink mt-1 block rounded-lg border px-3 py-2 text-base font-normal"
                 >
                   {[1, 2, 3].map((t) => (
                     <option key={t} value={t}>
@@ -189,77 +153,87 @@ export function ClassRecord({
             )}
             <button
               type="submit"
-              disabled={!canAdd}
-              className="bg-brand rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+              disabled={!title.trim() || !(maxN > 0) || add.isPending}
+              className="bg-navy rounded-xl px-5 py-2.5 text-base font-bold text-white disabled:opacity-40"
             >
-              {add.isPending ? "Adding…" : "Add column"}
+              {add.isPending ? "…" : "Next: type scores →"}
             </button>
+            <button type="button" onClick={() => setNewKind(null)} className="text-muted text-sm font-semibold hover:underline">
+              Cancel
+            </button>
+            {add.error && <p className="w-full text-sm text-rose-600">{add.error.message}</p>}
+          </form>
+        )}
+      </div>
+
+      {/* Your activities */}
+      {list.length > 0 && (
+        <div className="border-line border-t px-5 py-3">
+          <p className="text-muted text-xs font-bold">Your grades (tap one to open):</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {list.map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                onClick={() => setOpenId(i.id)}
+                className={`rounded-full px-3 py-1.5 text-sm font-bold transition ${
+                  i.id === openId ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"
+                }`}
+              >
+                {i.title} · /{i.maxPoints}
+              </button>
+            ))}
           </div>
-          {add.error && <p className="text-xs text-rose-600">{add.error.message}</p>}
-        </form>
+        </div>
       )}
 
-      {error && <p className="bg-rose-50 px-5 py-2 text-sm font-semibold text-rose-700">{error}</p>}
-
-      {/* The scores */}
-      {list.length === 0 ? (
-        <p className="text-muted px-5 py-5 text-sm">
-          No scores yet. Tap <b>+ New score column</b> to add your first quiz or project.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="bg-canvas">
-                <th className="bg-canvas text-muted sticky left-0 z-10 px-5 py-2 text-xs font-bold">Learner</th>
-                {list.map((item) => (
-                  <th key={item.id} className="min-w-[130px] px-2 py-2 text-center align-bottom">
-                    <span className="text-ink block text-sm font-extrabold">{item.title}</span>
-                    <span className="text-muted block text-[11px] font-semibold">
-                      {KIND_LABEL[item.component]}
-                      {singleTerm ? "" : ` · Term ${item.term}`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (confirm(`Delete "${item.title}" and all its scores?`)) remove.mutate({ itemId: item.id });
-                      }}
-                      className="mt-0.5 text-[11px] font-bold text-rose-500 hover:underline"
-                    >
-                      ✕ Delete
-                    </button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-line divide-y">
-              {students.map((st) => (
-                <tr key={st.id}>
-                  <td className="bg-surface sticky left-0 z-10 px-5 py-1.5">
-                    <span className="text-ink block truncate font-semibold">{st.name ?? st.studentNumber}</span>
-                  </td>
-                  {list.map((item) => (
-                    <td key={item.id} className="px-2 py-1.5 text-center">
-                      <ScoreBox
-                        value={item.scores[st.id]}
-                        max={item.maxPoints}
-                        onSave={(score) => {
-                          setError(null);
-                          save.mutate(
-                            { itemId: item.id, studentId: st.id, score },
-                            { onError: (e) => setError(`${st.name ?? "Learner"}: ${e.message}`) },
-                          );
-                        }}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Step 3: the scores, one learner per line */}
+      {open && (
+        <div className="border-line border-t">
+          <div className="bg-canvas flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+            <div>
+              <p className="text-ink font-extrabold">
+                {open.title} <span className="text-muted font-semibold">· perfect score {open.maxPoints}</span>
+              </p>
+              <p className="text-muted text-xs">
+                {LABEL[open.component]}
+                {singleTerm ? "" : ` · Term ${open.term}`} · {filled} of {students.length} scores typed
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm(`Delete "${open.title}" and all its scores?`)) remove.mutate({ itemId: open.id });
+              }}
+              className="text-sm font-bold text-rose-600 hover:underline"
+            >
+              Delete this
+            </button>
+          </div>
+          {error && <p className="bg-rose-50 px-5 py-2 text-sm font-semibold text-rose-700">{error}</p>}
+          <ul className="divide-line divide-y">
+            {students.map((st, n) => (
+              <li key={`${open.id}-${st.id}`} className="flex items-center justify-between gap-3 px-5 py-2">
+                <span className="text-ink min-w-0 truncate text-sm font-semibold">
+                  <span className="text-muted mr-2 text-xs">{n + 1}.</span>
+                  {st.name ?? st.studentNumber}
+                </span>
+                <ScoreBox
+                  value={open.scores[st.id]}
+                  max={open.maxPoints}
+                  onSave={(score) => {
+                    setError(null);
+                    save.mutate(
+                      { itemId: open.id, studentId: st.id, score },
+                      { onError: (e) => setError(`${st.name ?? "Learner"}: ${e.message}`) },
+                    );
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
           <p className="text-muted border-line border-t px-5 py-2.5 text-xs">
-            Empty box = not checked yet (doesn&apos;t count). <b>0</b> = didn&apos;t submit (lowers the grade). Scores
-            save by themselves.
+            Scores save by themselves. Leave it empty if not checked yet. Type <b>0</b> if the learner didn&apos;t submit.
           </p>
         </div>
       )}
@@ -267,7 +241,7 @@ export function ClassRecord({
   );
 }
 
-/** One score box with its perfect score beside it; saves when you leave it. */
+/** One learner's score, with the perfect score beside it; saves on leaving. */
 function ScoreBox({
   value,
   max,
@@ -293,7 +267,7 @@ function ScoreBox({
     onSave(n);
   };
   return (
-    <span className="inline-flex items-center gap-1">
+    <span className="inline-flex shrink-0 items-center gap-1.5">
       <input
         value={text}
         onChange={(e) => {
@@ -305,12 +279,13 @@ function ScoreBox({
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
         inputMode="decimal"
-        title={`0 to ${max}`}
-        className={`w-14 rounded-md border px-2 py-1 text-center text-sm font-semibold ${
-          bad ? "border-rose-400 bg-rose-50 text-rose-700" : "border-line bg-canvas text-ink"
+        aria-label="Score"
+        className={`w-16 rounded-lg border px-2 py-1.5 text-center text-base font-bold ${
+          bad ? "border-rose-400 bg-rose-50 text-rose-700" : "border-line bg-surface text-ink"
         }`}
       />
-      <span className="text-muted text-xs">/{max}</span>
+      <span className="text-muted text-sm">/ {max}</span>
+      {bad && <span className="text-xs font-semibold text-rose-600">0–{max} only</span>}
     </span>
   );
 }
