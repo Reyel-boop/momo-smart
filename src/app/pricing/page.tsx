@@ -62,13 +62,28 @@ const PLANS: Plan[] = [
     featured: true,
   },
   {
+    name: "Teacher Pro+",
+    price: "₱149",
+    per: "a month",
+    note: "or ₱1,499 a school year (2 months free)",
+    blurb: "For class advisers: daily QR attendance and School Form 2 done for you.",
+    features: [
+      "Everything in Teacher Pro",
+      "QR attendance for your advisory class",
+      "School Form 2 (SF2) made automatically, ready to print",
+      "Attendance from CampusShield Pro (coming soon)",
+      "Absence alerts: 5 days absent in a row",
+    ],
+    cta: { label: "Subscribe to Pro+", href: contact("Momo Teacher Pro+ subscription") },
+  },
+  {
     name: "School",
     price: "₱500",
     per: "per teacher, a school year",
     note: "for 10 teachers or more",
-    blurb: "Teacher Pro for the whole faculty, set up for you.",
+    blurb: "Teacher Pro+ for the whole faculty, set up for you.",
     features: [
-      "Teacher Pro for every teacher",
+      "Teacher Pro+ for every teacher",
       "School admin account",
       "Classes and students set up for you",
       "Password resets and account help",
@@ -116,7 +131,7 @@ export default function PricingPage() {
           </p>
         </header>
 
-        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((plan) => (
             <section
               key={plan.name}
