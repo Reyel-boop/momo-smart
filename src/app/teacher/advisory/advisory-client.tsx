@@ -213,6 +213,28 @@ export function AdvisoryDay({ today }: { today: string }) {
           </Link>
         </section>
 
+        <section className="border-line bg-surface rounded-2xl border p-5">
+          <h2 className="text-ink font-extrabold">📑 DepEd reports</h2>
+          <p className="text-muted mt-0.5 text-xs">Made from Momo&apos;s attendance and grades. Open, then Print.</p>
+          <div className="mt-3 grid gap-2">
+            {[
+              { href: `/teacher/advisory/sf2?month=${month}`, label: "SF2 · Daily attendance", hint: "monthly" },
+              { href: "/teacher/advisory/sf5", label: "SF5 · Promotion report", hint: "end of year" },
+              { href: "/teacher/advisory/report-cards", label: "SF9 · Report cards", hint: "each learner" },
+              { href: "/teacher/advisory/honors", label: "🏅 Honors · List of awardees", hint: "Academic Excellence" },
+            ].map((r) => (
+              <Link
+                key={r.href}
+                href={r.href}
+                className="border-line hover:border-brand hover:bg-brand-soft flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition"
+              >
+                <span className="text-ink text-sm font-bold">{r.label}</span>
+                <span className="text-muted text-xs">{r.hint} ›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <TextingCard />
       </div>
 

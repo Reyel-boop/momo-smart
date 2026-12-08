@@ -124,6 +124,14 @@ export async function assertStudentAccess(
     });
     if (shared) return;
   }
+  // The learner's class adviser (Advisory · SF2) may see their record too.
+  if (actor.role === "TEACHER") {
+    const advisee = await db.studentProfile.findFirst({
+      where: { id: studentId, section: { adviserId: actor.id } },
+      select: { id: true },
+    });
+    if (advisee) return;
+  }
   throw forbidden("You do not have access to this student's record.");
 }
 

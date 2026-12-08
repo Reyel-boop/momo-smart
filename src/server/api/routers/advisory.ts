@@ -9,6 +9,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
+import { buildReportCard } from "~/server/api/routers/grading";
 import { newParentCode } from "~/server/lib/parent-code";
 import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
 import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
@@ -405,6 +406,74 @@ export const advisoryRouter = createTRPCRouter({
           .map((x) => ({ date: x.date.toISOString().slice(0, 10), status: x.status, at: x.scannedAt })),
       };
     }),
+
+  /**
+   * Year-end results of the advisory section from each learner's report card
+   * (DO 015, s. 2026): final grades, general average, failed learning areas,
+   * the promotion action, the Academic Excellence Award (GA ≥ 90 and no FG
+   * below 80) and Excellence in a Learning Area (FG ≥ 90 and the highest in
+   * the section; ties all count).
+   */
+  yearEnd: teacherProcedure.query(async ({ ctx }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const [learners, school, adviser] = await Promise.all([
+      learnersOf(ctx.db, room.id),
+      ctx.db.school.findUnique({ where: { id: room.schoolId }, select: { name: true, depedId: true } }),
+      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
+    ]);
+    // A few report cards at a time, so the database isn't flooded.
+    const cards: Array<{ l: (typeof learners)[number]; card: Awaited<ReturnType<typeof buildReportCard>> | null }> = [];
+    for (let i = 0; i < learners.length; i += 5) {
+      cards.push(
+        ...(await Promise.all(
+          learners.slice(i, i + 5).map(async (l) => ({ l, card: await buildReportCard(ctx.db, l.id).catch(() => null) })),
+        )),
+      );
+    }
+    const rows = cards.map(({ l, card }) => {
+      const subjects = (card?.rows ?? []).filter((r) => r.final !== null).map((r) => ({ key: r.key, name: r.name, final: r.final! }));
+      const allRows = card?.rows.length ?? 0;
+      const finals = subjects.map((x) => x.final);
+      const ga = finals.length ? Math.round(finals.reduce((a, b) => a + b, 0) / finals.length) : null;
+      const failed = subjects.filter((x) => x.final < 75);
+      const lowest = finals.length ? Math.min(...finals) : null;
+      const action =
+        ga === null ? null : failed.length === 0 ? "Promoted" : failed.length <= 2 ? "Summer Remedial Class" : "Retained";
+      return {
+        id: l.id,
+        name: l.user.name ?? l.studentNumber,
+        lrn: l.studentNumber,
+        sex: l.sex,
+        subjects,
+        counted: subjects.length,
+        totalSubjects: allRows,
+        ga,
+        lowest,
+        failed: failed.map((x) => x.name),
+        action,
+        academicExcellence: ga !== null && ga >= 90 && lowest !== null && lowest >= 80,
+      };
+    });
+    // Highest final grade per learning area in the section (≥ 90).
+    const areas = new Map<string, { name: string; top: number; names: string[] }>();
+    for (const r of rows) {
+      for (const x of r.subjects) {
+        if (x.final < 90) continue;
+        const a = areas.get(x.key);
+        if (!a || x.final > a.top) areas.set(x.key, { name: x.name, top: x.final, names: [r.name] });
+        else if (x.final === a.top) a.names.push(r.name);
+      }
+    }
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+    return {
+      room,
+      school,
+      adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
+      rows: rows.sort(byName),
+      excellence: rows.filter((r) => r.academicExcellence).sort(byName),
+      areaAwards: [...areas.values()].map((a) => ({ ...a, names: a.names.sort() })).sort(byName),
+    };
+  }),
 
   /** A learner's parent-portal code (made on first ask; "new" replaces it). */
   parentCode: teacherProcedure
