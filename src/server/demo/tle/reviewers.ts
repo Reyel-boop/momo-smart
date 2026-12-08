@@ -9,8 +9,10 @@ import { examKindOf } from "../../../lib/exam";
 import { AP10_EXAM } from "../exams/ap10";
 import { ENGLISH10_EXAM } from "../exams/english10";
 import { FILIPINO10_EXAM } from "../exams/filipino10";
+import { MAPEH10_EXAM } from "../exams/mapeh10";
 import { MATH10_EXAM } from "../exams/math10";
 import { SCIENCE10_EXAM } from "../exams/science10";
+import { VALUES10_EXAM } from "../exams/values10";
 import type { QuizItem } from "../grade10-quiz";
 
 const item = (
@@ -1153,6 +1155,10 @@ export function reviewerForCourse(courseCode: string): QuizItem[] | null {
       return FILIPINO10_EXAM;
     case "AP10":
       return AP10_EXAM;
+    case "MAPEH10":
+      return MAPEH10_EXAM;
+    case "VE10":
+      return VALUES10_EXAM;
     default:
       return null;
   }
