@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import type ExcelJS from "exceljs";
 
 import type { classRecord } from "~/server/lib/class-record";
 
