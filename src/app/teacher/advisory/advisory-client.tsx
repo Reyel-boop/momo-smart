@@ -242,7 +242,9 @@ export function AdvisoryDay({ today }: { today: string }) {
               <li key={l.id} className="px-5 py-2.5">
                 <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-ink truncate text-sm font-bold">{l.name}</p>
+                  <Link href={`/teacher/advisory/learner/${l.id}`} className="text-ink hover:text-brand block truncate text-sm font-bold hover:underline">
+                    {l.name}
+                  </Link>
                   <p className="text-muted text-xs">
                     LRN {l.lrn}
                     {l.scannedAt ? ` · scanned ${new Date(l.scannedAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}` : ""}

@@ -356,6 +356,55 @@ export const advisoryRouter = createTRPCRouter({
       };
     }),
 
+  /** One learner's attendance for the school year: totals, by month, absences. */
+  learnerReport: teacherProcedure
+    .input(z.object({ studentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const learner = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { id: true, studentNumber: true, sex: true, parentPhone: true, user: { select: { name: true } } },
+      });
+      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      // School year: June to May.
+      const today = manilaDate();
+      const y = today.getUTCMonth() >= 5 ? today.getUTCFullYear() : today.getUTCFullYear() - 1;
+      const from = new Date(Date.UTC(y, 5, 1));
+      const to = new Date(Date.UTC(y + 1, 5, 1));
+      const [marks, schoolDays] = await Promise.all([
+        ctx.db.dailyAttendance.findMany({
+          where: { studentId: learner.id, date: { gte: from, lt: to } },
+          orderBy: { date: "asc" },
+          select: { date: true, status: true, scannedAt: true },
+        }),
+        ctx.db.dailyAttendance.findMany({
+          where: { homeroomId: room.id, date: { gte: from, lt: to } },
+          distinct: ["date"],
+          select: { date: true },
+        }),
+      ]);
+      const months = new Map<string, { days: number; PRESENT: number; TARDY: number; ABSENT: number; EXCUSED: number }>();
+      for (const d of schoolDays) {
+        const k = d.date.toISOString().slice(0, 7);
+        const m = months.get(k) ?? { days: 0, PRESENT: 0, TARDY: 0, ABSENT: 0, EXCUSED: 0 };
+        m.days++;
+        months.set(k, m);
+      }
+      for (const x of marks) {
+        const m = months.get(x.date.toISOString().slice(0, 7));
+        if (m) m[x.status as "PRESENT" | "TARDY" | "ABSENT" | "EXCUSED"]++;
+      }
+      return {
+        room,
+        learner: { id: learner.id, name: learner.user.name ?? learner.studentNumber, lrn: learner.studentNumber, sex: learner.sex },
+        schoolYear: `${y}–${y + 1}`,
+        months: [...months.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, m]) => ({ month, ...m })),
+        notPresent: marks
+          .filter((x) => x.status !== "PRESENT")
+          .map((x) => ({ date: x.date.toISOString().slice(0, 10), status: x.status, at: x.scannedAt })),
+      };
+    }),
+
   /** Every learner's attendance QR in the adviser's section, for printing. */
   qrSheet: teacherProcedure.query(async ({ ctx }) => {
     const room = await myHomeroom(ctx.db, ctx.session.user.id);
