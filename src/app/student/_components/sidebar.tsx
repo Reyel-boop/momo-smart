@@ -7,6 +7,7 @@ import {
   ChatIcon,
   ClipboardIcon,
   GridIcon,
+  UserCheckIcon,
   HelpIcon,
   PlayIcon,
   PlusCircleIcon,
@@ -30,6 +31,7 @@ export function Sidebar({
   const items: NavItem[] = [
     { label: "My Profile", href: "/student/profile" },
     { label: "Dashboard", href: "/student", exact: true },
+    { label: "My QR", href: "/student/qr" },
     { label: "Courses", href: "/student/courses" },
     { label: "Assignments", href: "/student/assignments", badge: dueCount },
     { label: "Live Quiz", href: "/student/live" },
@@ -42,6 +44,7 @@ export function Sidebar({
 
   const icons: Record<string, React.ReactNode> = {
     Dashboard: <GridIcon className="size-[18px]" />,
+    "My QR": <UserCheckIcon className="size-[18px]" />,
     Courses: <CapIcon className="size-[18px]" />,
     Assignments: <ClipboardIcon className="size-[18px]" />,
     "Live Quiz": <PlayIcon className="size-[18px]" />,

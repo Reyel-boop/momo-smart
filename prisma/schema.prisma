@@ -62,6 +62,7 @@ model User {
 
   accounts Account[]
   sessions Session[]
+  advisory Homeroom[] @relation("HomeroomAdviser")
 
   studentProfile StudentProfile?
   teacherProfile TeacherProfile?
@@ -138,8 +139,11 @@ model StudentProfile {
   cumulativeGpa  Float?
   gpaPercentile  Float?
   photoUrl       String?
+  /// "M" or "F", for the Male / Female lists of School Form 2.
+  sex            String?
 
   enrollments      Enrollment[]
+  dailyAttendance  DailyAttendance[]
   submissions      Submission[]
   lessonProgress   LessonProgress[]
   lessonNotes      LessonNote[]
@@ -190,8 +194,13 @@ model Homeroom {
   name       String
   gradeLevel Int
   createdAt  DateTime @default(now())
+  /// The class adviser (a teacher's user id): scans daily attendance and
+  /// makes the section's School Form 2.
+  adviserId  String?
+  adviser    User?    @relation("HomeroomAdviser", fields: [adviserId], references: [id], onDelete: SetNull)
 
-  students StudentProfile[]
+  students   StudentProfile[]
+  attendance DailyAttendance[]
 
   @@unique([schoolId, gradeLevel, name])
 }
@@ -1712,4 +1721,24 @@ model SponsorSetting {
   id        String   @id @default("main")
   enabled   Boolean  @default(false)
   updatedAt DateTime @updatedAt
+}
+
+/// One learner's attendance for one school day in their advisory section
+/// (School Form 2). Made by the adviser scanning the learner's Momo QR, or
+/// by hand; "Finish today" marks everyone not scanned as absent.
+model DailyAttendance {
+  id         String           @id @default(cuid())
+  homeroomId String
+  studentId  String
+  date       DateTime         @db.Date
+  status     AttendanceStatus @default(PRESENT)
+  scannedAt  DateTime?
+  markedById String?
+  updatedAt  DateTime         @updatedAt
+
+  homeroom Homeroom       @relation(fields: [homeroomId], references: [id], onDelete: Cascade)
+  student  StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@index([homeroomId, date])
 }

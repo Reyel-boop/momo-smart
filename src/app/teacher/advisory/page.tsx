@@ -1,0 +1,50 @@
+import { type Metadata } from "next";
+
+import { PageHeader } from "~/app/_components/page-header";
+import { api } from "~/trpc/server";
+import { AdvisoryDay, ClaimSection } from "./advisory-client";
+
+export const metadata: Metadata = { title: "Advisory · SF2 · Momo Smart" };
+export const dynamic = "force-dynamic";
+
+/** The adviser's daily QR attendance and School Form 2. */
+export default async function AdvisoryPage() {
+  const { mine, rooms, today } = await api.advisory.mine();
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        title={mine ? `Advisory: Grade ${mine.gradeLevel} – ${mine.name}` : "Advisory · SF2"}
+        subtitle="Scan each learner's Momo QR when they arrive, then tap Finish today: anyone not scanned is marked absent. School Form 2 (Daily Attendance Report of Learners) is made from these days."
+      />
+      {mine ? (
+        <AdvisoryDay today={today} />
+      ) : (
+        <ClaimSection
+          rooms={rooms.map((r) => ({
+            id: r.id,
+            label: `Grade ${r.gradeLevel} – ${r.name}`,
+            adviser: r.adviser?.name ?? null,
+            learners: r._count.students,
+          }))}
+        />
+      )}
+      <a
+        href="https://campusshieldpro.onrender.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="border-line bg-surface hover:border-brand flex items-center gap-4 rounded-2xl border p-4 transition"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f5a00f] text-xl" aria-hidden="true">
+          🛡️
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="text-ink block font-extrabold">CampusShield Pro</span>
+          <span className="text-muted block text-sm">
+            Momo&apos;s companion campus security system, part of the same School Hub family. Opens in a new tab (it may take a minute to wake up).
+          </span>
+        </span>
+        <span className="text-brand shrink-0 text-sm font-bold">Open ↗</span>
+      </a>
+    </div>
+  );
+}

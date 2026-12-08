@@ -1,0 +1,334 @@
+"use client";
+
+import jsQR from "jsqr";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { api } from "~/trpc/react";
+
+type Status = "PRESENT" | "ABSENT" | "TARDY" | "EXCUSED";
+const LABEL: Record<Status, string> = { PRESENT: "Present", ABSENT: "Absent", TARDY: "Late", EXCUSED: "Excused" };
+const CHIP: Record<Status, string> = {
+  PRESENT: "bg-emerald-100 text-emerald-800",
+  ABSENT: "bg-rose-100 text-rose-800",
+  TARDY: "bg-amber-100 text-amber-800",
+  EXCUSED: "bg-sky-100 text-sky-800",
+};
+
+/** First visit: the teacher picks the section they advise. */
+export function ClaimSection({
+  rooms,
+}: {
+  rooms: { id: string; label: string; adviser: string | null; learners: number }[];
+}) {
+  const router = useRouter();
+  const claim = api.advisory.claim.useMutation({ onSuccess: () => router.refresh() });
+  if (rooms.length === 0) {
+    return (
+      <p className="border-line bg-surface text-muted rounded-2xl border p-6 text-sm">
+        Your school has no sections yet. Ask the school admin to add the sections (Admin → People) and put the learners in them.
+      </p>
+    );
+  }
+  return (
+    <section className="border-line bg-surface rounded-2xl border p-6">
+      <h2 className="text-ink text-lg font-extrabold">Which section do you advise?</h2>
+      <p className="text-muted mt-1 text-sm">Choose your advisory class. You can change it later.</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {rooms.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            disabled={claim.isPending || !!r.adviser}
+            onClick={() => claim.mutate({ homeroomId: r.id })}
+            className="border-line hover:border-brand hover:bg-brand-soft rounded-xl border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span className="text-ink block font-bold">{r.label}</span>
+            <span className="text-muted block text-xs">
+              {r.learners} learners{r.adviser ? ` · adviser: ${r.adviser}` : ""}
+            </span>
+          </button>
+        ))}
+      </div>
+      {claim.error && <p className="mt-3 text-sm text-rose-600">{claim.error.message}</p>}
+    </section>
+  );
+}
+
+/** A short beep after each scan (a tone, not a voice). */
+function beep(ok: boolean) {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = ok ? 880 : 220;
+    gain.gain.value = 0.08;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + (ok ? 0.12 : 0.3));
+    osc.onended = () => void ctx.close();
+  } catch {
+    // no sound on this device
+  }
+}
+
+export function AdvisoryDay({ today }: { today: string }) {
+  const [date, setDate] = useState(today);
+  const [late, setLate] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+  const utils = api.useUtils();
+  const day = api.advisory.day.useQuery({ date });
+  const refresh = () => void utils.advisory.day.invalidate({ date });
+
+  const scan = api.advisory.scan.useMutation({
+    onSuccess: (r) => {
+      beep(r.ok);
+      setFlash(
+        r.ok
+          ? { ok: true, text: `${r.again ? "Already in: " : ""}${r.name} · ${LABEL[r.status as Status]}` }
+          : { ok: false, text: r.message },
+      );
+      if (r.ok) refresh();
+    },
+    onError: (e) => {
+      beep(false);
+      setFlash({ ok: false, text: e.message });
+    },
+  });
+  const mark = api.advisory.mark.useMutation({ onSuccess: refresh });
+  const setSex = api.advisory.setSex.useMutation({ onSuccess: refresh });
+  const finish = api.advisory.finishDay.useMutation({ onSuccess: refresh });
+
+  const lateRef = useRef(late);
+  lateRef.current = late;
+  const dateRef = useRef(date);
+  dateRef.current = date;
+  const onCode = useCallback(
+    (text: string) => scan.mutate({ code: text, date: dateRef.current, late: lateRef.current }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const learners = day.data?.learners ?? [];
+  const count = (s: Status) => learners.filter((l) => l.status === s).length;
+  const notYet = learners.filter((l) => !l.status).length;
+  const missingSex = learners.filter((l) => !l.sex).length;
+  const month = date.slice(0, 7);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <section className="border-line bg-surface rounded-2xl border p-5">
+          <div className="flex items-center justify-between gap-3">
+            <label className="text-muted text-sm font-semibold" htmlFor="adv-date">
+              Date
+            </label>
+            <input
+              id="adv-date"
+              type="date"
+              value={date}
+              max={today}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="border-line bg-canvas text-ink rounded-lg border px-3 py-1.5 text-sm font-semibold"
+            />
+          </div>
+
+          {scanning ? (
+            <Scanner onCode={onCode} onStop={() => setScanning(false)} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setFlash(null);
+                setScanning(true);
+              }}
+              className="bg-navy hover:bg-navy-deep mt-4 w-full rounded-xl px-4 py-3.5 text-[15px] font-bold text-white transition"
+            >
+              📷 Start scanning QR codes
+            </button>
+          )}
+
+          <label className="text-ink mt-3 flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="size-4" />
+            Mark scans as <b>late</b> (after class starts)
+          </label>
+
+          {flash && (
+            <p
+              role="status"
+              className={`mt-3 rounded-xl px-4 py-3 text-sm font-bold ${flash.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`}
+            >
+              {flash.ok ? "✓ " : "✕ "}
+              {flash.text}
+            </p>
+          )}
+        </section>
+
+        <section className="border-line bg-surface rounded-2xl border p-5">
+          <div className="grid grid-cols-4 gap-2 text-center">
+            {(["PRESENT", "TARDY", "ABSENT", "EXCUSED"] as const).map((s) => (
+              <div key={s} className={`rounded-xl px-2 py-2 ${CHIP[s]}`}>
+                <p className="text-xl font-black">{count(s)}</p>
+                <p className="text-[11px] font-bold">{LABEL[s]}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-muted mt-3 text-sm">
+            {notYet > 0 ? `${notYet} not scanned yet.` : learners.length ? "Everyone is marked for this day." : ""}
+          </p>
+          <button
+            type="button"
+            disabled={finish.isPending || notYet === 0}
+            onClick={() => {
+              if (confirm(`Mark the ${notYet} learner(s) not scanned as ABSENT for ${date}?`)) finish.mutate({ date });
+            }}
+            className="mt-3 w-full rounded-xl border border-rose-300 px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-40"
+          >
+            Finish today: mark the rest absent
+          </button>
+          <Link
+            href={`/teacher/advisory/sf2?month=${month}`}
+            className="bg-brand mt-3 block rounded-xl px-4 py-2.5 text-center text-sm font-bold text-white transition hover:opacity-90"
+          >
+            📄 Open School Form 2 for {month}
+          </Link>
+        </section>
+      </div>
+
+      <section className="border-line bg-surface overflow-hidden rounded-2xl border">
+        <div className="border-line flex items-center justify-between border-b px-5 py-3">
+          <h2 className="text-ink font-extrabold">Learners ({learners.length})</h2>
+          {missingSex > 0 && (
+            <p className="text-xs font-semibold text-amber-700">Set M/F for {missingSex} learner(s): SF2 lists males and females separately.</p>
+          )}
+        </div>
+        {day.isLoading ? (
+          <p className="text-muted p-5 text-sm">Loading…</p>
+        ) : learners.length === 0 ? (
+          <p className="text-muted p-5 text-sm">No learners in this section yet. Ask the school admin to put them in the section.</p>
+        ) : (
+          <ul className="divide-line divide-y">
+            {learners.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-ink truncate text-sm font-bold">{l.name}</p>
+                  <p className="text-muted text-xs">
+                    LRN {l.lrn}
+                    {l.scannedAt ? ` · scanned ${new Date(l.scannedAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}` : ""}
+                  </p>
+                </div>
+                <div className="flex gap-1">
+                  {(["M", "F"] as const).map((sx) => (
+                    <button
+                      key={sx}
+                      type="button"
+                      onClick={() => l.sex !== sx && setSex.mutate({ studentId: l.id, sex: sx })}
+                      className={`size-7 rounded-md text-xs font-black ${l.sex === sx ? "bg-navy text-white" : "bg-canvas text-muted hover:text-ink"}`}
+                      title={sx === "M" ? "Male" : "Female"}
+                    >
+                      {sx}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1">
+                  {(["PRESENT", "TARDY", "ABSENT", "EXCUSED"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => mark.mutate({ studentId: l.id, date, status: l.status === s ? null : s })}
+                      className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${l.status === s ? CHIP[s] : "bg-canvas text-muted hover:text-ink"}`}
+                    >
+                      {LABEL[s]}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The phone or laptop camera, reading QR codes with jsQR. */
+function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let stream: MediaStream | null = null;
+    let raf = 0;
+    let last = { text: "", at: 0 };
+    let stopped = false;
+
+    const tick = () => {
+      if (stopped) return;
+      const v = video.current;
+      const c = canvas.current;
+      if (v && c && v.readyState === v.HAVE_ENOUGH_DATA) {
+        const w = 480;
+        const h = Math.round((v.videoHeight / v.videoWidth) * w) || 360;
+        c.width = w;
+        c.height = h;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        if (g) {
+          g.drawImage(v, 0, 0, w, h);
+          const found = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+          const now = Date.now();
+          // The same QR is read again only after 4 seconds.
+          if (found?.data && (found.data !== last.text || now - last.at > 4000)) {
+            last = { text: found.data, at: now };
+            onCode(found.data);
+          }
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    navigator.mediaDevices
+      ?.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .then((s) => {
+        stream = s;
+        if (video.current) {
+          video.current.srcObject = s;
+          void video.current.play();
+        }
+        raf = requestAnimationFrame(tick);
+      })
+      .catch(() =>
+        setError("Momo can't use the camera. Allow camera access for this site, or open Momo in its own browser tab (not inside the School Hub)."),
+      );
+    if (!navigator.mediaDevices) setError("This browser has no camera access. Open Momo in Chrome or Safari.");
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [onCode]);
+
+  return (
+    <div className="mt-4">
+      {error ? (
+        <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>
+      ) : (
+        <div className="relative overflow-hidden rounded-xl bg-black">
+          <video ref={video} playsInline muted className="aspect-[4/3] w-full object-cover" />
+          <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/80" />
+        </div>
+      )}
+      <canvas ref={canvas} className="hidden" />
+      <button
+        type="button"
+        onClick={onStop}
+        className="border-line text-ink hover:bg-canvas mt-2 w-full rounded-xl border px-4 py-2 text-sm font-bold"
+      >
+        Stop camera
+      </button>
+    </div>
+  );
+}

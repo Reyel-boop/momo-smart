@@ -13,6 +13,7 @@ import {
   StarIcon,
   TrendUpIcon,
   TrophyIcon,
+  UserCheckIcon,
   UsersIcon,
 } from "~/app/_components/icons";
 import { MobileMenu } from "~/app/_components/mobile-menu";
@@ -41,6 +42,7 @@ export function Sidebar({
       badge: ungradedCount,
     },
     { label: "Roster", href: "/teacher/roster" },
+    { label: "Advisory · SF2", href: "/teacher/advisory" },
     { label: "Class Progress", href: "/teacher/progress" },
     { label: "Live Quiz", href: "/teacher/live" },
     { label: "Group Race", href: "/teacher/race" },
@@ -54,6 +56,7 @@ export function Sidebar({
     Courses: <CapIcon className="size-[18px]" />,
     Assignments: <ClipboardIcon className="size-[18px]" />,
     Roster: <UsersIcon className="size-[18px]" />,
+    "Advisory · SF2": <UserCheckIcon className="size-[18px]" />,
     "Class Progress": <TrendUpIcon className="size-[18px]" />,
     "Live Quiz": <PlayIcon className="size-[18px]" />,
     "Group Race": <TrophyIcon className="size-[18px]" />,
