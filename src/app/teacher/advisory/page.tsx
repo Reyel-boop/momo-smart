@@ -29,7 +29,7 @@ export default async function AdvisoryPage() {
         />
       )}
       <a
-        href="https://campusshieldpro.onrender.com"
+        href="/teacher/campusshield"
         target="_blank"
         rel="noopener noreferrer"
         className="border-line bg-surface hover:border-brand flex items-center gap-4 rounded-2xl border p-4 transition"
