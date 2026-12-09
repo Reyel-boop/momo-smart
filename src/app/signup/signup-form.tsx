@@ -124,7 +124,7 @@ export function SignUpForm({
 
         <div>
           <label htmlFor={`${id}-email`} className={labelClass}>
-            School email
+            Email address
           </label>
           <input
             id={`${id}-email`}
@@ -133,7 +133,7 @@ export function SignUpForm({
             type="email"
             required
             autoComplete="email"
-            placeholder="you@yourschool.edu.ph"
+            placeholder="you@gmail.com"
             className={input}
           />
         </div>
