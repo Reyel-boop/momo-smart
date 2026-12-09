@@ -1031,6 +1031,18 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      if (
+        input.columnId.startsWith("grade:") &&
+        input.score !== null &&
+        (!Number.isInteger(input.score) ||
+          input.score < 60 ||
+          input.score > 100)
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "A grade goes from 60 to 100.",
+        });
+      }
       const enrolled = await ctx.db.enrollment.findFirst({
         where: { sectionId: input.sectionId, studentId: input.studentId },
         select: { id: true },
@@ -1511,6 +1523,8 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     name: string;
     classes: string[];
     items: Record<1 | 2 | 3, ScoredItem[]>;
+    /** Term grades the teacher typed in the class record (they win). */
+    typedGrade: Partial<Record<1 | 2 | 3, number>>;
   };
   const subjects = new Map<string, Subject>();
   for (const { section } of student.enrollments) {
@@ -1526,12 +1540,20 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
           : section.course.name,
         classes: [],
         items: { 1: [], 2: [], 3: [] },
+        typedGrade: {},
       };
       subjects.set(key, subject);
     }
     const teacher = section.teacher.user;
     const line = `${section.course.name} — ${[teacher.title, teacher.name].filter(Boolean).join(" ")}`;
     if (!subject.classes.includes(line)) subject.classes.push(line);
+
+    // A term grade typed in the class record ("grade:1"…) replaces the computed one.
+    const typedHere = await loadTyped(db, section.id, [studentId]);
+    for (const n of [1, 2, 3] as const) {
+      const g = typedHere(studentId, `grade:${n}`);
+      if (g !== undefined) subject.typedGrade[n] = g;
+    }
 
     // TLE: Unit Questions + Reviewer, game stars and the Exam (not
     // assignments), so unfinished work lowers the grade.
@@ -1659,9 +1681,17 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     const area = subject?.area ?? (key as LearningArea);
     const singleTerm = isSingleTerm(area);
     const terms = singleTerm
-      ? [subject ? termGrade(subject.area, subject.items[1]) : null]
+      ? [
+          subject
+            ? (subject.typedGrade[1] ??
+              termGrade(subject.area, subject.items[1]))
+            : null,
+        ]
       : ([1, 2, 3] as const).map((n) =>
-          subject ? termGrade(subject.area, subject.items[n]) : null,
+          subject
+            ? (subject.typedGrade[n] ??
+              termGrade(subject.area, subject.items[n]))
+            : null,
         );
     const final = terms.every((g) => g !== null)
       ? Math.round(

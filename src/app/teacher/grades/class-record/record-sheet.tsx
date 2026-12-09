@@ -628,9 +628,48 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   ])}
                   <td className={`${cell} font-semibold`}>{show(l.initial)}</td>
                   <td
-                    className={`${cell} font-black ${fail ? "text-rose-700" : ""}`}
+                    className={`${cell} p-0`}
+                    title={
+                      l.gradeTyped
+                        ? `You typed this grade. From the scores it would be ${show(l.gradeComputed) || "blank"}. Clear it to use that.`
+                        : "Type a grade here to set it yourself."
+                    }
                   >
-                    {show(l.grade)}
+                    <input
+                      key={`grade-${show(l.grade)}-${l.gradeTyped}`}
+                      data-row={row}
+                      data-col="grade"
+                      defaultValue={show(l.grade)}
+                      inputMode="numeric"
+                      aria-label={`Term grade, ${l.name}`}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onKeyDown={(e) => move(e, row, "grade")}
+                      onBlur={(e) => {
+                        const text = e.currentTarget.value.trim();
+                        const g = text === "" ? null : Number(text);
+                        if (
+                          g !== null &&
+                          (!Number.isInteger(g) || g < 60 || g > 100)
+                        ) {
+                          e.currentTarget.classList.add("bg-rose-100");
+                          setError("A grade goes from 60 to 100.");
+                          return;
+                        }
+                        e.currentTarget.classList.remove("bg-rose-100");
+                        if (g === null ? !l.gradeTyped : g === l.grade) return;
+                        setError(null);
+                        void saveScore({
+                          t: "cell",
+                          sectionId,
+                          studentId: l.id,
+                          columnId: `grade:${r.term}`,
+                          score: g,
+                        });
+                      }}
+                      className={`w-12 py-1 text-center text-[14px] font-black outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${
+                        l.gradeTyped ? "bg-amber-50" : "bg-transparent"
+                      } ${fail ? "text-rose-700" : ""}`}
+                    />
                   </td>
                   <td
                     className={`${cell} font-bold whitespace-nowrap print:hidden ${fail ? "text-rose-700" : "text-emerald-700"}`}

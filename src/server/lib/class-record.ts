@@ -49,6 +49,9 @@ export type RecordLearner = {
   cells: Record<string, number | null>;
   /** Columns where the teacher typed over Momo's score. */
   typed: string[];
+  /** The grade from the scores, and whether the teacher typed the grade. */
+  gradeComputed?: number | null;
+  gradeTyped?: boolean;
   totals: Record<
     Comp,
     { score: number; possible: number; ps: number | null; ws: number | null }
@@ -462,6 +465,16 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         ...finish(area, raw),
       };
     });
+  }
+
+  // A term grade the teacher typed ("grade:<term>") replaces the computed one.
+  for (const l of learners) {
+    const g = typed(l.id, `grade:${t}`);
+    l.gradeComputed = l.grade;
+    if (g !== undefined) {
+      l.grade = g;
+      l.gradeTyped = true;
+    }
   }
 
   // Every term has two Summative Tests under Exams, first in the list.
