@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Wordmark } from "~/app/_components/brand";
 import { DashboardPreview } from "~/app/_components/dashboard-preview";
+import { MomoCompanion } from "~/app/_components/momo-companion";
 import { PeekingDog } from "~/app/_components/peeking-dog";
 import {
   AlertIcon,
@@ -216,11 +217,43 @@ export default async function Home() {
             )}
           </div>
 
-          {/* The right margin leaves room for the dog peeking past the card. */}
-          <div className="relative isolate lg:mr-24">
-            <PeekingDog />
-            <div className="relative z-10">
-              <DashboardPreview />
+          {/* Momo, the AI-Companion (AskReyel style). */}
+          <MomoCompanion
+            choices={
+              user
+                ? [
+                    {
+                      label: user.role === "ADMIN" ? "Open Admin Portal" : user.role === "TEACHER" ? "Open my classes" : user.role === "PARENT" ? "See my child" : "Open my dashboard",
+                      href: user.role === "ADMIN" ? "/admin" : user.role === "TEACHER" ? "/teacher" : user.role === "PARENT" ? "/parent" : "/student",
+                      main: true,
+                    },
+                    { label: "Free lessons", href: "/learn" },
+                    { label: "Pricing", href: "/pricing" },
+                  ]
+                : [
+                    { label: "Try the live demo", href: "/demo", main: true },
+                    { label: "Free lessons", href: "/learn" },
+                    { label: "Pricing", href: "/pricing" },
+                    { label: "I'm a teacher", href: "/signup?role=teacher" },
+                    { label: "Sign in", href: "/login" },
+                  ]
+            }
+          />
+        </section>
+
+        {/* A look inside: the teacher's command center. */}
+        <section className="mx-auto max-w-6xl px-6 pb-16">
+          <div className="mx-auto max-w-2xl">
+            <p className="text-brand text-center text-xs font-bold tracking-[0.12em] uppercase">A look inside</p>
+            <h2 className="text-ink mt-2 text-center text-2xl font-extrabold tracking-tight sm:text-3xl">
+              The teacher&apos;s command center
+            </h2>
+            {/* The right margin leaves room for the dog peeking past the card. */}
+            <div className="relative isolate mt-8 lg:mr-24">
+              <PeekingDog />
+              <div className="relative z-10">
+                <DashboardPreview />
+              </div>
             </div>
           </div>
         </section>

@@ -1,3 +1,7 @@
+"use client";
+
+import { MomoDog3D } from "./momo-dog-3d";
+
 const GOLD = "#e3a64a";
 const GOLD_DARK = "#c07f2c";
 const CREAM = "#f3cf8a";
@@ -50,33 +54,32 @@ export function PeekingDog({
   className?: string;
 }) {
   const pose = POSES[side];
-  const layer = `pointer-events-none absolute hidden lg:block ${pose.layer} ${
-    className ?? pose.defaultClassName
-  }`;
-
+  const size = side === "right" ? 176 : 112;
+  // The 3D golden retriever (breathing) beside or over the card; this
+  // cartoon dog shows until it loads, or where 3D isn't available.
+  const cartoon = (
+    <svg viewBox={pose.viewBox} aria-hidden="true" className="size-full">
+      {side === "right" ? <LeaningDog /> : <PoppingUpDog />}
+      {side === "right" ? (
+        <>
+          <Paw x={89} y={146} />
+          <Paw x={91} y={171} />
+        </>
+      ) : (
+        <>
+          <Paw x={20} y={49} rotate={-90} scale={0.45} />
+          <Paw x={47} y={49} rotate={-90} scale={0.45} />
+        </>
+      )}
+    </svg>
+  );
   return (
-    <>
-      <svg viewBox={pose.viewBox} aria-hidden="true" className={`${layer} z-0`}>
-        {side === "right" ? <LeaningDog /> : <PoppingUpDog />}
-      </svg>
-      <svg
-        viewBox={pose.viewBox}
-        aria-hidden="true"
-        className={`${layer} z-20`}
-      >
-        {side === "right" ? (
-          <>
-            <Paw x={89} y={146} />
-            <Paw x={91} y={171} />
-          </>
-        ) : (
-          <>
-            <Paw x={20} y={49} rotate={-90} scale={0.45} />
-            <Paw x={47} y={49} rotate={-90} scale={0.45} />
-          </>
-        )}
-      </svg>
-    </>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute z-20 hidden lg:block ${pose.layer} ${className ?? pose.defaultClassName}`}
+    >
+      <MomoDog3D size={size} zoom={side === "right" ? 1.1 : 1} fallback={cartoon} />
+    </div>
   );
 }
 
