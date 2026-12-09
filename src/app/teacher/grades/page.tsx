@@ -169,6 +169,20 @@ export default async function GradesPage({
           >
             ⬇️ Download Excel
           </a>
+          <a
+            href={`/teacher/grades/ecr?section=${active.id}`}
+            className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+            title="DepEd's official E-Class Record (Excel), filled from Momo. Keep typing scores in Excel."
+          >
+            📗 DepEd E-Class Record
+          </a>
+          <a
+            href={`/teacher/grades/ecr?section=${active.id}&blank=1`}
+            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
+            title="Names filled in, scores left for you to type"
+          >
+            Blank E-Class Record
+          </a>
         </div>
       </section>
 

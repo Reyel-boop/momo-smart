@@ -9,6 +9,7 @@
  * like the report card (released assignments, the course Exam, class record).
  */
 import { examKindOf } from "~/lib/exam";
+import { readInfo } from "~/lib/learner-info";
 import {
   componentOf,
   isSingleTerm,
@@ -96,7 +97,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       course: { select: { code: true, name: true, department: { select: { code: true } } } },
       term: { select: { startDate: true, endDate: true, schoolYear: true } },
       teacher: { select: { user: { select: { name: true, title: true } } } },
-      school: { select: { name: true, depedId: true } },
+      school: { select: { name: true, depedId: true, region: true, division: true, district: true } },
     },
   });
   const area = learningAreaOf(section.course);
@@ -108,7 +109,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     orderBy: { student: { user: { name: "asc" } } },
     select: {
       student: {
-        select: { id: true, studentNumber: true, sex: true, user: { select: { name: true } } },
+        select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
       },
     },
   });
@@ -271,7 +272,20 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   }
 
   const teacher = section.teacher.user;
+  // "LAST, FIRST MIDDLE" for DepEd forms when the SF1 details are known.
+  const formal = new Map(
+    students.map((s) => {
+      const i = readInfo(s.info);
+      return [
+        s.id,
+        i.lastName
+          ? `${i.lastName.toUpperCase()}, ${[i.firstName, i.extName].filter(Boolean).join(" ")}${i.middleName ? ` ${i.middleName}` : ""}`
+          : (s.user.name ?? s.studentNumber),
+      ];
+    }),
+  );
   return {
+    formalNames: Object.fromEntries(formal),
     school: section.school,
     schoolYear: section.term.schoolYear,
     section: section.code,
