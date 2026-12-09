@@ -5,6 +5,7 @@ import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-butt
 import { api } from "~/trpc/server";
 
 import { RecordSheet } from "./record-sheet";
+import { SourceToggle } from "./source-toggle";
 
 export const metadata: Metadata = { title: "Class record · Momo Smart" };
 export const dynamic = "force-dynamic";
@@ -58,7 +59,10 @@ export default async function ClassRecordPage({
               </Link>
             ))}
         </div>
-        <PrintButton />
+        <div className="flex flex-wrap items-center gap-3">
+          <SourceToggle sectionId={section} source={r.source} />
+          <PrintButton />
+        </div>
       </div>
 
       <div

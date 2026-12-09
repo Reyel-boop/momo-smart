@@ -850,6 +850,15 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /** Saves (or clears, with null) one learner's score in a column. */
+  /** Class record source: Momo's online course work, or typed grades only. */
+  setGradeSource: teacherProcedure
+    .input(z.object({ sectionId: z.string(), source: z.enum(["ONLINE", "MANUAL"]) }))
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      await ctx.db.section.update({ where: { id: input.sectionId }, data: { gradeSource: input.source } });
+      return { ok: true };
+    }),
+
   /** Type (or clear, with null) a score over one of Momo's own columns. */
   setCellScore: teacherProcedure
     .input(
@@ -1255,6 +1264,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
             section: {
               select: {
                 id: true,
+                gradeSource: true,
                 course: {
                   select: {
                     code: true,
@@ -1340,12 +1350,14 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
 
       // Scores the teacher typed in the class record over Momo's.
       const typed = await loadTyped(db, section.id, [studentId]);
+      // "Input grades manually": only the teacher's own columns count.
+      const manualOnly = section.gradeSource === "MANUAL";
 
       // The course Exam (Grade 10 core subjects) counts toward Exams in
       // the term it was taken, once the teacher has opened it. Missing
       // it counts as 0, like any missed Exam; one still being taken is
       // left out until it is submitted.
-      if (examKindOf(section.course.code) && !isSingleTerm(area)) {
+      if (!manualOnly && examKindOf(section.course.code) && !isSingleTerm(area)) {
         const exam = await db.assessment.findUnique({
           where: { id: examIdFor(section.id, "exam") },
           select: {
@@ -1392,7 +1404,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         });
       }
 
-      for (const assignment of section.assignments) {
+      for (const assignment of manualOnly ? [] : section.assignments) {
         const submission = assignment.submissions[0];
         // A score typed in the class record comes first.
         let score: number | null = typed(studentId, assignment.id) ?? null;

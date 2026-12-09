@@ -1,0 +1,97 @@
+import Link from "next/link";
+
+import { api } from "~/trpc/server";
+
+import { FillClass } from "../class-record";
+import { RecordSheet } from "./record-sheet";
+import { SourceToggle } from "./source-toggle";
+
+/**
+ * The class record of one class, in DepEd format, right on the page: the
+ * online/manual switch, the terms, and the sheet to type scores in.
+ */
+export async function ClassRecordPanel({
+  sectionId,
+  term,
+  termHref,
+}: {
+  sectionId: string;
+  term: number;
+  /** Link to this page showing another term. */
+  termHref: (term: number) => string;
+}) {
+  const r = await api.grading.classRecord({
+    sectionId,
+    term: Math.min(3, Math.max(1, term)),
+  });
+  return (
+    <section className="border-line bg-surface shadow-card space-y-4 rounded-2xl border p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
+          <p className="text-muted text-sm">
+            {r.source === "MANUAL"
+              ? "Only the grades you type in count. Add a column, then type each learner's score."
+              : "Scores from Momo's online courses fill in by themselves. Add your own columns, or type over any score."}
+          </p>
+        </div>
+        <SourceToggle sectionId={sectionId} source={r.source} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+        <div className="flex flex-wrap gap-2">
+          {!r.singleTerm &&
+            [1, 2, 3].map((x) => (
+              <Link
+                key={x}
+                href={termHref(x)}
+                scroll={false}
+                className={`rounded-lg px-3 py-1.5 ${x === r.term ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+              >
+                Term {x}
+              </Link>
+            ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href={`/teacher/grades/class-record?section=${sectionId}&term=${r.term}`}
+            className="text-brand hover:underline"
+          >
+            🖨️ Full page / Print
+          </Link>
+          <details className="relative">
+            <summary className="text-muted hover:text-ink cursor-pointer">
+              Need a file?
+            </summary>
+            <div className="border-line bg-surface absolute right-0 z-10 mt-2 flex w-56 flex-col gap-2 rounded-xl border p-3 shadow-lg">
+              <a
+                href={`/teacher/grades/class-record/xlsx?section=${sectionId}`}
+                className="text-brand hover:underline"
+              >
+                Excel copy
+              </a>
+              <a
+                href={`/teacher/grades/ecr?section=${sectionId}`}
+                className="text-brand hover:underline"
+              >
+                DepEd E-Class Record
+              </a>
+              <a
+                href={`/teacher/grades/ecr?section=${sectionId}&blank=1`}
+                className="text-brand hover:underline"
+              >
+                Blank E-Class Record
+              </a>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      {r.learners.length === 0 && <FillClass sectionId={sectionId} />}
+
+      <div className="overflow-x-auto text-[11px] text-slate-900">
+        <RecordSheet sectionId={sectionId} r={r} />
+      </div>
+    </section>
+  );
+}

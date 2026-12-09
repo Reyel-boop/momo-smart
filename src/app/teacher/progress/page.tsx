@@ -11,8 +11,8 @@ import {
   EmptyState,
   Pill,
 } from "~/app/_components/ui";
-import { ClassRecord } from "~/app/teacher/grades/class-record";
-import { learningAreaOf, subjectLabel } from "~/server/lib/deped";
+import { ClassRecordPanel } from "~/app/teacher/grades/class-record/panel";
+import { subjectLabel } from "~/server/lib/deped";
 import { type RouterOutputs } from "~/trpc/react";
 import { api } from "~/trpc/server";
 
@@ -62,12 +62,18 @@ const attendanceTone = (p: number | null) =>
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string; show?: string; sort?: string }>;
+  searchParams: Promise<{
+    section?: string;
+    show?: string;
+    sort?: string;
+    term?: string;
+  }>;
 }) {
   const {
     section: sectionParam,
     show = "all",
     sort = "status",
+    term: termParam,
   } = await searchParams;
   const sections = await api.course.mySections();
   const section =
@@ -136,61 +142,10 @@ export default async function ProgressPage({
         basePath="/teacher/progress"
       />
 
-      <section className="border-line bg-surface shadow-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4">
-        <div>
-          <h2 className="text-ink text-lg font-extrabold">
-            📋 Official class record (DepEd)
-          </h2>
-          <p className="text-muted text-sm">
-            {section.code} · {section.course.name}: type scores in the DepEd
-            class record, see PS, WS, grades and who is failing.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href={`/teacher/grades/class-record?section=${section.id}`}
-            className="bg-navy hover:bg-navy-deep rounded-xl px-5 py-3 text-base font-extrabold text-white transition"
-          >
-            ✏️ Open class record
-          </Link>
-          <details className="text-sm">
-            <summary className="text-muted hover:text-ink cursor-pointer font-semibold">
-              Need a file?
-            </summary>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <a
-                href={`/teacher/grades/class-record/xlsx?section=${section.id}`}
-                className="text-brand font-semibold hover:underline"
-              >
-                Excel copy
-              </a>
-              <a
-                href={`/teacher/grades/ecr?section=${section.id}`}
-                className="text-brand font-semibold hover:underline"
-              >
-                DepEd E-Class Record
-              </a>
-              <a
-                href={`/teacher/grades/ecr?section=${section.id}&blank=1`}
-                className="text-brand font-semibold hover:underline"
-              >
-                Blank E-Class Record
-              </a>
-            </div>
-          </details>
-        </div>
-      </section>
-
-      <ClassRecord
+      <ClassRecordPanel
         sectionId={section.id}
-        students={[...data.students]
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((s) => ({
-            id: s.studentId,
-            name: s.name,
-            studentNumber: s.studentNumber,
-          }))}
-        singleTerm={learningAreaOf({ code: section.course.code }) === "TLE"}
+        term={Number(termParam) || 1}
+        termHref={(t) => `?section=${section.id}&term=${t}`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

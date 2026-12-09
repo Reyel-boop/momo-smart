@@ -13,13 +13,13 @@ import {
   Pill,
 } from "~/app/_components/ui";
 
-import { ClassRecord } from "./class-record";
+import { ClassRecordPanel } from "~/app/teacher/grades/class-record/panel";
 import { StarGoal } from "./star-goal";
 
 export const metadata: Metadata = { title: "Grades · Momo Smart" };
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ section?: string }>;
+type SearchParams = Promise<{ section?: string; term?: string }>;
 
 /** Cell styling by submission state, so gaps are visible at a glance. */
 function Cell({
@@ -77,7 +77,7 @@ export default async function GradesPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const { section: sectionParam } = await searchParams;
+  const { section: sectionParam, term: termParam } = await searchParams;
   const sections = await api.course.mySections();
 
   if (sections.length === 0) {
@@ -143,49 +143,6 @@ export default async function GradesPage({
         basePath="/teacher/grades"
       />
 
-      <section className="border-line bg-surface shadow-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4">
-        <div>
-          <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
-          <p className="text-muted text-sm">
-            Type scores for {active.code} right in the DepEd class record.
-            Grades and failing learners show up as you type.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href={`/teacher/grades/class-record?section=${active.id}`}
-            className="bg-navy hover:bg-navy-deep rounded-xl px-5 py-3 text-base font-extrabold text-white transition"
-          >
-            ✏️ Open class record
-          </Link>
-          <details className="text-sm">
-            <summary className="text-muted hover:text-ink cursor-pointer font-semibold">
-              Need a file?
-            </summary>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <a
-                href={`/teacher/grades/class-record/xlsx?section=${active.id}`}
-                className="text-brand font-semibold hover:underline"
-              >
-                Excel copy
-              </a>
-              <a
-                href={`/teacher/grades/ecr?section=${active.id}`}
-                className="text-brand font-semibold hover:underline"
-              >
-                DepEd E-Class Record
-              </a>
-              <a
-                href={`/teacher/grades/ecr?section=${active.id}&blank=1`}
-                className="text-brand font-semibold hover:underline"
-              >
-                Blank E-Class Record
-              </a>
-            </div>
-          </details>
-        </div>
-      </section>
-
       {tle && (
         <TleGradeCard
           sectionId={active.id}
@@ -194,10 +151,10 @@ export default async function GradesPage({
         />
       )}
 
-      <ClassRecord
+      <ClassRecordPanel
         sectionId={active.id}
-        students={gradebook.rows.map((r) => r.student)}
-        singleTerm={!!tle}
+        term={Number(termParam) || 1}
+        termHref={(t) => `?section=${active.id}&term=${t}`}
       />
 
       <Card>

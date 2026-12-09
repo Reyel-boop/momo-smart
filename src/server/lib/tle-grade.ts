@@ -100,11 +100,13 @@ export async function tleGradesForSection(
 ): Promise<{ goal: number; hasExam: boolean; rows: Map<string, TleRow> }> {
   const section = await db.section.findUniqueOrThrow({
     where: { id: sectionId },
-    select: { gameStarGoal: true, course: { select: { code: true } } },
+    select: { gameStarGoal: true, gradeSource: true, course: { select: { code: true } } },
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
-  const hasExam = examKindOf(section.course.code) !== null;
-  const games = gradedGames(section.course.code);
+  // "Input grades manually": only the teacher's typed grades count.
+  const manualOnly = section.gradeSource === "MANUAL";
+  const hasExam = !manualOnly && examKindOf(section.course.code) !== null;
+  const games = manualOnly ? [] : gradedGames(section.course.code);
   const reviewerId = examIdFor(sectionId, "reviewer");
   const examId = examIdFor(sectionId, "exam");
 
@@ -113,7 +115,7 @@ export async function tleGradesForSection(
     // The class's Unit Questions (published, one per unit).
     db.assessment.findMany({
       where: {
-        sectionId,
+        sectionId: manualOnly ? "-" : sectionId,
         unitId: { not: null },
         bankForUnitId: null,
         assignmentId: null,
@@ -214,8 +216,8 @@ export async function tleGradesForSection(
     const ww = wwPossible > 0 ? part(wwScore, wwPossible) : null;
 
     const earned = starsOf.get(studentId) ?? 0;
-    const ptScore = Math.min(typed(studentId, "stars") ?? earned, goal) + manual.PT.score;
-    const ptPossible = goal + manual.PT.possible;
+    const ptScore = (manualOnly ? 0 : Math.min(typed(studentId, "stars") ?? earned, goal)) + manual.PT.score;
+    const ptPossible = (manualOnly ? 0 : goal) + manual.PT.possible;
     const pt = { ...part(ptScore, ptPossible), stars: earned };
 
     let qa: TleRow["qa"] = null;
@@ -234,7 +236,7 @@ export async function tleGradesForSection(
 
     const items: ScoredItem[] = [];
     if (ww) items.push({ component: "WW", score: wwScore, possible: wwPossible });
-    items.push({ component: "PT", score: ptScore, possible: ptPossible });
+    if (ptPossible > 0) items.push({ component: "PT", score: ptScore, possible: ptPossible });
     if (qa) items.push({ component: "QA", score: qa.score, possible: qa.possible });
 
     const weights = WEIGHTS.TLE;

@@ -293,7 +293,7 @@ function ScoreBox({
 }
 
 /** An empty class: enroll all learners of a section in one tap. */
-function FillClass({ sectionId }: { sectionId: string }) {
+export function FillClass({ sectionId }: { sectionId: string }) {
   const router = useRouter();
   const rooms = api.grading.homeroomsForClass.useQuery({ sectionId });
   const [pick, setPick] = useState<string>("");

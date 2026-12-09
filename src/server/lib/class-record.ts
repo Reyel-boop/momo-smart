@@ -97,6 +97,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     select: {
       id: true,
       code: true,
+      gradeSource: true,
       course: { select: { code: true, name: true, department: { select: { code: true } } } },
       term: { select: { startDate: true, endDate: true, schoolYear: true } },
       teacher: { select: { user: { select: { name: true, title: true } } } },
@@ -138,8 +139,33 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   });
 
   let learners: RecordLearner[];
+  const manualOnly = section.gradeSource === "MANUAL";
 
-  if (area === "TLE") {
+  // Raw totals from the cells (blank = not counted).
+  const rawOf = (cells: Record<string, number | null>) => {
+    const raw = { WW: { score: 0, possible: 0 }, PT: { score: 0, possible: 0 }, QA: { score: 0, possible: 0 } };
+    for (const c of COMPS) {
+      for (const col of columns[c]) {
+        const v = cells[col.id];
+        if (v === null || v === undefined) continue;
+        raw[c].score += v;
+        raw[c].possible += col.possible;
+      }
+    }
+    return raw;
+  };
+
+  if (manualOnly) {
+    // "Input grades manually": only the teacher's own columns.
+    for (const m of manual) {
+      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
+      for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
+    }
+    learners = students.map((s) => {
+      const cells = cell.get(s.id)!;
+      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, typed: [], ...finish(area, rawOf(cells)) };
+    });
+  } else if (area === "TLE") {
     // Same sources as the TLE grade.
     const unitSets = await db.assessment.findMany({
       where: {
@@ -266,15 +292,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     }
     learners = students.map((s) => {
       const cells = cell.get(s.id)!;
-      const raw = { WW: { score: 0, possible: 0 }, PT: { score: 0, possible: 0 }, QA: { score: 0, possible: 0 } };
-      for (const c of COMPS) {
-        for (const col of columns[c]) {
-          const v = cells[col.id];
-          if (v === null || v === undefined) continue;
-          raw[c].score += v;
-          raw[c].possible += col.possible;
-        }
-      }
+      const raw = rawOf(cells);
       return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, typed: typedCols.get(s.id)!, ...finish(area, raw) };
     });
   }
@@ -302,6 +320,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     area,
     singleTerm,
     term: t,
+    source: manualOnly ? ("MANUAL" as const) : ("ONLINE" as const),
     weights: WEIGHTS[area ?? "ENG"],
     columns,
     learners,

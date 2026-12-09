@@ -12,3 +12,6 @@ CREATE TABLE IF NOT EXISTS "ScoreOverride" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "ScoreOverride_sectionId_studentId_columnId_key" ON "ScoreOverride"("sectionId", "studentId", "columnId");
 CREATE INDEX IF NOT EXISTS "ScoreOverride_studentId_idx" ON "ScoreOverride"("studentId");
+
+-- Class record: grades from online courses ("ONLINE") or typed by hand only ("MANUAL").
+ALTER TABLE "Section" ADD COLUMN IF NOT EXISTS "gradeSource" TEXT NOT NULL DEFAULT 'ONLINE';
