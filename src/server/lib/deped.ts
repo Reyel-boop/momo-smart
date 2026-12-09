@@ -133,46 +133,14 @@ export function componentOf(assignment: {
  * to 60. An initial grade of 70.00 is the passing 75; 60 is the lowest.
  */
 const TRANSMUTATION: Array<[number, number]> = [
-  [99.5, 100],
-  [98.32, 99],
-  [97.14, 98],
-  [95.96, 97],
-  [94.78, 96],
-  [93.6, 95],
-  [92.42, 94],
-  [91.24, 93],
-  [90.06, 92],
-  [88.88, 91],
-  [87.7, 90],
-  [86.52, 89],
-  [85.34, 88],
-  [84.16, 87],
-  [82.98, 86],
-  [81.8, 85],
-  [80.62, 84],
-  [79.44, 83],
-  [78.26, 82],
-  [77.08, 81],
-  [75.9, 80],
-  [74.72, 79],
-  [73.54, 78],
-  [72.36, 77],
-  [71.18, 76],
-  [70, 75],
-  [65.34, 74],
-  [60.67, 73],
-  [56.01, 72],
-  [51.34, 71],
-  [46.67, 70],
-  [42.01, 69],
-  [37.34, 68],
-  [32.68, 67],
-  [28.01, 66],
-  [23.35, 65],
-  [18.68, 64],
-  [14.01, 63],
-  [9.35, 62],
-  [4.68, 61],
+  [99.5, 100], [98.32, 99], [97.14, 98], [95.96, 97], [94.78, 96],
+  [93.6, 95], [92.42, 94], [91.24, 93], [90.06, 92], [88.88, 91],
+  [87.7, 90], [86.52, 89], [85.34, 88], [84.16, 87], [82.98, 86],
+  [81.8, 85], [80.62, 84], [79.44, 83], [78.26, 82], [77.08, 81],
+  [75.9, 80], [74.72, 79], [73.54, 78], [72.36, 77], [71.18, 76],
+  [70, 75], [65.34, 74], [60.67, 73], [56.01, 72], [51.34, 71],
+  [46.67, 70], [42.01, 69], [37.34, 68], [32.68, 67], [28.01, 66],
+  [23.35, 65], [18.68, 64], [14.01, 63], [9.35, 62], [4.68, 61],
   [0, 60],
 ];
 
@@ -227,30 +195,7 @@ export type ScoredItem = {
  * One term's grade for a learning area from its scored work. A
  * component with no work yet is left out and the others share its weight.
  */
-/**
- * The school's lowest grade per grade level, above DO 015's 60: Grade 10
- * grades never go below 75.
- */
-export const GRADE_FLOOR: Partial<Record<number, number>> = { 10: 75 };
-
-/** The grade level in a course code: "MATH 10" → 10, "TLE 9-COOK" → 9. */
-export function gradeLevelOfCourse(code: string): number | null {
-  const m = /(?:^|[^0-9])(7|8|9|10|11|12)(?![0-9])/.exec(code);
-  return m ? Number(m[1]) : null;
-}
-
 export function termGrade(
-  area: LearningArea | null,
-  items: ScoredItem[],
-  /** The learner's grade level, for the school's lowest grade (GRADE_FLOOR). */
-  gradeLevel?: number | null,
-): number | null {
-  const grade = rawTermGrade(area, items);
-  const floor = gradeLevel ? GRADE_FLOOR[gradeLevel] : undefined;
-  return grade !== null && floor ? Math.max(floor, grade) : grade;
-}
-
-function rawTermGrade(
   area: LearningArea | null,
   items: ScoredItem[],
 ): number | null {

@@ -127,14 +127,7 @@ export async function importRoster(
         // Already registered: place in the section and fill in SF1 details
         // (new values win; details missing from this upload are kept).
         const before = row.info
-          ? readInfo(
-              (
-                await db.studentProfile.findUnique({
-                  where: { id: studentId },
-                  select: { info: true },
-                })
-              )?.info,
-            )
+          ? readInfo((await db.studentProfile.findUnique({ where: { id: studentId }, select: { info: true } }))?.info)
           : null;
         await db.studentProfile.update({
           where: { id: studentId },

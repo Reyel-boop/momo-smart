@@ -15,8 +15,7 @@ const sign = (studentId: string) =>
     .digest("base64url")
     .slice(0, 16);
 
-export const studentQr = (studentId: string) =>
-  `MOMO1:${studentId}:${sign(studentId)}`;
+export const studentQr = (studentId: string) => `MOMO1:${studentId}:${sign(studentId)}`;
 
 /** The student id in a scanned Momo QR, or null if it isn't a valid one. */
 export function readStudentQr(text: string): string | null {
@@ -25,9 +24,7 @@ export function readStudentQr(text: string): string | null {
   const [, id, sig] = parts as [string, string, string];
   const expected = Buffer.from(sign(id));
   const given = Buffer.from(sig);
-  return expected.length === given.length && timingSafeEqual(expected, given)
-    ? id
-    : null;
+  return expected.length === given.length && timingSafeEqual(expected, given) ? id : null;
 }
 
 /** Today's date in the Philippines as a UTC-midnight Date (for @db.Date). */

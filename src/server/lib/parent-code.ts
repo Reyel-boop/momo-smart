@@ -5,8 +5,7 @@ const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 /** A parent code like "K7MP-Q2RX". */
 export function newParentCode(): string {
-  const part = () =>
-    Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join("");
+  const part = () => Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join("");
   return `${part()}-${part()}`;
 }
 

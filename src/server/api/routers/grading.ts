@@ -1659,15 +1659,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     const area = subject?.area ?? (key as LearningArea);
     const singleTerm = isSingleTerm(area);
     const terms = singleTerm
-      ? [
-          subject
-            ? termGrade(subject.area, subject.items[1], student.gradeLevel)
-            : null,
-        ]
+      ? [subject ? termGrade(subject.area, subject.items[1]) : null]
       : ([1, 2, 3] as const).map((n) =>
-          subject
-            ? termGrade(subject.area, subject.items[n], student.gradeLevel)
-            : null,
+          subject ? termGrade(subject.area, subject.items[n]) : null,
         );
     const final = terms.every((g) => g !== null)
       ? Math.round(

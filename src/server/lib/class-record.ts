@@ -14,7 +14,6 @@ import {
   componentOf,
   isSingleTerm,
   learningAreaOf,
-  gradeLevelOfCourse,
   termGrade,
   termOf,
   WEIGHTS,
@@ -91,7 +90,6 @@ function bestOf(
 function finish(
   area: LearningArea | null,
   raw: Record<Comp, { score: number; possible: number }>,
-  level: number | null,
 ): Pick<RecordLearner, "totals" | "initial" | "grade"> {
   const weights = WEIGHTS[area ?? "ENG"];
   let sum = 0;
@@ -118,7 +116,7 @@ function finish(
   return {
     totals,
     initial: used ? round2(sum / used) : null,
-    grade: termGrade(area, items, level),
+    grade: termGrade(area, items),
   };
 }
 
@@ -150,7 +148,6 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     },
   });
   const area = learningAreaOf(section.course);
-  const level = gradeLevelOfCourse(section.course.code);
   const singleTerm = isSingleTerm(area);
   const t = singleTerm ? 1 : term;
 
@@ -240,7 +237,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         sex: s.sex,
         cells,
         typed: [],
-        ...finish(area, rawOf(cells), level),
+        ...finish(area, rawOf(cells)),
       };
     });
   } else if (area === "TLE") {
@@ -345,7 +342,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         sex: s.sex,
         cells: cell.get(s.id)!,
         typed: typedCols.get(s.id)!,
-        ...finish(area, raw, level),
+        ...finish(area, raw),
       };
     });
   } else {
@@ -462,7 +459,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         sex: s.sex,
         cells,
         typed: typedCols.get(s.id)!,
-        ...finish(area, raw, level),
+        ...finish(area, raw),
       };
     });
   }

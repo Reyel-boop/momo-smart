@@ -4,11 +4,7 @@ import type { classRecord } from "~/server/lib/class-record";
 
 type Record = Awaited<ReturnType<typeof classRecord>>;
 const COMPS = ["WW", "PT", "QA"] as const;
-const NAMES = {
-  WW: "WRITTEN WORKS",
-  PT: "PERFORMANCE TASKS",
-  QA: "EXAMS",
-} as const;
+const NAMES = { WW: "WRITTEN WORKS", PT: "PERFORMANCE TASKS", QA: "EXAMS" } as const;
 const FILL = { WW: "FFDBEAFE", PT: "FFDCFCE7", QA: "FFFEF3C7" } as const;
 
 const thin = { style: "thin" as const, color: { argb: "FF64748B" } };
@@ -16,19 +12,10 @@ const border = { top: thin, left: thin, bottom: thin, right: thin };
 
 /** One term's class record on its own sheet, DepEd layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
-  const ws = book.addWorksheet(
-    r.singleTerm ? "Class record" : `Term ${r.term}`,
-    {
-      pageSetup: {
-        orientation: "landscape",
-        paperSize: 5,
-        fitToPage: true,
-        fitToWidth: 1,
-        fitToHeight: 0,
-      },
-      views: [{ state: "frozen", xSplit: 2, ySplit: 7 }],
-    },
-  );
+  const ws = book.addWorksheet(r.singleTerm ? "Class record" : `Term ${r.term}`, {
+    pageSetup: { orientation: "landscape", paperSize: 5, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    views: [{ state: "frozen", xSplit: 2, ySplit: 7 }],
+  });
   const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 2;
 
   ws.mergeCells(1, 1, 1, width);
@@ -39,34 +26,8 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
   ws.getCell(2, 1).value = "(Pursuant to DepEd Order No. 015, s. 2026)";
   ws.getCell(2, 1).font = { italic: true, size: 9 };
   ws.getCell(2, 1).alignment = { horizontal: "center" };
-  ws.getRow(3).values = [
-    "",
-    `School: ${r.school.name}`,
-    "",
-    "",
-    "",
-    `School ID: ${r.school.depedId ?? ""}`,
-    "",
-    "",
-    "",
-    `School Year: ${r.schoolYear}`,
-  ];
-  ws.getRow(4).values = [
-    "",
-    `Section: ${r.section}`,
-    "",
-    "",
-    "",
-    `Subject: ${r.course}`,
-    "",
-    "",
-    "",
-    `Teacher: ${r.teacher}`,
-    "",
-    "",
-    "",
-    r.singleTerm ? "One-term subject" : `Term ${r.term}`,
-  ];
+  ws.getRow(3).values = ["", `School: ${r.school.name}`, "", "", "", `School ID: ${r.school.depedId ?? ""}`, "", "", "", `School Year: ${r.schoolYear}`];
+  ws.getRow(4).values = ["", `Section: ${r.section}`, "", "", "", `Subject: ${r.course}`, "", "", "", `Teacher: ${r.teacher}`, "", "", "", r.singleTerm ? "One-term subject" : `Term ${r.term}`];
   [3, 4].forEach((n) => (ws.getRow(n).font = { size: 10, bold: true }));
 
   // Header rows 5–7: component names, item titles, highest possible scores.
@@ -93,12 +54,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     ws.getCell(6, col + cols.length + 2).value = "WS";
     ws.getCell(7, col + cols.length + 2).value = `${r.weights[c]}%`;
     for (let k = col; k < col + span; k++) {
-      for (const row of [5, 6, 7])
-        ws.getCell(row, k).fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: FILL[c] },
-        };
+      for (const row of [5, 6, 7]) ws.getCell(row, k).fill = { type: "pattern", pattern: "solid", fgColor: { argb: FILL[c] } };
     }
     col += span;
   }
@@ -110,11 +66,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     for (let k = 1; k <= width; k++) {
       const cell = ws.getCell(row, k);
       cell.font = { bold: true, size: 9 };
-      cell.alignment = {
-        horizontal: "center",
-        vertical: "middle",
-        wrapText: true,
-      };
+      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       cell.border = border;
     }
   }
@@ -132,11 +84,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     ws.mergeCells(rowNo, 1, rowNo, width);
     ws.getCell(rowNo, 1).value = label;
     ws.getCell(rowNo, 1).font = { bold: true };
-    ws.getCell(rowNo, 1).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FFE2E8F0" },
-    };
+    ws.getCell(rowNo, 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
     rowNo++;
     for (const l of rows) {
       const values: Array<string | number | null> = [++n, l.name];
@@ -154,12 +102,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
         cell.font = { size: 10, bold: k === width };
         if (k > 2) cell.alignment = { horizontal: "center" };
       }
-      if (l.grade !== null && l.grade < 75)
-        row.getCell(width).font = {
-          size: 10,
-          bold: true,
-          color: { argb: "FFB91C1C" },
-        };
+      if (l.grade !== null && l.grade < 75) row.getCell(width).font = { size: 10, bold: true, color: { argb: "FFB91C1C" } };
       rowNo++;
     }
   }
@@ -177,3 +120,4 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
   for (let k = 3; k <= width; k++) ws.getColumn(k).width = 7.5;
   ws.getRow(6).height = 30;
 }
+

@@ -61,13 +61,7 @@ export async function requestResetCode(identifier: string): Promise<void> {
   // Tidy up this person's expired rows.
   await db.verificationToken.deleteMany({
     where: {
-      identifier: {
-        in: [
-          `reset:${user.id}`,
-          `resetsent:${user.id}`,
-          `resetfail:${user.id}`,
-        ],
-      },
+      identifier: { in: [`reset:${user.id}`, `resetsent:${user.id}`, `resetfail:${user.id}`] },
       expires: { lte: new Date() },
     },
   });
@@ -78,18 +72,12 @@ export async function requestResetCode(identifier: string): Promise<void> {
     select: { expires: true },
   });
   // One email a minute at most (a double tap doesn't send two).
-  if (
-    current &&
-    current.expires.getTime() - CODE_MINUTES * 60 * 1000 >
-      Date.now() - RESEND_AFTER_MS
-  )
+  if (current && current.expires.getTime() - CODE_MINUTES * 60 * 1000 > Date.now() - RESEND_AFTER_MS)
     return;
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.$transaction([
-    db.verificationToken.deleteMany({
-      where: { identifier: `reset:${user.id}` },
-    }),
+    db.verificationToken.deleteMany({ where: { identifier: `reset:${user.id}` } }),
     db.verificationToken.create({
       data: {
         identifier: `reset:${user.id}`,
@@ -123,21 +111,14 @@ export async function resetWithCode(
   code: string,
   newPassword: string,
 ): Promise<ResetResult> {
-  const wrong = {
-    ok: false,
-    error:
-      "That code is wrong or has expired. Check the email or ask for a new code.",
-  } as const;
+  const wrong = { ok: false, error: "That code is wrong or has expired. Check the email or ask for a new code." } as const;
   const user = await db.user.findFirst({
     where: accountWhere(identifier),
     select: { id: true, isActive: true },
   });
   if (!user?.isActive) return wrong;
   if ((await count(`resetfail:${user.id}`)) >= MAX_WRONG_PER_HOUR)
-    return {
-      ok: false,
-      error: "Too many wrong codes. Wait an hour, then ask for a new code.",
-    };
+    return { ok: false, error: "Too many wrong codes. Wait an hour, then ask for a new code." };
 
   const row = await db.verificationToken.findFirst({
     where: { identifier: `reset:${user.id}`, expires: { gt: new Date() } },
@@ -151,15 +132,10 @@ export async function resetWithCode(
   await db.$transaction([
     db.user.update({
       where: { id: user.id },
-      data: {
-        passwordHash: await hash(newPassword, 10),
-        mustChangePassword: false,
-      },
+      data: { passwordHash: await hash(newPassword, 10), mustChangePassword: false },
     }),
     db.verificationToken.deleteMany({
-      where: {
-        identifier: { in: [`reset:${user.id}`, `resetfail:${user.id}`] },
-      },
+      where: { identifier: { in: [`reset:${user.id}`, `resetfail:${user.id}`] } },
     }),
   ]);
   forgetAccount(user.id);
