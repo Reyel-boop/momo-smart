@@ -16,6 +16,10 @@ import { VALUES10_EXAM } from "../exams/values10";
 import { GRADE7_EXAMS } from "../exams/g7";
 import { GRADE8_EXAMS } from "../exams/g8";
 import { GRADE9_EXAMS } from "../exams/g9";
+import { TLE9_EXAMS } from "../exams/tle9";
+import { TLE10_EXAMS } from "../exams/tle10";
+import { TLE_SECTOR_EXAMS } from "../exams/tle-sectors";
+import { TLE_SHS_EXAMS } from "../exams/tle-shs";
 import type { QuizItem } from "../grade10-quiz";
 
 const item = (
@@ -1156,6 +1160,21 @@ const SETS: Record<string, QuizItem[]> = {
   ...GRADE7_EXAMS,
   ...GRADE8_EXAMS,
   ...GRADE9_EXAMS,
+  ...TLE9_EXAMS,
+  ...TLE10_EXAMS,
+  // One-term sectors serve Grade 9 or 10; SHS electives Grade 11 or 12.
+  ...Object.fromEntries(
+    Object.entries(TLE_SECTOR_EXAMS).flatMap(([s, items]) => [
+      [`TLE9-${s}`, items],
+      [`TLE10-${s}`, items],
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(TLE_SHS_EXAMS).flatMap(([s, items]) => [
+      [`TLE11-${s}`, items],
+      [`TLE12-${s}`, items],
+    ]),
+  ),
 };
 
 export function reviewerForCourse(courseCode: string): QuizItem[] | null {
