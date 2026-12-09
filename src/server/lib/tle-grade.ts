@@ -14,9 +14,19 @@
  * initial grade is transmuted with DO 015 s. 2026's table (70% → 75). TLE is a one-term
  * subject, so this is also the final rating.
  */
-import { gamesForCourse, STAR_GAMES_CP, STAR_GAMES_TEL } from "~/lib/games/catalog";
+import {
+  gamesForCourse,
+  STAR_GAMES_CP,
+  STAR_GAMES_TEL,
+} from "~/lib/games/catalog";
 import { examKindOf, EXAM_QUESTION_COUNT } from "~/lib/exam";
-import { descriptor, termGrade, WEIGHTS, type ScoredItem } from "~/server/lib/deped";
+import {
+  descriptor,
+  gradeLevelOfCourse,
+  termGrade,
+  WEIGHTS,
+  type ScoredItem,
+} from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
@@ -33,8 +43,11 @@ export async function loadTyped(
     where: { sectionId, studentId: { in: studentIds } },
     select: { studentId: true, columnId: true, score: true },
   });
-  const map = new Map(rows.map((r) => [`${r.studentId}|${r.columnId}`, r.score]));
-  return (studentId: string, columnId: string) => map.get(`${studentId}|${columnId}`);
+  const map = new Map(
+    rows.map((r) => [`${r.studentId}|${r.columnId}`, r.score]),
+  );
+  return (studentId: string, columnId: string) =>
+    map.get(`${studentId}|${columnId}`);
 }
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -87,7 +100,11 @@ const part = (score: number, possible: number): Part => ({
 });
 
 /** A finished try's score (in-progress and voided tries don't count). */
-const finished = (a: { status: string; totalScore: number | null; autoScore: number | null }) =>
+const finished = (a: {
+  status: string;
+  totalScore: number | null;
+  autoScore: number | null;
+}) =>
   a.status !== "IN_PROGRESS" && a.status !== "VOIDED"
     ? (a.totalScore ?? a.autoScore ?? 0)
     : null;
@@ -100,7 +117,11 @@ export async function tleGradesForSection(
 ): Promise<{ goal: number; hasExam: boolean; rows: Map<string, TleRow> }> {
   const section = await db.section.findUniqueOrThrow({
     where: { id: sectionId },
-    select: { gameStarGoal: true, gradeSource: true, course: { select: { code: true } } },
+    select: {
+      gameStarGoal: true,
+      gradeSource: true,
+      course: { select: { code: true } },
+    },
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
   // "Input grades manually": only the teacher's typed grades count.
@@ -120,14 +141,23 @@ export async function tleGradesForSection(
         bankForUnitId: null,
         assignmentId: null,
         publishedAt: { not: null },
-        NOT: [{ id: { startsWith: "reviewer-" } }, { id: { startsWith: "summative-" } }, { id: { startsWith: "exam-" } }],
+        NOT: [
+          { id: { startsWith: "reviewer-" } },
+          { id: { startsWith: "summative-" } },
+          { id: { startsWith: "exam-" } },
+        ],
       },
       select: {
         id: true,
         totalPoints: true,
         attempts: {
           where: { studentId: { in: studentIds } },
-          select: { studentId: true, status: true, totalScore: true, autoScore: true },
+          select: {
+            studentId: true,
+            status: true,
+            totalScore: true,
+            autoScore: true,
+          },
         },
       },
     }),
@@ -140,7 +170,12 @@ export async function tleGradesForSection(
             publishedAt: true,
             attempts: {
               where: { studentId: { in: studentIds } },
-              select: { studentId: true, status: true, totalScore: true, autoScore: true },
+              select: {
+                studentId: true,
+                status: true,
+                totalScore: true,
+                autoScore: true,
+              },
             },
           },
         })
@@ -158,7 +193,10 @@ export async function tleGradesForSection(
       select: {
         component: true,
         maxPoints: true,
-        scores: { where: { studentId: { in: studentIds } }, select: { studentId: true, score: true } },
+        scores: {
+          where: { studentId: { in: studentIds } },
+          select: { studentId: true, score: true },
+        },
       },
     }),
   ]);
@@ -172,7 +210,12 @@ export async function tleGradesForSection(
   const starsOf = new Map(stars.map((s) => [s.studentId, s._sum.stars ?? 0]));
 
   const best = (
-    attempts: Array<{ studentId: string; status: string; totalScore: number | null; autoScore: number | null }>,
+    attempts: Array<{
+      studentId: string;
+      status: string;
+      totalScore: number | null;
+      autoScore: number | null;
+    }>,
     studentId: string,
   ) => {
     let top: number | null = null;
@@ -186,23 +229,38 @@ export async function tleGradesForSection(
 
   const rows = new Map<string, TleRow>();
   for (const studentId of studentIds) {
-    let uqScore = 0, uqPossible = 0, uqDone = 0;
+    let uqScore = 0,
+      uqPossible = 0,
+      uqDone = 0;
     for (const set of unitSets) {
       const s = typed(studentId, set.id) ?? best(set.attempts, studentId);
       uqPossible += set.totalPoints;
-      if (s !== null) { uqScore += s; uqDone++; }
+      if (s !== null) {
+        uqScore += s;
+        uqDone++;
+      }
     }
-    const unitQuestions = { ...part(uqScore, uqPossible), done: uqDone, total: unitSets.length };
+    const unitQuestions = {
+      ...part(uqScore, uqPossible),
+      done: uqDone,
+      total: unitSets.length,
+    };
 
     let reviewerPart: TleRow["reviewer"] = null;
     if (hasExam) {
-      const s = typed(studentId, "reviewer") ?? (reviewer ? best(reviewer.attempts, studentId) : null);
+      const s =
+        typed(studentId, "reviewer") ??
+        (reviewer ? best(reviewer.attempts, studentId) : null);
       reviewerPart = { ...part(s ?? 0, reviewerPossible), taken: s !== null };
     }
 
     // Class record: only columns with a score entered for this learner count
     // (blank = not checked yet; the teacher types 0 for work not done).
-    const manual = { WW: { score: 0, possible: 0 }, PT: { score: 0, possible: 0 }, QA: { score: 0, possible: 0 } };
+    const manual = {
+      WW: { score: 0, possible: 0 },
+      PT: { score: 0, possible: 0 },
+      QA: { score: 0, possible: 0 },
+    };
     for (const item of manualItems) {
       const mine = item.scores.find((x) => x.studentId === studentId);
       const c = item.component as keyof typeof manual;
@@ -212,38 +270,63 @@ export async function tleGradesForSection(
     }
 
     const wwScore = uqScore + (reviewerPart?.score ?? 0) + manual.WW.score;
-    const wwPossible = uqPossible + (reviewerPart?.possible ?? 0) + manual.WW.possible;
+    const wwPossible =
+      uqPossible + (reviewerPart?.possible ?? 0) + manual.WW.possible;
     const ww = wwPossible > 0 ? part(wwScore, wwPossible) : null;
 
     const earned = starsOf.get(studentId) ?? 0;
-    const ptScore = (manualOnly ? 0 : Math.min(typed(studentId, "stars") ?? earned, goal)) + manual.PT.score;
+    const ptScore =
+      (manualOnly ? 0 : Math.min(typed(studentId, "stars") ?? earned, goal)) +
+      manual.PT.score;
     const ptPossible = (manualOnly ? 0 : goal) + manual.PT.possible;
     const pt = { ...part(ptScore, ptPossible), stars: earned };
 
     let qa: TleRow["qa"] = null;
-    const examInProgress = !!exam?.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
+    const examInProgress = !!exam?.attempts.some(
+      (a) => a.studentId === studentId && a.status === "IN_PROGRESS",
+    );
     if (exam && examOpen) {
-      const inProgress = exam.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
+      const inProgress = exam.attempts.some(
+        (a) => a.studentId === studentId && a.status === "IN_PROGRESS",
+      );
       const s = typed(studentId, "exam") ?? best(exam.attempts, studentId);
       // Someone still taking it isn't counted as 0 yet.
-      if (!(inProgress && s === null)) qa = { ...part(s ?? 0, exam.totalPoints), taken: s !== null };
+      if (!(inProgress && s === null))
+        qa = { ...part(s ?? 0, exam.totalPoints), taken: s !== null };
     }
     if (manual.QA.possible > 0) {
       qa = qa
-        ? { ...part(qa.score + manual.QA.score, qa.possible + manual.QA.possible), taken: qa.taken }
+        ? {
+            ...part(
+              qa.score + manual.QA.score,
+              qa.possible + manual.QA.possible,
+            ),
+            taken: qa.taken,
+          }
         : { ...part(manual.QA.score, manual.QA.possible), taken: true };
     }
 
     const items: ScoredItem[] = [];
-    if (ww) items.push({ component: "WW", score: wwScore, possible: wwPossible });
-    if (ptPossible > 0) items.push({ component: "PT", score: ptScore, possible: ptPossible });
-    if (qa) items.push({ component: "QA", score: qa.score, possible: qa.possible });
+    if (ww)
+      items.push({ component: "WW", score: wwScore, possible: wwPossible });
+    if (ptPossible > 0)
+      items.push({ component: "PT", score: ptScore, possible: ptPossible });
+    if (qa)
+      items.push({ component: "QA", score: qa.score, possible: qa.possible });
 
     const weights = WEIGHTS.TLE;
-    let w = 0, used = 0;
-    for (const it of items) { w += (it.score / it.possible) * 100 * weights[it.component]; used += weights[it.component]; }
+    let w = 0,
+      used = 0;
+    for (const it of items) {
+      w += (it.score / it.possible) * 100 * weights[it.component];
+      used += weights[it.component];
+    }
     const initial = used ? Math.round((w / used) * 100) / 100 : null;
-    const grade = termGrade("TLE", items);
+    const grade = termGrade(
+      "TLE",
+      items,
+      gradeLevelOfCourse(section.course.code),
+    );
     rows.set(studentId, {
       studentId,
       unitQuestions,

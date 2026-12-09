@@ -1,6 +1,11 @@
 import "server-only";
 
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+} from "node:crypto";
 
 import { env } from "~/env";
 import type { PrismaClient } from "../../../generated/prisma";
@@ -13,18 +18,25 @@ import type { PrismaClient } from "../../../generated/prisma";
  */
 const API = "https://api.sms-gate.app/3rdparty/v1/messages";
 
-const key = () => createHash("sha256").update(`sms-gateway:${env.AUTH_SECRET ?? "momo-dev-secret"}`).digest();
+const key = () =>
+  createHash("sha256")
+    .update(`sms-gateway:${env.AUTH_SECRET ?? "momo-dev-secret"}`)
+    .digest();
 
 /** Encrypts the gateway password for storage. */
 export function sealSecret(plain: string): string {
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key(), iv);
   const body = Buffer.concat([c.update(plain, "utf8"), c.final()]);
-  return [iv, c.getAuthTag(), body].map((b) => b.toString("base64url")).join(".");
+  return [iv, c.getAuthTag(), body]
+    .map((b) => b.toString("base64url"))
+    .join(".");
 }
 
 function openSecret(sealed: string): string {
-  const [iv, tag, body] = sealed.split(".").map((p) => Buffer.from(p, "base64url")) as [Buffer, Buffer, Buffer];
+  const [iv, tag, body] = sealed
+    .split(".")
+    .map((p) => Buffer.from(p, "base64url")) as [Buffer, Buffer, Buffer];
   const d = createDecipheriv("aes-256-gcm", key(), iv);
   d.setAuthTag(tag);
   return Buffer.concat([d.update(body), d.final()]).toString("utf8");
@@ -43,7 +55,11 @@ export function phMobile(raw: string): string | null {
 type Gateway = { login: string; secret: string };
 
 /** Sends one text through the teacher's phone. Throws with a readable reason. */
-export async function sendThroughPhone(gw: Gateway, phone: string, text: string): Promise<void> {
+export async function sendThroughPhone(
+  gw: Gateway,
+  phone: string,
+  text: string,
+): Promise<void> {
   const res = await fetch(API, {
     method: "POST",
     headers: {
@@ -54,15 +70,28 @@ export async function sendThroughPhone(gw: Gateway, phone: string, text: string)
     signal: AbortSignal.timeout(10_000),
   });
   if (res.status === 401 || res.status === 403) {
-    throw new Error("The phone's username or password is wrong. Copy them again from the app's Cloud Server section.");
+    throw new Error(
+      "The phone's username or password is wrong. Copy them again from the app's Cloud Server section.",
+    );
   }
-  if (!res.ok) throw new Error(`The SMS app answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok)
+    throw new Error(
+      `The SMS app answered ${res.status}: ${(await res.text()).slice(0, 200)}`,
+    );
 }
 
 const time = (d: Date) =>
-  d.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+  d.toLocaleTimeString("en-PH", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Manila",
+  });
 const day = (d: Date) =>
-  d.toLocaleDateString("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" });
+  d.toLocaleDateString("en-PH", {
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Manila",
+  });
 const firstName = (name: string) => name.split(/\s+/)[0] ?? name;
 
 /** "Ma'am Reyes" style signature from the adviser's title and name. */
@@ -84,12 +113,18 @@ export async function textParents(
   date: Date,
 ): Promise<void> {
   if (!studentIds.length) return;
-  const gw = await db.smsGateway.findUnique({ where: { userId: adviserUserId } });
+  const gw = await db.smsGateway.findUnique({
+    where: { userId: adviserUserId },
+  });
   if (!gw || (kind === "arrival" ? !gw.sendArrival : !gw.sendAbsent)) return;
   const [adviser, rows] = await Promise.all([
     db.user.findUnique({
       where: { id: adviserUserId },
-      select: { title: true, name: true, advisory: { select: { name: true, gradeLevel: true }, take: 1 } },
+      select: {
+        title: true,
+        name: true,
+        advisory: { select: { name: true, gradeLevel: true }, take: 1 },
+      },
     }),
     db.dailyAttendance.findMany({
       where: { studentId: { in: studentIds }, date },
@@ -98,7 +133,13 @@ export async function textParents(
         status: true,
         scannedAt: true,
         smsSentAt: true,
-        student: { select: { parentPhone: true, parentSmsConsent: true, user: { select: { name: true } } } },
+        student: {
+          select: {
+            parentPhone: true,
+            parentSmsConsent: true,
+            user: { select: { name: true } },
+          },
+        },
       },
     }),
   ]);
@@ -106,12 +147,15 @@ export async function textParents(
   const from = `${signature(adviser ?? { title: null, name: null })}${room ? `, Gr ${room.gradeLevel} ${room.name}` : ""}`;
 
   for (const r of rows) {
-    const phone = r.student.parentPhone ? phMobile(r.student.parentPhone) : null;
+    const phone = r.student.parentPhone
+      ? phMobile(r.student.parentPhone)
+      : null;
     if (!phone || !r.student.parentSmsConsent) continue;
     const name = firstName(r.student.user.name ?? "Your child");
     let text: string;
     if (kind === "arrival") {
-      if (r.smsSentAt || (r.status !== "PRESENT" && r.status !== "TARDY")) continue;
+      if (r.smsSentAt || (r.status !== "PRESENT" && r.status !== "TARDY"))
+        continue;
       const at = time(r.scannedAt ?? new Date());
       text =
         r.status === "TARDY"
@@ -124,10 +168,16 @@ export async function textParents(
     try {
       await sendThroughPhone(gw, phone, text);
       if (kind === "arrival") {
-        await db.dailyAttendance.update({ where: { id: r.id }, data: { smsSentAt: new Date() } });
+        await db.dailyAttendance.update({
+          where: { id: r.id },
+          data: { smsSentAt: new Date() },
+        });
       }
     } catch (error) {
-      console.error(`[parent-sms] ${kind} text not sent`, error instanceof Error ? error.message : error);
+      console.error(
+        `[parent-sms] ${kind} text not sent`,
+        error instanceof Error ? error.message : error,
+      );
     }
   }
 }
