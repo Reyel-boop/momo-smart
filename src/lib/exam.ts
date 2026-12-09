@@ -8,19 +8,22 @@ export const EXAM_MINUTES = 60;
 
 /**
  * Courses with a Reviewer and Exam: TLE – ICT Telecommunications (…-TEL)
- * and Computer Programming (…-CP), and the Grade 10 core subjects
- * (MATH 10, SCI 10, ENG 10, FIL 10, AP 10, MAPEH 10, and Values Education
- * 10 as ESP 10 / VE 10 / VALUES 10).
+ * and Computer Programming (…-CP); the Grade 7–10 core subjects (MATH,
+ * SCI, ENG, FIL, AP, MAPEH, and Values Education as ESP / VE / VALUES /
+ * GMRC, e.g. "MATH 7", "SCI 9"); and exploratory TLE 7 and TLE 8 (any
+ * strand: "TLE 7-IA", "TLE 8-FCS"…). Kinds look like "MATH7", "VE10", "TLE8".
  */
-export type ExamCourse =
-  | "TEL" | "CP" | "MATH10" | "SCI10" | "ENG10" | "FIL10" | "AP10" | "MAPEH10" | "VE10";
+export type ExamCourse = string;
 export function examKindOf(courseCode: string): ExamCourse | null {
   if (courseCode.endsWith("-TEL")) return "TEL";
   if (courseCode.endsWith("-CP")) return "CP";
   const code = courseCode.trim();
-  const core = /^(MATH|SCI|ENG|FIL|AP|MAPEH)\s*-?\s*10\b/i.exec(code);
-  if (core) return `${core[1]!.toUpperCase()}10` as ExamCourse;
-  if (/^(ESP|VE|VALUES|EDUK\w*|GMRC)\s*-?\s*10\b/i.test(code)) return "VE10";
+  const core = /^(MATH|SCI|ENG|FIL|AP|MAPEH)\s*-?\s*(7|8|9|10)\b/i.exec(code);
+  if (core) return `${core[1]!.toUpperCase()}${core[2]}`;
+  const ve = /^(?:ESP|VE|VALUES|EDUK\w*|GMRC)\s*-?\s*(7|8|9|10)\b/i.exec(code);
+  if (ve) return `VE${ve[1]}`;
+  const tle = /^TLE\s*-?\s*(7|8)\b/i.exec(code);
+  if (tle) return `TLE${tle[1]}`;
   return null;
 }
 

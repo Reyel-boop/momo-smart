@@ -13,6 +13,7 @@ import { MAPEH10_EXAM } from "../exams/mapeh10";
 import { MATH10_EXAM } from "../exams/math10";
 import { SCIENCE10_EXAM } from "../exams/science10";
 import { VALUES10_EXAM } from "../exams/values10";
+import { GRADE7_EXAMS } from "../exams/g7";
 import type { QuizItem } from "../grade10-quiz";
 
 const item = (
@@ -1139,27 +1140,21 @@ export const PROGRAMMING_REVIEWER: QuizItem[] = [
 ];
 
 /** The course's Reviewer items, or null when it has none. */
+/** Every Reviewer/Exam set by course kind (see examKindOf). */
+const SETS: Record<string, QuizItem[]> = {
+  TEL: TELECOM_REVIEWER,
+  CP: PROGRAMMING_REVIEWER,
+  MATH10: MATH10_EXAM,
+  SCI10: SCIENCE10_EXAM,
+  ENG10: ENGLISH10_EXAM,
+  FIL10: FILIPINO10_EXAM,
+  AP10: AP10_EXAM,
+  MAPEH10: MAPEH10_EXAM,
+  VE10: VALUES10_EXAM,
+  ...GRADE7_EXAMS,
+};
+
 export function reviewerForCourse(courseCode: string): QuizItem[] | null {
-  switch (examKindOf(courseCode)) {
-    case "TEL":
-      return TELECOM_REVIEWER;
-    case "CP":
-      return PROGRAMMING_REVIEWER;
-    case "MATH10":
-      return MATH10_EXAM;
-    case "SCI10":
-      return SCIENCE10_EXAM;
-    case "ENG10":
-      return ENGLISH10_EXAM;
-    case "FIL10":
-      return FILIPINO10_EXAM;
-    case "AP10":
-      return AP10_EXAM;
-    case "MAPEH10":
-      return MAPEH10_EXAM;
-    case "VE10":
-      return VALUES10_EXAM;
-    default:
-      return null;
-  }
+  const kind = examKindOf(courseCode);
+  return kind ? (SETS[kind] ?? null) : null;
 }
