@@ -19,6 +19,7 @@ import {
   WEIGHTS,
   type LearningArea,
   type ScoredItem,
+  countsInGrade,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import { loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
@@ -34,6 +35,8 @@ export type RecordColumn = {
   title: string;
   possible: number;
   manual?: boolean;
+  /** Shown but not counted in the grade (Summative Tests in a skipped term). */
+  skip?: boolean;
   /** A Summative Test column not made yet (made on its first score; 25 items in JHS, 30 in SHS unless changed). */
   placeholder?: boolean;
 };
@@ -193,6 +196,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     where: { sectionId, ...(singleTerm ? {} : { term: t }) },
     orderBy: { createdAt: "asc" },
     select: {
+      createdAt: true,
       id: true,
       title: true,
       component: true,
@@ -214,7 +218,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     for (const c of COMPS) {
       for (const col of columns[c]) {
         const v = cells[col.id];
-        if (v === null || v === undefined) continue;
+        if (v === null || v === undefined || col.skip) continue;
         raw[c].score += v;
         raw[c].possible += col.possible;
       }
@@ -230,6 +234,12 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
+        skip: !countsInGrade(
+          m.title,
+          singleTerm
+            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
+            : t,
+        ),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -330,6 +340,12 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
+        skip: !countsInGrade(
+          m.title,
+          singleTerm
+            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
+            : t,
+        ),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -451,6 +467,12 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
+        skip: !countsInGrade(
+          m.title,
+          singleTerm
+            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
+            : t,
+        ),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -493,6 +515,12 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         possible: summativeItems,
         manual: true,
         placeholder: true,
+        skip: !countsInGrade(
+          title,
+          singleTerm
+            ? termOf(new Date(), section.term.startDate, section.term.endDate)
+            : t,
+        ),
       });
     }
   }

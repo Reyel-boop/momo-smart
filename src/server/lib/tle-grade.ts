@@ -25,6 +25,8 @@ import {
   termGrade,
   WEIGHTS,
   type ScoredItem,
+  countsInGrade,
+  termOf,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
@@ -120,6 +122,7 @@ export async function tleGradesForSection(
       gameStarGoal: true,
       gradeSource: true,
       course: { select: { code: true } },
+      term: { select: { startDate: true, endDate: true } },
     },
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
@@ -190,6 +193,8 @@ export async function tleGradesForSection(
     db.manualItem.findMany({
       where: { sectionId },
       select: {
+        title: true,
+        createdAt: true,
         component: true,
         maxPoints: true,
         scores: {
@@ -264,6 +269,14 @@ export async function tleGradesForSection(
       const mine = item.scores.find((x) => x.studentId === studentId);
       const c = item.component as keyof typeof manual;
       if (!mine || !manual[c]) continue;
+      // One-term subject: Summative Tests made in a skipped term don't count.
+      if (
+        !countsInGrade(
+          item.title,
+          termOf(item.createdAt, section.term.startDate, section.term.endDate),
+        )
+      )
+        continue;
       manual[c].score += mine.score;
       manual[c].possible += item.maxPoints;
     }

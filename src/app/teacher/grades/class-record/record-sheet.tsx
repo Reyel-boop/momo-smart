@@ -436,6 +436,11 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   title={col.title}
                 >
                   <span className="block truncate">{col.title}</span>
+                  {col.skip && (
+                    <span className="block text-[9px] font-bold text-slate-500">
+                      not counted
+                    </span>
+                  )}
                   {col.manual && !col.placeholder && (
                     <button
                       type="button"

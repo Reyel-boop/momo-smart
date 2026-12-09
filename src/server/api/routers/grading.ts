@@ -16,6 +16,7 @@ import {
   termOf,
   type LearningArea,
   type ScoredItem,
+  countsInGrade,
 } from "~/server/lib/deped";
 import {
   assertStudentAccess,
@@ -1636,13 +1637,26 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       where: { studentId: studentId, item: { sectionId: section.id } },
       select: {
         score: true,
-        item: { select: { component: true, term: true, maxPoints: true } },
+        item: {
+          select: {
+            title: true,
+            createdAt: true,
+            component: true,
+            term: true,
+            maxPoints: true,
+          },
+        },
       },
     });
     for (const m of manual) {
       const termNo = (
         isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term))
       ) as 1 | 2 | 3;
+      // Summative Tests in a skipped term show but don't count.
+      const madeIn = isSingleTerm(area)
+        ? termOf(m.item.createdAt, term.startDate, term.endDate)
+        : termNo;
+      if (!countsInGrade(m.item.title, madeIn)) continue;
       subject.items[termNo].push({
         component: m.item.component as "WW" | "PT" | "QA",
         score: m.score,

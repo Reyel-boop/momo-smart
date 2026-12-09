@@ -245,3 +245,17 @@ export function termGrade(
   if (weightUsed === 0) return null;
   return transmute(weighted / weightUsed);
 }
+
+/**
+ * Terms where Summative Tests show in the class record but don't count in
+ * the grade (the school's choice: Term 2 only).
+ */
+export const SUMMATIVE_SKIPPED_TERMS: number[] = [2];
+export const isSummative = (title: string) =>
+  /^summative test \d+$/i.test(title.trim());
+/**
+ * Whether a teacher's column counts in the grade. `term` is the column's
+ * term; for a one-term subject (TLE), the school term it was made in.
+ */
+export const countsInGrade = (title: string, term: number) =>
+  !(isSummative(title) && SUMMATIVE_SKIPPED_TERMS.includes(term));
