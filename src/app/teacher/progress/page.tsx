@@ -11,7 +11,8 @@ import {
   EmptyState,
   Pill,
 } from "~/app/_components/ui";
-import { subjectLabel } from "~/server/lib/deped";
+import { ClassRecord } from "~/app/teacher/grades/class-record";
+import { learningAreaOf, subjectLabel } from "~/server/lib/deped";
 import { type RouterOutputs } from "~/trpc/react";
 import { api } from "~/trpc/server";
 
@@ -115,7 +116,7 @@ export default async function ProgressPage({
     <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHeader
         title="Class Record"
-        subtitle="Every student of a section in one glance. Students who need help are listed first; open a name for the full record."
+        subtitle="Pick a subject and section. Type paper scores by hand, print or download the official class record, and see who needs help."
         action={
           <Link
             href={`/teacher/progress/items?section=${section.id}`}
@@ -133,6 +134,37 @@ export default async function ProgressPage({
         }))}
         activeId={section.id}
         basePath="/teacher/progress"
+      />
+
+      <section className="border-line bg-surface shadow-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4">
+        <div>
+          <h2 className="text-ink text-lg font-extrabold">📋 Official class record (DepEd)</h2>
+          <p className="text-muted text-sm">
+            {section.code} · {section.course.name}: every score, PS, WS and grades.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/teacher/grades/class-record?section=${section.id}`}
+            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
+          >
+            👀 View / 🖨️ Print
+          </Link>
+          <a
+            href={`/teacher/grades/class-record/xlsx?section=${section.id}`}
+            className="bg-navy hover:bg-navy-deep rounded-xl px-4 py-2.5 text-sm font-bold text-white transition"
+          >
+            ⬇️ Download Excel
+          </a>
+        </div>
+      </section>
+
+      <ClassRecord
+        sectionId={section.id}
+        students={[...data.students]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((s) => ({ id: s.studentId, name: s.name, studentNumber: s.studentNumber }))}
+        singleTerm={learningAreaOf({ code: section.course.code }) === "TLE"}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
