@@ -52,6 +52,10 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     onSettled: done,
     onError: (e) => setError(e.message),
   });
+  const typeOver = api.grading.setCellScore.useMutation({
+    onSettled: done,
+    onError: (e) => setError(e.message),
+  });
   const add = api.grading.addManualItem.useMutation({
     onSettled: done,
     onSuccess: () => {
@@ -89,11 +93,12 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
 
   const commit = (
     input: HTMLInputElement,
-    itemId: string,
+    col: { id: string; possible: number; manual?: boolean },
     studentId: string,
-    possible: number,
     old: number | null,
+    typed: boolean,
   ) => {
+    const possible = col.possible;
     const text = input.value.trim();
     const score = text === "" ? null : Number(text);
     if (
@@ -105,10 +110,13 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
       return;
     }
     input.classList.remove("bg-rose-100");
-    if (score === old) return;
+    if (score === old && (col.manual || typed || score !== null)) return;
+    if (!col.manual && score === null && !typed) return;
     setError(null);
     setBusy((n) => n + 1);
-    save.mutate({ itemId, studentId, score });
+    if (col.manual) save.mutate({ itemId: col.id, studentId, score });
+    // Momo's columns: a typed score replaces Momo's; clearing brings it back.
+    else typeOver.mutate({ sectionId, studentId, columnId: col.id, score });
   };
 
   // Enter goes down to the next learner, like a spreadsheet.
@@ -172,7 +180,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           <span className="text-muted ml-auto text-xs">
             {busy > 0
               ? "Saving…"
-              : "Type a score in a white box, then press Enter. It saves by itself."}
+              : "Type a score in any box, then press Enter. It saves by itself. Clear a box Momo filled to use Momo's score again."}
           </span>
           {adding && (
             <form
@@ -338,11 +346,22 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                     {l.name}
                   </td>
                   {COMPS.map((c) => [
-                    ...r.columns[c].map((col) =>
-                      col.manual ? (
-                        <td key={col.id} className={`${cell} p-0`}>
+                    ...r.columns[c].map((col) => {
+                      const typed = l.typed.includes(col.id);
+                      return (
+                        <td
+                          key={col.id}
+                          className={`${cell} p-0`}
+                          title={
+                            col.manual
+                              ? undefined
+                              : typed
+                                ? "You typed this. Clear it to use Momo's score again."
+                                : "From Momo. Type a score to change it."
+                          }
+                        >
                           <input
-                            key={`${col.id}-${show(l.cells[col.id])}`}
+                            key={`${col.id}-${show(l.cells[col.id])}-${typed}`}
                             data-row={row}
                             data-col={col.id}
                             defaultValue={show(l.cells[col.id])}
@@ -353,25 +372,23 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                             onBlur={(e) =>
                               commit(
                                 e.currentTarget,
-                                col.id,
+                                col,
                                 l.id,
-                                col.possible,
                                 l.cells[col.id] ?? null,
+                                typed,
                               )
                             }
-                            className="w-10 bg-white px-0.5 py-0.5 text-center outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto"
+                            className={`w-10 px-0.5 py-0.5 text-center outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto print:bg-transparent ${
+                              col.manual
+                                ? "bg-white"
+                                : typed
+                                  ? "bg-amber-50 font-semibold"
+                                  : "bg-slate-50"
+                            }`}
                           />
                         </td>
-                      ) : (
-                        <td
-                          key={col.id}
-                          className={`${cell} bg-slate-50`}
-                          title="Filled in by Momo"
-                        >
-                          {show(l.cells[col.id])}
-                        </td>
-                      ),
-                    ),
+                      );
+                    }),
                     <td key={`${c}-t`} className={`${cell} font-semibold`}>
                       {l.totals[c].possible ? show(l.totals[c].score) : ""}
                     </td>,

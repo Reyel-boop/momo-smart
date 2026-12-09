@@ -24,7 +24,7 @@ import {
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
 import { GAMES, type GameId } from "~/lib/games/catalog";
 import { classRecord } from "~/server/lib/class-record";
-import { gradedGames, tleGradesForSection } from "~/server/lib/tle-grade";
+import { gradedGames, loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma, PrismaClient } from "../../../../generated/prisma";
 
 /** Scopes a query to the sections the caller may grade (an admin: their school's). */
@@ -850,6 +850,38 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /** Saves (or clears, with null) one learner's score in a column. */
+  /** Type (or clear, with null) a score over one of Momo's own columns. */
+  setCellScore: teacherProcedure
+    .input(
+      z.object({
+        sectionId: z.string(),
+        studentId: z.string(),
+        columnId: z.string().min(1).max(64),
+        score: z.number().min(0).max(1000).nullable(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const enrolled = await ctx.db.enrollment.findFirst({
+        where: { sectionId: input.sectionId, studentId: input.studentId },
+        select: { id: true },
+      });
+      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
+      const where = {
+        sectionId_studentId_columnId: { sectionId: input.sectionId, studentId: input.studentId, columnId: input.columnId },
+      };
+      if (input.score === null) {
+        await ctx.db.scoreOverride.deleteMany({ where: where.sectionId_studentId_columnId });
+      } else {
+        await ctx.db.scoreOverride.upsert({
+          where,
+          create: { ...where.sectionId_studentId_columnId, score: input.score },
+          update: { score: input.score },
+        });
+      }
+      return { ok: true };
+    }),
+
   setManualScore: teacherProcedure
     .input(z.object({ itemId: z.string(), studentId: z.string(), score: z.number().min(0).nullable() }))
     .mutation(async ({ ctx, input }) => {
@@ -1236,6 +1268,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
                 assignments: {
                   where: { publishedAt: { not: null } },
                   select: {
+                    id: true,
                     type: true,
                     pointsPossible: true,
                     dueAt: true,
@@ -1305,6 +1338,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         continue;
       }
 
+      // Scores the teacher typed in the class record over Momo's.
+      const typed = await loadTyped(db, section.id, [studentId]);
+
       // The course Exam (Grade 10 core subjects) counts toward Exams in
       // the term it was taken, once the teacher has opened it. Missing
       // it counts as 0, like any missed Exam; one still being taken is
@@ -1330,11 +1366,12 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
             null,
           );
           const taking = exam.attempts.some((a) => a.status === "IN_PROGRESS");
-          if (best || !taking) {
+          const mine = typed(studentId, "exam");
+          if (best || !taking || mine !== undefined) {
             const when = best?.submittedAt ?? exam.publishedAt;
             subject.items[termOf(when, term.startDate, term.endDate)].push({
               component: "QA",
-              score: best ? scoreOf(best) : 0,
+              score: mine ?? (best ? scoreOf(best) : 0),
               possible: exam.totalPoints,
             });
           }
@@ -1357,8 +1394,11 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
 
       for (const assignment of section.assignments) {
         const submission = assignment.submissions[0];
-        let score: number | null = null;
-        if (submission?.status === "MISSING") score = 0;
+        // A score typed in the class record comes first.
+        let score: number | null = typed(studentId, assignment.id) ?? null;
+        if (score !== null) {
+          // kept as typed
+        } else if (submission?.status === "MISSING") score = 0;
         else if (
           submission?.status !== "EXCUSED" &&
           submission?.grade?.status === "RELEASED" &&

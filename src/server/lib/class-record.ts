@@ -21,7 +21,7 @@ import {
   type ScoredItem,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
-import { tleGradesForSection } from "~/server/lib/tle-grade";
+import { loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -37,6 +37,8 @@ export type RecordLearner = {
   sex: string | null;
   /** Score per column id; null = blank (not counted). */
   cells: Record<string, number | null>;
+  /** Columns where the teacher typed over Momo's score. */
+  typed: string[];
   totals: Record<Comp, { score: number; possible: number; ps: number | null; ws: number | null }>;
   initial: number | null;
   grade: number | null;
@@ -119,8 +121,13 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
 
   const columns: Record<Comp, RecordColumn[]> = { WW: [], PT: [], QA: [] };
   const cell = new Map<string, Record<string, number | null>>(ids.map((id) => [id, {}]));
+  // A score the teacher typed over Momo's replaces it.
+  const typed = await loadTyped(db, sectionId, ids);
+  const typedCols = new Map<string, string[]>(ids.map((id) => [id, []]));
   const put = (studentId: string, col: string, v: number | null) => {
-    cell.get(studentId)![col] = v;
+    const t = typed(studentId, col);
+    if (t !== undefined) typedCols.get(studentId)!.push(col);
+    cell.get(studentId)![col] = t ?? v;
   };
 
   // The teacher's class record (hand-typed scores) in this term.
@@ -191,7 +198,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         PT: { score: r?.pt.score ?? 0, possible: r?.pt.possible ?? 0 },
         QA: { score: r?.qa?.score ?? 0, possible: r?.qa?.possible ?? 0 },
       };
-      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells: cell.get(s.id)!, ...finish(area, raw) };
+      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells: cell.get(s.id)!, typed: typedCols.get(s.id)!, ...finish(area, raw) };
     });
   } else {
     // Like the report card: released assignments, the course Exam, class record.
@@ -268,7 +275,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
           raw[c].possible += col.possible;
         }
       }
-      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, ...finish(area, raw) };
+      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, typed: typedCols.get(s.id)!, ...finish(area, raw) };
     });
   }
 

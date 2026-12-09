@@ -20,6 +20,23 @@ import { descriptor, termGrade, WEIGHTS, type ScoredItem } from "~/server/lib/de
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
+/**
+ * Scores the teacher typed in the class record over Momo's own columns,
+ * as a lookup: typed(studentId, columnId) → the score, or undefined.
+ */
+export async function loadTyped(
+  db: Pick<PrismaClient, "scoreOverride">,
+  sectionId: string,
+  studentIds: string[],
+) {
+  const rows = await db.scoreOverride.findMany({
+    where: { sectionId, studentId: { in: studentIds } },
+    select: { studentId: true, columnId: true, score: true },
+  });
+  const map = new Map(rows.map((r) => [`${r.studentId}|${r.columnId}`, r.score]));
+  return (studentId: string, columnId: string) => map.get(`${studentId}|${columnId}`);
+}
+
 type Db = PrismaClient | Prisma.TransactionClient;
 
 export const DEFAULT_GAME_STAR_GOAL = 60;
@@ -91,6 +108,7 @@ export async function tleGradesForSection(
   const reviewerId = examIdFor(sectionId, "reviewer");
   const examId = examIdFor(sectionId, "exam");
 
+  const typed = await loadTyped(db, sectionId, studentIds);
   const [unitSets, sets, stars, manualItems] = await Promise.all([
     // The class's Unit Questions (published, one per unit).
     db.assessment.findMany({
@@ -168,7 +186,7 @@ export async function tleGradesForSection(
   for (const studentId of studentIds) {
     let uqScore = 0, uqPossible = 0, uqDone = 0;
     for (const set of unitSets) {
-      const s = best(set.attempts, studentId);
+      const s = typed(studentId, set.id) ?? best(set.attempts, studentId);
       uqPossible += set.totalPoints;
       if (s !== null) { uqScore += s; uqDone++; }
     }
@@ -176,7 +194,7 @@ export async function tleGradesForSection(
 
     let reviewerPart: TleRow["reviewer"] = null;
     if (hasExam) {
-      const s = reviewer ? best(reviewer.attempts, studentId) : null;
+      const s = typed(studentId, "reviewer") ?? (reviewer ? best(reviewer.attempts, studentId) : null);
       reviewerPart = { ...part(s ?? 0, reviewerPossible), taken: s !== null };
     }
 
@@ -196,7 +214,7 @@ export async function tleGradesForSection(
     const ww = wwPossible > 0 ? part(wwScore, wwPossible) : null;
 
     const earned = starsOf.get(studentId) ?? 0;
-    const ptScore = Math.min(earned, goal) + manual.PT.score;
+    const ptScore = Math.min(typed(studentId, "stars") ?? earned, goal) + manual.PT.score;
     const ptPossible = goal + manual.PT.possible;
     const pt = { ...part(ptScore, ptPossible), stars: earned };
 
@@ -204,7 +222,7 @@ export async function tleGradesForSection(
     const examInProgress = !!exam?.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
     if (exam && examOpen) {
       const inProgress = exam.attempts.some((a) => a.studentId === studentId && a.status === "IN_PROGRESS");
-      const s = best(exam.attempts, studentId);
+      const s = typed(studentId, "exam") ?? best(exam.attempts, studentId);
       // Someone still taking it isn't counted as 0 yet.
       if (!(inProgress && s === null)) qa = { ...part(s ?? 0, exam.totalPoints), taken: s !== null };
     }
