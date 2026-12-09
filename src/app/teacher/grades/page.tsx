@@ -147,48 +147,58 @@ export default async function GradesPage({
         <div>
           <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
           <p className="text-muted text-sm">
-            Every score of {active.code}: Written Works, Performance Tasks, Exams, PS, WS and grades, DepEd format.
+            Type scores for {active.code} right in the DepEd class record.
+            Grades and failing learners show up as you type.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href={`/teacher/grades/class-record?section=${active.id}`}
-            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
+            className="bg-navy hover:bg-navy-deep rounded-xl px-5 py-3 text-base font-extrabold text-white transition"
           >
-            👀 View
+            ✏️ Open class record
           </Link>
-          <Link
-            href={`/teacher/grades/class-record?section=${active.id}`}
-            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
-          >
-            🖨️ Print
-          </Link>
-          <a
-            href={`/teacher/grades/class-record/xlsx?section=${active.id}`}
-            className="bg-navy hover:bg-navy-deep rounded-xl px-4 py-2.5 text-sm font-bold text-white transition"
-          >
-            ⬇️ Download Excel
-          </a>
-          <a
-            href={`/teacher/grades/ecr?section=${active.id}`}
-            className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"
-            title="DepEd's official E-Class Record (Excel), filled from Momo. Keep typing scores in Excel."
-          >
-            📗 DepEd E-Class Record
-          </a>
-          <a
-            href={`/teacher/grades/ecr?section=${active.id}&blank=1`}
-            className="border-line bg-surface text-ink hover:bg-canvas rounded-xl border px-4 py-2.5 text-sm font-bold transition"
-            title="Names filled in, scores left for you to type"
-          >
-            Blank E-Class Record
-          </a>
+          <details className="text-sm">
+            <summary className="text-muted hover:text-ink cursor-pointer font-semibold">
+              Need a file?
+            </summary>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <a
+                href={`/teacher/grades/class-record/xlsx?section=${active.id}`}
+                className="text-brand font-semibold hover:underline"
+              >
+                Excel copy
+              </a>
+              <a
+                href={`/teacher/grades/ecr?section=${active.id}`}
+                className="text-brand font-semibold hover:underline"
+              >
+                DepEd E-Class Record
+              </a>
+              <a
+                href={`/teacher/grades/ecr?section=${active.id}&blank=1`}
+                className="text-brand font-semibold hover:underline"
+              >
+                Blank E-Class Record
+              </a>
+            </div>
+          </details>
         </div>
       </section>
 
-      {tle && <TleGradeCard sectionId={active.id} tle={tle} students={gradebook.rows.map((r) => r.student)} />}
+      {tle && (
+        <TleGradeCard
+          sectionId={active.id}
+          tle={tle}
+          students={gradebook.rows.map((r) => r.student)}
+        />
+      )}
 
-      <ClassRecord sectionId={active.id} students={gradebook.rows.map((r) => r.student)} singleTerm={!!tle} />
+      <ClassRecord
+        sectionId={active.id}
+        students={gradebook.rows.map((r) => r.student)}
+        singleTerm={!!tle}
+      />
 
       <Card>
         <CardHeader
@@ -337,7 +347,8 @@ function TleGradeCard({
       <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 pb-4">
         <StarGoal sectionId={sectionId} goal={tle.goal} />
         <p className="text-muted text-xs">
-          {tle.hasExam ? "The Exam counts once you open it. " : ""}Grades use DepEd Order No. 015, s. 2026 (70% = 75).
+          {tle.hasExam ? "The Exam counts once you open it. " : ""}Grades use
+          DepEd Order No. 015, s. 2026 (70% = 75).
         </p>
       </div>
       {students.length === 0 ? (
@@ -347,7 +358,9 @@ function TleGradeCard({
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-canvas text-muted text-[11px] font-bold tracking-wider uppercase">
-                <th className={`bg-canvas sticky left-0 z-10 ${th} pl-5`}>Student</th>
+                <th className={`bg-canvas sticky left-0 z-10 ${th} pl-5`}>
+                  Student
+                </th>
                 <th className={th}>Written Works 20%</th>
                 <th className={th}>Performance Tasks 60%</th>
                 <th className={th}>Exams 20%</th>
@@ -361,28 +374,42 @@ function TleGradeCard({
                 if (!r) return null;
                 return (
                   <tr key={s.id} className="hover:bg-canvas/60 transition">
-                    <th scope="row" className="bg-surface sticky left-0 z-10 py-3 pr-3 pl-5 text-left font-normal">
+                    <th
+                      scope="row"
+                      className="bg-surface sticky left-0 z-10 py-3 pr-3 pl-5 text-left font-normal"
+                    >
                       <Link
                         href={`/teacher/grades/student/${s.id}?section=${sectionId}`}
                         className="text-ink hover:text-brand block max-w-[200px] truncate text-sm font-bold hover:underline"
                       >
                         {s.name}
                       </Link>
-                      <span className="text-muted text-xs">#{s.studentNumber}</span>
+                      <span className="text-muted text-xs">
+                        #{s.studentNumber}
+                      </span>
                     </th>
                     <td className={td}>
-                      <span className="text-ink font-bold">{r.ww ? `${r.ww.percent}%` : "—"}</span>
+                      <span className="text-ink font-bold">
+                        {r.ww ? `${r.ww.percent}%` : "—"}
+                      </span>
                       <span className={sub}>
-                        Unit Q {r.unitQuestions.done}/{r.unitQuestions.total} sets · {r.unitQuestions.score}/{r.unitQuestions.possible}
+                        Unit Q {r.unitQuestions.done}/{r.unitQuestions.total}{" "}
+                        sets · {r.unitQuestions.score}/
+                        {r.unitQuestions.possible}
                       </span>
                       {r.reviewer && (
                         <span className={sub}>
-                          Reviewer {r.reviewer.taken ? `${r.reviewer.score}/${r.reviewer.possible}` : "not taken"}
+                          Reviewer{" "}
+                          {r.reviewer.taken
+                            ? `${r.reviewer.score}/${r.reviewer.possible}`
+                            : "not taken"}
                         </span>
                       )}
                     </td>
                     <td className={td}>
-                      <span className="text-ink font-bold">{r.pt.percent}%</span>
+                      <span className="text-ink font-bold">
+                        {r.pt.percent}%
+                      </span>
                       <span className={sub}>
                         {r.pt.stars} / {r.pt.possible} stars
                       </span>
@@ -390,21 +417,38 @@ function TleGradeCard({
                     <td className={td}>
                       {r.qa ? (
                         <>
-                          <span className="text-ink font-bold">{r.qa.percent}%</span>
+                          <span className="text-ink font-bold">
+                            {r.qa.percent}%
+                          </span>
                           <span className={sub}>
-                            Exam {r.qa.taken ? `${r.qa.score}/${r.qa.possible}` : "not taken"}
+                            Exam{" "}
+                            {r.qa.taken
+                              ? `${r.qa.score}/${r.qa.possible}`
+                              : "not taken"}
                           </span>
                         </>
                       ) : (
                         <span className="text-muted text-xs">
-                          {!tle.hasExam ? "—" : r.examInProgress ? "Taking the Exam (not submitted)" : "Exam not open yet"}
+                          {!tle.hasExam
+                            ? "—"
+                            : r.examInProgress
+                              ? "Taking the Exam (not submitted)"
+                              : "Exam not open yet"}
                         </span>
                       )}
                     </td>
-                    <td className={td}>{r.initial === null ? "—" : `${r.initial}%`}</td>
                     <td className={td}>
-                      <span className={`text-base font-extrabold ${tone(r.grade)}`}>{r.grade ?? "—"}</span>
-                      {r.descriptor && <span className={sub}>{r.descriptor}</span>}
+                      {r.initial === null ? "—" : `${r.initial}%`}
+                    </td>
+                    <td className={td}>
+                      <span
+                        className={`text-base font-extrabold ${tone(r.grade)}`}
+                      >
+                        {r.grade ?? "—"}
+                      </span>
+                      {r.descriptor && (
+                        <span className={sub}>{r.descriptor}</span>
+                      )}
                     </td>
                   </tr>
                 );

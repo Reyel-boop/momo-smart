@@ -28,7 +28,8 @@ type Db = PrismaClient | Prisma.TransactionClient;
 export type Comp = "WW" | "PT" | "QA";
 const COMPS: Comp[] = ["WW", "PT", "QA"];
 
-export type RecordColumn = { id: string; title: string; possible: number };
+/** manual: the teacher's own column (typed in the class record). */
+export type RecordColumn = { id: string; title: string; possible: number; manual?: boolean };
 export type RecordLearner = {
   id: string;
   name: string;
@@ -180,7 +181,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     columns.PT.push({ id: "stars", title: "Game stars", possible: tle.goal });
     for (const id of ids) put(id, "stars", Math.min(tle.rows.get(id)?.pt.stars ?? 0, tle.goal));
     for (const m of manual) {
-      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints });
+      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
       for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
     }
     learners = students.map((s) => {
@@ -253,7 +254,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       }
     }
     for (const m of manual) {
-      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints });
+      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
       for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
     }
     learners = students.map((s) => {

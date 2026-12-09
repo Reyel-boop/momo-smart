@@ -10,8 +10,9 @@ type Choice = { label: string; href: string; main?: boolean };
 
 /**
  * Momo the AI-Companion on the home page, in AskReyel's style: Momo (the 3D
- * golden retriever, breathing) in a big circle, a name tag, a speech bubble
- * that types out the greeting while Momo nods, and big choice buttons.
+ * golden retriever, breathing), a name tag, a speech bubble that types out
+ * the greeting while Momo nods, and big choice buttons. Momo barks when the
+ * greeting is done and whenever someone taps him.
  */
 export function MomoCompanion({
   greeting = "Hi! How can I help you?",
@@ -22,6 +23,20 @@ export function MomoCompanion({
 }) {
   const [typed, setTyped] = useState("");
   const done = typed.length >= greeting.length;
+  const [bark, setBark] = useState(0);
+  const [woof, setWoof] = useState(false);
+
+  const doBark = () => {
+    setBark((n) => n + 1);
+    setWoof(true);
+    window.setTimeout(() => setWoof(false), 1200);
+  };
+
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(doBark, 400);
+    return () => window.clearTimeout(t);
+  }, [done]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -57,15 +72,29 @@ export function MomoCompanion({
         </div>
       </div>
 
-      <div className="relative -mt-2 aspect-square w-[min(80vw,360px)]">
+      <button
+        type="button"
+        onClick={doBark}
+        aria-label="Pet Momo"
+        className="relative -mt-2 aspect-square w-[min(90vw,440px)] cursor-pointer"
+      >
         <MomoDog3D
           hd
           full
-          size={360}
+          size={440}
           talking={!done}
+          bark={bark}
           fallback={<LogoMark className="size-full" />}
         />
-      </div>
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute top-[12%] right-[4%] rotate-6 rounded-full border-2 border-slate-900 bg-[#f5b301] px-3 py-1 text-lg font-extrabold text-slate-900 shadow-[0_3px_0_#0f172a] transition duration-200 ${
+            woof ? "scale-100 opacity-100" : "scale-75 opacity-0"
+          }`}
+        >
+          Woof! Woof!
+        </span>
+      </button>
 
       <div
         className={`flex flex-wrap justify-center gap-3 transition duration-500 ${done ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}

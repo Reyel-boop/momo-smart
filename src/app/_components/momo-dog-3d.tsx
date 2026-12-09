@@ -17,6 +17,7 @@ export function MomoDog3D({
   talking = false,
   zoom = 1,
   full = false,
+  bark = 0,
 }: {
   fallback: React.ReactNode;
   size?: number;
@@ -28,11 +29,17 @@ export function MomoDog3D({
   zoom?: number;
   /** Frame the whole dog, centered (for big views without a circle). */
   full?: boolean;
+  /** Change this number to make Momo bark ("woof woof": two quick head pops). */
+  bark?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const talkingRef = useRef(talking);
   talkingRef.current = talking;
+  const barkStart = useRef(-1);
+  useEffect(() => {
+    if (bark > 0) barkStart.current = performance.now();
+  }, [bark]);
 
   useEffect(() => {
     let stopped = false;
@@ -73,7 +80,7 @@ export function MomoDog3D({
         if (full) {
           // The whole dog, centered, a slight 3/4 view from a little above.
           const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
-          const dist = (radius / Math.sin(((camera.fov / 2) * Math.PI) / 180)) * 1.02;
+          const dist = (radius / Math.sin(((camera.fov / 2) * Math.PI) / 180)) * 0.84;
           const dir = new THREE.Vector3(0.35, 0.18, 1).normalize();
           camera.position.copy(center).addScaledVector(dir, dist);
           camera.lookAt(center);
@@ -91,8 +98,8 @@ export function MomoDog3D({
         const baseY = dog.position.y;
 
         el.appendChild(renderer.domElement);
-        renderer.domElement.style.width = `${size}px`;
-        renderer.domElement.style.height = `${size}px`;
+        renderer.domElement.style.width = "100%";
+        renderer.domElement.style.height = "100%";
         setReady(true);
 
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -112,7 +119,11 @@ export function MomoDog3D({
             head.rotation.x = headRot.x - 0.04 * b + talk;
             head.rotation.z = headRot.z + 0.05 * Math.sin(t * 0.7);
           }
-          dog.position.y = baseY + 0.006 * b;
+          // Barking: two quick "woofs", the head pops up and the body hops.
+          const since = (performance.now() - barkStart.current) / 1000;
+          const woof = barkStart.current >= 0 && since < 0.84 && !still ? Math.sin((Math.PI * (since % 0.42)) / 0.42) : 0;
+          if (head && headRot) head.rotation.x -= 0.32 * woof;
+          dog.position.y = baseY + 0.006 * b + 0.018 * woof;
           renderer.render(scene, camera);
         };
         frame();
@@ -138,7 +149,7 @@ export function MomoDog3D({
   }, [size, hd, zoom, full]);
 
   return (
-    <span className="relative inline-block" style={{ width: size, height: size }}>
+    <span className="relative inline-block aspect-square max-w-full" style={{ width: size }}>
       <span className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}>{fallback}</span>
       <span ref={host} className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`} />
     </span>
