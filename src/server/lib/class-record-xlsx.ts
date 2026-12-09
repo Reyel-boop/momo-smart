@@ -44,7 +44,8 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     const highest = cols.reduce((s, x) => s + x.possible, 0);
     cols.forEach((x, i) => {
       ws.getCell(6, col + i).value = x.title;
-      ws.getCell(7, col + i).value = x.possible;
+      // A Summative Test with no perfect score yet stays blank to fill in.
+      ws.getCell(7, col + i).value = x.placeholder ? null : x.possible;
     });
     ws.getCell(6, col + cols.length).value = "Total";
     ws.getCell(7, col + cols.length).value = highest;
