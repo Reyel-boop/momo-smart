@@ -34,7 +34,7 @@ export type RecordColumn = {
   title: string;
   possible: number;
   manual?: boolean;
-  /** A Summative Test column not made yet (made on its first score; perfect score 50 unless changed). */
+  /** A Summative Test column not made yet (made on its first score; 25 items in JHS, 30 in SHS unless changed). */
   placeholder?: boolean;
 };
 
@@ -151,6 +151,9 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     },
   });
   const area = learningAreaOf(section.course);
+  // Summative Tests: 25 items in junior high, 30 in senior high (Grade 11–12).
+  const shs = /(?:^|[^0-9])(11|12)(?![0-9])/.test(section.course.code);
+  const summativeItems = shs ? 30 : 25;
   const singleTerm = isSingleTerm(area);
   const t = singleTerm ? 1 : term;
 
@@ -487,7 +490,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       columns.QA.push({
         id: `new:${title}`,
         title,
-        possible: 50,
+        possible: summativeItems,
         manual: true,
         placeholder: true,
       });
