@@ -15,7 +15,7 @@ import { subjectLabel } from "~/server/lib/deped";
 import { type RouterOutputs } from "~/trpc/react";
 import { api } from "~/trpc/server";
 
-export const metadata: Metadata = { title: "Class Progress · Momo Smart" };
+export const metadata: Metadata = { title: "Class Record · Momo Smart" };
 export const dynamic = "force-dynamic";
 
 type Row = RouterOutputs["dashboard"]["sectionProgress"]["students"][number];
@@ -55,7 +55,7 @@ const attendanceTone = (p: number | null) =>
         : "text-rose-700";
 
 /**
- * Class Progress: every student of one section at a glance, with who needs
+ * Class Record: every student of one section at a glance, with who needs
  * help first. One row per student; open a row for the full student page.
  */
 export default async function ProgressPage({
@@ -76,7 +76,7 @@ export default async function ProgressPage({
     return (
       <div className="mx-auto max-w-[1400px] space-y-6">
         <PageHeader
-          title="Class Progress"
+          title="Class Record"
           subtitle="Every student's progress, per section."
         />
         <Card>
@@ -114,7 +114,7 @@ export default async function ProgressPage({
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHeader
-        title="Class Progress"
+        title="Class Record"
         subtitle="Every student of a section in one glance. Students who need help are listed first; open a name for the full record."
         action={
           <Link

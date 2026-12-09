@@ -627,7 +627,7 @@ export const dashboardRouter = createTRPCRouter({
     }),
 
   /**
-   * Class Progress: every student of one section in one row — grade, lessons,
+   * Class Record: every student of one section in one row — grade, lessons,
    * Unit Questions, assignments handed in / missing, attendance, stars and
    * last sign-in — with an "On track / Watch / Needs help" status.
    */

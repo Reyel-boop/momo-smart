@@ -19,7 +19,7 @@ export default async function ItemAnalysisPage({
       <p className="text-muted text-sm">
         Open this from{" "}
         <Link href="/teacher/progress" className="text-brand font-semibold">
-          Class Progress
+          Class Record
         </Link>
         .
       </p>
@@ -37,7 +37,7 @@ export default async function ItemAnalysisPage({
         subtitle="Which questions most learners got wrong. Re-teach the red ones. Each learner's latest finished try counts."
       />
       <Link href={`/teacher/progress?section=${section}`} className="text-brand text-sm font-semibold hover:underline">
-        ← Class Progress
+        ← Class Record
       </Link>
 
       {sets.length === 0 ? (

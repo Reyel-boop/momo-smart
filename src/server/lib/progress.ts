@@ -9,7 +9,7 @@ import type { PrismaClient } from "../../../generated/prisma";
  * Every student of one class with their progress: grade, lessons, Unit
  * Questions, assignments handed in / missing, attendance, stars and last
  * sign-in, and an "On track / Watch / Needs help" status. Used by the
- * teacher's Class Progress page and the student's own profile, so both see
+ * teacher's Class Record page and the student's own profile, so both see
  * the same thing. `totals` (star totals) can be passed in when reused.
  */
 export async function sectionProgressOf(

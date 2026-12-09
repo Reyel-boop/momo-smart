@@ -84,10 +84,10 @@ const UPDATES: Update[] = [
     teacher: [
       {
         icon: "📊",
-        title: "Class Progress",
+        title: "Class Record",
         text: "Every student of a section in one glance: grade, lessons, Unit Questions, assignments, attendance and stars. Students who need help are listed first.",
         href: "/teacher/progress",
-        cta: "Open Class Progress",
+        cta: "Open Class Record",
       },
       {
         icon: "✅",

@@ -128,7 +128,7 @@ export function teacherReminders({
   }
   out.push({
     icon: "📊",
-    text: "See who needs help in each class on Class Progress.",
+    text: "See who needs help in each class on Class Record.",
     href: "/teacher/progress",
   });
   if (unread > 0) {

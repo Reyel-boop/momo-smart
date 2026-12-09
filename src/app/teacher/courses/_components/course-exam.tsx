@@ -38,7 +38,7 @@ export function CourseExam({
           <b>Open the Reviewer</b> button on this course. It is open now and is
           for practice: one question at a time, 1½ minutes each, the answer and
           the reason shown after each, and as many tries as they like. Their
-          best score shows on Class Progress.
+          best score shows on Class Record.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
           📝 The <b>Exam</b> has the same items: <b>1 hour</b> for all 50.
@@ -47,7 +47,7 @@ export function CourseExam({
           submitted for them). Students see only their score, never the answers,
           and it is <b>one try</b>. Leaving Momo during the Exam (switching
           apps, minimizing) gives a warning; the 3rd time it is submitted, and
-          Class Progress shows how many times each student left. It stays closed
+          Class Record shows how many times each student left. It stays closed
           until you open it below.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-white/90">
