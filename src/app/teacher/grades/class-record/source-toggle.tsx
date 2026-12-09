@@ -42,7 +42,7 @@ export function SourceToggle({
             if (
               o.id === "MANUAL" &&
               !confirm(
-                "Use only the grades you type in? Momo's online course scores (Unit Questions, Reviewer, Exam, games) won't count for this class. You can switch back anytime.",
+                "Use only the grades you type in? Momo's online course scores (Unit Questions, Reviewer, Exam, games) won't count for this class while it's on manual. Nothing is deleted: when you switch back to online courses, every grade you typed is still there and counts together with Momo's.",
               )
             )
               return;

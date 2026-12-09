@@ -31,7 +31,7 @@ export async function ClassRecordPanel({
           <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
           <p className="text-muted text-sm">
             {r.source === "MANUAL"
-              ? "Only the grades you type in count. Add a column, then type each learner's score."
+              ? "Only the grades you type in count. Add a column, then type each learner's score. They stay when you switch back to online courses."
               : "Scores from Momo's online courses fill in by themselves. Add your own columns, or type over any score."}
           </p>
         </div>

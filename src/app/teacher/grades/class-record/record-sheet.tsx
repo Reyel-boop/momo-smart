@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { classRecord } from "~/server/lib/class-record";
+import { retryDelay, retryNetwork } from "~/lib/retry";
 import { api } from "~/trpc/react";
 
 type Data = Awaited<ReturnType<typeof classRecord>>;
@@ -21,6 +22,41 @@ const ADD: Record<Comp, { button: string; name: string }> = {
   PT: { button: "+ Performance Task", name: "PT" },
   QA: { button: "+ Exam", name: "Exam" },
 };
+
+/** A score save waiting for the internet (kept on this device). */
+type Pending =
+  | { t: "manual"; itemId: string; studentId: string; score: number | null }
+  | {
+      t: "cell";
+      sectionId: string;
+      studentId: string;
+      columnId: string;
+      score: number | null;
+    };
+const QUEUE = "momo-class-record-unsent";
+const keyOf = (p: Pending) =>
+  p.t === "manual"
+    ? `m|${p.itemId}|${p.studentId}`
+    : `c|${p.sectionId}|${p.columnId}|${p.studentId}`;
+function readQueue(): Pending[] {
+  try {
+    return JSON.parse(localStorage.getItem(QUEUE) ?? "[]") as Pending[];
+  } catch {
+    return [];
+  }
+}
+function writeQueue(q: Pending[]) {
+  try {
+    if (q.length) localStorage.setItem(QUEUE, JSON.stringify(q));
+    else localStorage.removeItem(QUEUE);
+  } catch {
+    // Storage blocked: nothing more we can keep.
+  }
+}
+/** No answer came back from the server (no internet), not a "no". */
+const isNetwork = (e: unknown) =>
+  (typeof navigator !== "undefined" && !navigator.onLine) ||
+  !(e && typeof e === "object" && "data" in e && e.data);
 
 const show = (v: number | null | undefined) =>
   v === null || v === undefined
@@ -48,14 +84,95 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     setBusy((n) => n - 1);
     router.refresh();
   };
-  const save = api.grading.setManualScore.useMutation({
-    onSettled: done,
-    onError: (e) => setError(e.message),
-  });
-  const typeOver = api.grading.setCellScore.useMutation({
-    onSettled: done,
-    onError: (e) => setError(e.message),
-  });
+  // "always": fail right away with no internet (the score then waits on
+  // this device) instead of hanging; weak Wi-Fi gets a few retries.
+  const opts = {
+    networkMode: "always",
+    retry: retryNetwork,
+    retryDelay,
+  } as const;
+  const save = api.grading.setManualScore.useMutation(opts);
+  const typeOver = api.grading.setCellScore.useMutation(opts);
+  const [unsent, setUnsent] = useState(0);
+
+  const send = useCallback(
+    (p: Pending) =>
+      p.t === "manual"
+        ? save.mutateAsync({
+            itemId: p.itemId,
+            studentId: p.studentId,
+            score: p.score,
+          })
+        : typeOver.mutateAsync({
+            sectionId: p.sectionId,
+            studentId: p.studentId,
+            columnId: p.columnId,
+            score: p.score,
+          }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  /** Saves one score; with no internet it waits on this device and goes later. */
+  const saveScore = async (p: Pending) => {
+    setBusy((n) => n + 1);
+    try {
+      if (!navigator.onLine) throw new Error("offline");
+      await send(p);
+      router.refresh();
+    } catch (e) {
+      if (isNetwork(e)) {
+        const q = readQueue().filter((x) => keyOf(x) !== keyOf(p));
+        q.push(p);
+        writeQueue(q);
+        setUnsent(q.length);
+      } else
+        setError(e instanceof Error ? e.message : "Couldn't save that score.");
+    } finally {
+      setBusy((n) => n - 1);
+    }
+  };
+
+  // Send the scores kept on this device as soon as the internet is back
+  // (and whenever the class record opens).
+  useEffect(() => {
+    let running = false;
+    const flush = async () => {
+      if (running || !navigator.onLine) return;
+      const q = readQueue();
+      setUnsent(q.length);
+      if (!q.length) return;
+      running = true;
+      const left: Pending[] = [];
+      for (const p of q) {
+        try {
+          await send(p);
+        } catch (e) {
+          if (isNetwork(e)) left.push(p);
+        }
+      }
+      // Keep anything typed while this was sending.
+      const now = readQueue().filter(
+        (x) => !q.some((y) => keyOf(y) === keyOf(x) && y.score === x.score),
+      );
+      const merged = [
+        ...left.filter((x) => !now.some((y) => keyOf(y) === keyOf(x))),
+        ...now,
+      ];
+      writeQueue(merged);
+      setUnsent(merged.length);
+      running = false;
+      if (left.length < q.length) router.refresh();
+    };
+    const onOnline = () => void flush();
+    void flush();
+    window.addEventListener("online", onOnline);
+    const timer = window.setInterval(() => void flush(), 30000);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.clearInterval(timer);
+    };
+  }, [send, router]);
   const add = api.grading.addManualItem.useMutation({
     onSettled: done,
     onSuccess: () => {
@@ -113,10 +230,17 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     if (score === old && (col.manual || typed || score !== null)) return;
     if (!col.manual && score === null && !typed) return;
     setError(null);
-    setBusy((n) => n + 1);
-    if (col.manual) save.mutate({ itemId: col.id, studentId, score });
+    if (col.manual)
+      void saveScore({ t: "manual", itemId: col.id, studentId, score });
     // Momo's columns: a typed score replaces Momo's; clearing brings it back.
-    else typeOver.mutate({ sectionId, studentId, columnId: col.id, score });
+    else
+      void saveScore({
+        t: "cell",
+        sectionId,
+        studentId,
+        columnId: col.id,
+        score,
+      });
   };
 
   // Enter goes down to the next learner, like a spreadsheet.
@@ -141,6 +265,13 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
   return (
     <>
       <div className="space-y-3 print:hidden">
+        {unsent > 0 && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+            📶 No internet: {unsent} score{unsent === 1 ? " is" : "s are"} saved
+            on this device. They will be sent by themselves when the internet is
+            back. Keep this device and don&apos;t clear the browser.
+          </div>
+        )}
         {failing.length > 0 ? (
           <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900">
             <p className="font-extrabold">
