@@ -16,6 +16,7 @@ export function MomoDog3D({
   hd = false,
   talking = false,
   zoom = 1,
+  full = false,
 }: {
   fallback: React.ReactNode;
   size?: number;
@@ -25,6 +26,8 @@ export function MomoDog3D({
   talking?: boolean;
   /** >1 frames closer (head and shoulders). */
   zoom?: number;
+  /** Frame the whole dog, centered (for big views without a circle). */
+  full?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -67,9 +70,18 @@ export function MomoDog3D({
         const center = box.getCenter(new THREE.Vector3());
         const height = box.max.y - box.min.y;
         const look = new THREE.Vector3(center.x, box.min.y + height * 0.58, center.z);
-        const d = 1.75 / zoom;
-        camera.position.set(center.x + height * 0.55 * (d / 1.75), box.min.y + height * 0.75, center.z + height * d);
-        camera.lookAt(look);
+        if (full) {
+          // The whole dog, centered, a slight 3/4 view from a little above.
+          const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+          const dist = (radius / Math.sin(((camera.fov / 2) * Math.PI) / 180)) * 1.02;
+          const dir = new THREE.Vector3(0.35, 0.18, 1).normalize();
+          camera.position.copy(center).addScaledVector(dir, dist);
+          camera.lookAt(center);
+        } else {
+          const d = 1.75 / zoom;
+          camera.position.set(center.x + height * 0.55 * (d / 1.75), box.min.y + height * 0.75, center.z + height * d);
+          camera.lookAt(look);
+        }
 
         const bone = (name: string) => dog.getObjectByName(name) ?? dog.getObjectByName(name.replace(":", ""));
         const chest = bone("mixamorig:Spine2");
@@ -123,7 +135,7 @@ export function MomoDog3D({
       if (!w.requestIdleCallback) window.clearTimeout(id);
       cleanup?.();
     };
-  }, [size, hd, zoom]);
+  }, [size, hd, zoom, full]);
 
   return (
     <span className="relative inline-block" style={{ width: size, height: size }}>

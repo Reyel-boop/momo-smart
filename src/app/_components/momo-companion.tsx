@@ -57,16 +57,14 @@ export function MomoCompanion({
         </div>
       </div>
 
-      <div className="relative aspect-square w-[min(80vw,340px)] overflow-hidden rounded-full bg-white shadow-[0_30px_80px_-30px_rgba(15,23,42,0.35),inset_0_0_0_10px_#fff,inset_0_0_0_12px_#e2e8f0]">
-        <div className="absolute inset-0 grid place-items-center">
-          <MomoDog3D
-            hd
-            size={340}
-            zoom={1.25}
-            talking={!done}
-            fallback={<LogoMark className="size-full" />}
-          />
-        </div>
+      <div className="relative -mt-2 aspect-square w-[min(80vw,360px)]">
+        <MomoDog3D
+          hd
+          full
+          size={360}
+          talking={!done}
+          fallback={<LogoMark className="size-full" />}
+        />
       </div>
 
       <div

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Wordmark } from "~/app/_components/brand";
 import { DashboardPreview } from "~/app/_components/dashboard-preview";
 import { MomoCompanion } from "~/app/_components/momo-companion";
-import { PeekingDog } from "~/app/_components/peeking-dog";
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -248,12 +247,8 @@ export default async function Home() {
             <h2 className="text-ink mt-2 text-center text-2xl font-extrabold tracking-tight sm:text-3xl">
               The teacher&apos;s command center
             </h2>
-            {/* The right margin leaves room for the dog peeking past the card. */}
-            <div className="relative isolate mt-8 lg:mr-24">
-              <PeekingDog />
-              <div className="relative z-10">
-                <DashboardPreview />
-              </div>
+            <div className="mt-8">
+              <DashboardPreview />
             </div>
           </div>
         </section>

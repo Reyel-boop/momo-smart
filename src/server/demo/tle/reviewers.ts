@@ -14,6 +14,7 @@ import { MATH10_EXAM } from "../exams/math10";
 import { SCIENCE10_EXAM } from "../exams/science10";
 import { VALUES10_EXAM } from "../exams/values10";
 import { GRADE7_EXAMS } from "../exams/g7";
+import { GRADE8_EXAMS } from "../exams/g8";
 import type { QuizItem } from "../grade10-quiz";
 
 const item = (
@@ -1152,6 +1153,7 @@ const SETS: Record<string, QuizItem[]> = {
   MAPEH10: MAPEH10_EXAM,
   VE10: VALUES10_EXAM,
   ...GRADE7_EXAMS,
+  ...GRADE8_EXAMS,
 };
 
 export function reviewerForCourse(courseCode: string): QuizItem[] | null {
