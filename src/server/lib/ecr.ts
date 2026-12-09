@@ -75,8 +75,23 @@ const TRANSMUTATION: Array<[number, number]> = [
 
 const WW_COLS = ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O"];
 const PT_COLS = ["S", "T", "U", "V", "W", "X", "Y", "Z", "AA", "AB"];
-const MALE_ROWS = { first: 12, last: 61 };
-const FEMALE_ROWS = { first: 63, last: 112 };
+/** Where things are in each template. */
+const LAYOUT = {
+  jhs: { male: [12, 61], female: [63, 112], highest: 10, subject: "AG7" },
+  shs: { male: [13, 62], female: [64, 113], highest: 11, subject: "AE7" },
+} as const;
+
+/**
+ * SHS weights per track in the template's hidden Helper table (AQ2:AW5), set
+ * to DO 015 s. 2026 Table 10 for Grade 11 (Strengthened SHS). Grade 12 keeps
+ * DO 8, s. 2015 weights this school year (DO 015 item 49).
+ */
+const SHS_G11: Array<[number, number, number]> = [
+  [20, 50, 30], // Core Subject (All Tracks)
+  [20, 50, 30], // Academic Track: other SHS academic electives
+  [20, 80, 0], // Work Immersion / culminating activity
+  [15, 65, 20], // TVL / Sports / Arts and Design: TechPro electives
+];
 const TERM_NAMES = ["TERM 1", "TERM 2", "TERM 3", "(Not used: DO 015 has 3 terms)"];
 
 /** SF1-style "LAST, FIRST MIDDLE" when Momo has the name parts. */
@@ -109,7 +124,13 @@ export async function buildEcr(opts: {
   singleTerm: boolean;
   /** MAPEH files: names only (their quarter sheets are Music/Arts/PE/Health). */
   namesOnly: boolean;
+  /** Grades 7–10 template, or the SHS one (gradeLevel 11 or 12). */
+  layout?: "jhs" | "shs";
+  gradeLevel?: number | null;
 }): Promise<{ file: Buffer; skipped: number }> {
+  const kind = opts.layout ?? "jhs";
+  const L = LAYOUT[kind];
+  const shs = kind === "shs";
   const zip = await JSZip.loadAsync(opts.template);
   const workbook = await zip.file("xl/workbook.xml")!.async("string");
   const rels = await zip.file("xl/_rels/workbook.xml.rels")!.async("string");
@@ -122,14 +143,14 @@ export async function buildEcr(opts: {
 
   // Learners into rows: males 12–61, females 63–112 (no sex: with the males).
   const rowOf = new Map<string, number>();
-  let m = MALE_ROWS.first;
-  let f = FEMALE_ROWS.first;
+  let m: number = L.male[0];
+  let f: number = L.female[0];
   let skipped = 0;
   for (const l of opts.learners) {
     if (l.sex === "F") {
-      if (f <= FEMALE_ROWS.last) rowOf.set(l.id, f++);
+      if (f <= L.female[1]) rowOf.set(l.id, f++);
       else skipped++;
-    } else if (m <= MALE_ROWS.last) rowOf.set(l.id, m++);
+    } else if (m <= L.male[1]) rowOf.set(l.id, m++);
     else skipped++;
   }
 
@@ -139,7 +160,7 @@ export async function buildEcr(opts: {
   const h = opts.header;
   for (const [ref, v] of [
     ["G4", h.region], ["O4", h.division], ["G5", h.school], ["X5", h.schoolId],
-    ["AG5", h.schoolYear], ["K7", h.gradeSection], ["S7", h.teacher], ["AG7", h.subject],
+    ["AG5", h.schoolYear], ["K7", h.gradeSection], ["S7", h.teacher], [L.subject, h.subject],
   ] as const) {
     x = setCell(x, ref, v || null);
   }
@@ -149,13 +170,24 @@ export async function buildEcr(opts: {
   }
   zip.file(input.path, x);
 
-  // Quarter sheets: the 4 after INPUT DATA.
-  const quarters = sheets.filter((s) => /_?Q[1-4]\s*$/i.test(s.name.trim()));
+  // Quarter sheets: Q1–Q4 (Grades 7–10), or the semester's 1ST and 2ND (SHS).
+  const quarters = sheets.filter((s) =>
+    shs ? /^(1ST|2ND)$/i.test(s.name.trim()) : /_?Q[1-4]\s*$/i.test(s.name.trim()),
+  );
   const pct = (w: number) => `${w}%`;
   for (let q = 0; q < quarters.length; q++) {
     const sheet = quarters[q]!;
     let xml = await read(sheet.path);
-    if (!opts.namesOnly) {
+    if (shs && !opts.namesOnly) {
+      xml = setCell(
+        xml,
+        "A3",
+        opts.gradeLevel === 12
+          ? "(DO 8, s. 2015 weights with the DO 015, s. 2026 Adjusted Transmutation Table)"
+          : "(Pursuant to DepEd Order No. 015, s. 2026)",
+      );
+    }
+    if (!shs && !opts.namesOnly) {
       xml = setCell(xml, "A3", "(Pursuant to DepEd Order No. 015, s. 2026)");
       xml = setCell(xml, "A7", opts.singleTerm ? (q === 0 ? "ONE-TERM SUBJECT" : "(Not used: one-term subject)") : TERM_NAMES[q]!);
       xml = setCell(xml, "F8", `WRITTEN WORKS (${pct(opts.weights.WW)})`);
@@ -170,9 +202,9 @@ export async function buildEcr(opts: {
       const ww = fit(rec.columns.WW, 10);
       const pt = fit(rec.columns.PT, 10);
       const qaPossible = rec.columns.QA.reduce((s, c) => s + c.possible, 0);
-      ww.forEach((c, i) => (xml = setCell(xml, `${WW_COLS[i]}10`, c.possible)));
-      pt.forEach((c, i) => (xml = setCell(xml, `${PT_COLS[i]}10`, c.possible)));
-      if (qaPossible) xml = setCell(xml, "AF10", qaPossible);
+      ww.forEach((c, i) => (xml = setCell(xml, `${WW_COLS[i]}${L.highest}`, c.possible)));
+      pt.forEach((c, i) => (xml = setCell(xml, `${PT_COLS[i]}${L.highest}`, c.possible)));
+      if (qaPossible) xml = setCell(xml, `AF${L.highest}`, qaPossible);
       for (const l of rec.learners) {
         const r = rowOf.get(l.id);
         if (!r) continue;
@@ -188,7 +220,41 @@ export async function buildEcr(opts: {
     zip.file(sheet.path, xml);
   }
 
-  if (!opts.namesOnly) {
+  if (shs && !opts.namesOnly) {
+    const helper = sheets.find((s) => /helper/i.test(s.name));
+    if (helper) {
+      let xml = await read(helper.path);
+      // Adjusted Transmutation Table (AX1:AY41: from, grade).
+      TRANSMUTATION.forEach(([from, grade], i) => {
+        xml = setCell(xml, `AX${i + 1}`, from);
+        xml = setCell(xml, `AY${i + 1}`, grade);
+      });
+      if (opts.gradeLevel !== 12) {
+        SHS_G11.forEach(([ww, pt, qa], i) => {
+          const r = i + 2;
+          xml = setCell(xml, `AR${r}`, `WRITTEN WORK (${ww}%)`);
+          xml = setCell(xml, `AS${r}`, `PERFORMANCE TASKS (${pt}%)`);
+          xml = setCell(xml, `AT${r}`, `EXAMS (${qa}%)`);
+          xml = setCell(xml, `AU${r}`, ww / 100);
+          xml = setCell(xml, `AV${r}`, pt / 100);
+          xml = setCell(xml, `AW${r}`, qa / 100);
+        });
+      }
+      // The template's maker's email addresses (cells and mailto links):
+      // not ours to hand out.
+      xml = setCell(xml, "AQ7", null);
+      xml = setCell(xml, "AQ8", null);
+      xml = xml.replace(/<hyperlink\b[^>]*ref="AQ[78]"[^>]*\/>/g, "").replace(/<hyperlinks>\s*<\/hyperlinks>/g, "");
+      zip.file(helper.path, xml);
+      const relsPath = helper.path.replace(/worksheets\/([^/]+)$/, "worksheets/_rels/$1.rels");
+      const helperRels = zip.file(relsPath);
+      if (helperRels) {
+        zip.file(relsPath, (await helperRels.async("string")).replace(/<Relationship\b[^>]*Target="mailto:[^"]*"[^>]*\/>/g, ""));
+      }
+    }
+  }
+
+  if (!shs && !opts.namesOnly) {
     // Adjusted Transmutation Table into the hidden sheet (G2:J42).
     const hidden = sheets.find((s) => /do not delete/i.test(s.name));
     if (hidden) {
@@ -215,6 +281,15 @@ export async function buildEcr(opts: {
       });
       zip.file(summary.path, xml);
     }
+  }
+
+  // No email addresses from the template's makers in what we hand out.
+  const ss = zip.file("xl/sharedStrings.xml");
+  if (ss) {
+    zip.file(
+      "xl/sharedStrings.xml",
+      (await ss.async("string")).replace(/(<t[^>]*>)(?:mailto:)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+(<\/t>)/g, "$1$2"),
+    );
   }
 
   // Recalculate everything when the file is opened.
