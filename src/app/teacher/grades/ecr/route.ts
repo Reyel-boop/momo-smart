@@ -1,6 +1,7 @@
 import { buildEcr } from "~/server/lib/ecr";
 import { gradeOfCourse, type LearningArea } from "~/server/lib/deped";
 import { api } from "~/trpc/server";
+import { withoutPlaceholders } from "~/server/lib/class-record";
 
 /** DepEd's E-Class Record template for each learning area (public/ecr). */
 const TEMPLATE: Record<LearningArea, string> = {
@@ -24,14 +25,21 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const sectionId = url.searchParams.get("section");
   const blank = url.searchParams.get("blank") === "1";
-  const quarter = Math.min(4, Math.max(1, Number(url.searchParams.get("quarter")) || 1));
+  const quarter = Math.min(
+    4,
+    Math.max(1, Number(url.searchParams.get("quarter")) || 1),
+  );
   if (!sectionId) return new Response("Missing section.", { status: 400 });
 
   let first;
   try {
-    first = await api.grading.classRecord({ sectionId, term: 1 });
+    first = withoutPlaceholders(
+      await api.grading.classRecord({ sectionId, term: 1 }),
+    );
   } catch {
-    return new Response("You can't download this class record.", { status: 403 });
+    return new Response("You can't download this class record.", {
+      status: 403,
+    });
   }
   const grade = gradeOfCourse(first.course);
   const shs = grade !== null && grade >= 11;
@@ -52,8 +60,22 @@ export async function GET(request: Request) {
       : first.singleTerm
         ? [first, null, null]
         : shs
-          ? [first, await api.grading.classRecord({ sectionId, term: 2 }), null]
-          : [first, await api.grading.classRecord({ sectionId, term: 2 }), await api.grading.classRecord({ sectionId, term: 3 })];
+          ? [
+              first,
+              withoutPlaceholders(
+                await api.grading.classRecord({ sectionId, term: 2 }),
+              ),
+              null,
+            ]
+          : [
+              first,
+              withoutPlaceholders(
+                await api.grading.classRecord({ sectionId, term: 2 }),
+              ),
+              withoutPlaceholders(
+                await api.grading.classRecord({ sectionId, term: 3 }),
+              ),
+            ];
 
   const { file: out } = await buildEcr({
     template: await res.arrayBuffer(),
@@ -67,7 +89,11 @@ export async function GET(request: Request) {
       teacher: first.teacher,
       subject: first.course,
     },
-    learners: first.learners.map((l) => ({ id: l.id, name: first.formalNames[l.id] ?? l.name, sex: l.sex })),
+    learners: first.learners.map((l) => ({
+      id: l.id,
+      name: first.formalNames[l.id] ?? l.name,
+      sex: l.sex,
+    })),
     terms,
     weights: first.weights,
     singleTerm: first.singleTerm,
@@ -75,12 +101,14 @@ export async function GET(request: Request) {
     layout: shs ? "shs" : "jhs",
     gradeLevel: grade,
   });
-  const name = `E-Class-Record-${first.section}-${first.course}${blank ? "-blank" : ""}`
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const name =
+    `E-Class-Record-${first.section}-${first.course}${blank ? "-blank" : ""}`
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   return new Response(new Uint8Array(out), {
     headers: {
-      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="${name}.xlsx"`,
       "Cache-Control": "no-store",
     },

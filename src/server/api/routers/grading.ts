@@ -839,6 +839,27 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /** Removes a score column and all its scores. */
+  /** Change a column's perfect score (not below a score already typed). */
+  setManualMax: teacherProcedure
+    .input(z.object({ itemId: z.string(), maxPoints: z.number().positive().max(1000) }))
+    .mutation(async ({ ctx, input }) => {
+      const item = await ctx.db.manualItem.findUnique({
+        where: { id: input.itemId },
+        select: { sectionId: true, scores: { select: { score: true } } },
+      });
+      if (!item) throw new TRPCError({ code: "NOT_FOUND" });
+      await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      const top = Math.max(0, ...item.scores.map((x) => x.score));
+      if (top > input.maxPoints) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `A learner already has ${top} in this column. The perfect score can't be lower than that.`,
+        });
+      }
+      await ctx.db.manualItem.update({ where: { id: input.itemId }, data: { maxPoints: input.maxPoints } });
+      return { ok: true };
+    }),
+
   deleteManualItem: teacherProcedure
     .input(z.object({ itemId: z.string() }))
     .mutation(async ({ ctx, input }) => {

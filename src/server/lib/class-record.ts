@@ -29,7 +29,17 @@ export type Comp = "WW" | "PT" | "QA";
 const COMPS: Comp[] = ["WW", "PT", "QA"];
 
 /** manual: the teacher's own column (typed in the class record). */
-export type RecordColumn = { id: string; title: string; possible: number; manual?: boolean };
+export type RecordColumn = {
+  id: string;
+  title: string;
+  possible: number;
+  manual?: boolean;
+  /** A Summative Test column not made yet: the teacher types its perfect score first. */
+  placeholder?: boolean;
+};
+
+/** DO 015: the Exams component has the Summative Tests and the Term Exam. */
+export const SUMMATIVE_TESTS = ["Summative Test 1", "Summative Test 2"];
 export type RecordLearner = {
   id: string;
   name: string;
@@ -297,6 +307,18 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     });
   }
 
+  // Every term has two Summative Tests under Exams, first in the list.
+  for (const title of SUMMATIVE_TESTS) {
+    if (!columns.QA.some((c) => c.manual && c.title.toLowerCase() === title.toLowerCase())) {
+      columns.QA.push({ id: `new:${title}`, title, possible: 0, manual: true, placeholder: true });
+    }
+  }
+  const rank = (c: RecordColumn) => {
+    const i = SUMMATIVE_TESTS.findIndex((x) => x.toLowerCase() === c.title.toLowerCase());
+    return c.manual && i >= 0 ? i : 9;
+  };
+  columns.QA.sort((a, b) => rank(a) - rank(b));
+
   const teacher = section.teacher.user;
   // "LAST, FIRST MIDDLE" for DepEd forms when the SF1 details are known.
   const formal = new Map(
@@ -324,5 +346,17 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     weights: WEIGHTS[area ?? "ENG"],
     columns,
     learners,
+  };
+}
+
+/** The record without the empty Summative Test columns (for files). */
+export function withoutPlaceholders<T extends { columns: Record<Comp, RecordColumn[]> }>(r: T): T {
+  return {
+    ...r,
+    columns: {
+      WW: r.columns.WW.filter((c) => !c.placeholder),
+      PT: r.columns.PT.filter((c) => !c.placeholder),
+      QA: r.columns.QA.filter((c) => !c.placeholder),
+    },
   };
 }

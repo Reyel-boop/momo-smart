@@ -185,6 +185,10 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     onSettled: done,
     onError: (e) => setError(e.message),
   });
+  const setMaxPts = api.grading.setManualMax.useMutation({
+    onSettled: done,
+    onError: (e) => setError(e.message),
+  });
   const remove = api.grading.deleteManualItem.useMutation({
     onSettled: done,
     onError: (e) => setError(e.message),
@@ -315,7 +319,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           <span className="text-muted ml-auto text-xs">
             {busy > 0
               ? "Saving…"
-              : "Type a score in any box, then press Enter. It saves by itself. Clear a box Momo filled to use Momo's score again."}
+              : "Type a score in any box, then press Enter. It saves by itself. Yellow ? = type the perfect score of that test first."}
           </span>
           {adding && (
             <form
@@ -411,7 +415,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   title={col.title}
                 >
                   <span className="block truncate">{col.title}</span>
-                  {col.manual && (
+                  {col.manual && !col.placeholder && (
                     <button
                       type="button"
                       className="text-[8px] font-bold text-rose-700 hover:underline print:hidden"
@@ -445,8 +449,49 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           <tr className="bg-slate-50">
             {COMPS.map((c) => [
               ...r.columns[c].map((col) => (
-                <th key={col.id} className={cell}>
-                  {show(col.possible)}
+                <th key={col.id} className={col.manual ? `${cell} p-0` : cell}>
+                  {col.manual ? (
+                    <input
+                      key={`${col.id}-${col.possible}`}
+                      defaultValue={col.placeholder ? "" : show(col.possible)}
+                      placeholder="?"
+                      inputMode="decimal"
+                      aria-label={`Perfect score of ${col.title}`}
+                      title="Perfect score: type it here"
+                      onFocus={(e) => e.currentTarget.select()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                      onBlur={(e) => {
+                        const text = e.currentTarget.value.trim();
+                        if (text === "" || Number(text) === col.possible)
+                          return;
+                        const m = Number(text);
+                        if (!(m > 0) || m > 1000) {
+                          setError("Type a perfect score above 0.");
+                          return;
+                        }
+                        setError(null);
+                        setBusy((x) => x + 1);
+                        if (col.placeholder)
+                          add.mutate({
+                            sectionId,
+                            title: col.title,
+                            component: c,
+                            term: r.term,
+                            maxPoints: m,
+                          });
+                        else setMaxPts.mutate({ itemId: col.id, maxPoints: m });
+                      }}
+                      className={`w-10 py-0.5 text-center font-bold outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${
+                        col.placeholder
+                          ? "bg-amber-100 placeholder:text-amber-700"
+                          : "bg-white"
+                      }`}
+                    />
+                  ) : (
+                    show(col.possible)
+                  )}
                 </th>
               )),
               <th key={`${c}-t`} className={cell}>
@@ -529,6 +574,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                             data-col={col.id}
                             defaultValue={show(l.cells[col.id])}
                             inputMode="decimal"
+                            disabled={col.placeholder}
                             aria-label={`${col.title}, ${l.name}`}
                             onFocus={(e) => e.currentTarget.select()}
                             onKeyDown={(e) => move(e, row, col.id)}
