@@ -34,7 +34,7 @@ export type RecordColumn = {
   title: string;
   possible: number;
   manual?: boolean;
-  /** A Summative Test column not made yet: the teacher types its perfect score first. */
+  /** A Summative Test column not made yet (made on its first score; perfect score 50 unless changed). */
   placeholder?: boolean;
 };
 
@@ -49,18 +49,32 @@ export type RecordLearner = {
   cells: Record<string, number | null>;
   /** Columns where the teacher typed over Momo's score. */
   typed: string[];
-  totals: Record<Comp, { score: number; possible: number; ps: number | null; ws: number | null }>;
+  totals: Record<
+    Comp,
+    { score: number; possible: number; ps: number | null; ws: number | null }
+  >;
   initial: number | null;
   grade: number | null;
 };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-const finished = (a: { status: string; totalScore: number | null; autoScore: number | null }) =>
-  a.status !== "IN_PROGRESS" && a.status !== "VOIDED" ? (a.totalScore ?? a.autoScore ?? 0) : null;
+const finished = (a: {
+  status: string;
+  totalScore: number | null;
+  autoScore: number | null;
+}) =>
+  a.status !== "IN_PROGRESS" && a.status !== "VOIDED"
+    ? (a.totalScore ?? a.autoScore ?? 0)
+    : null;
 
 function bestOf(
-  attempts: Array<{ studentId: string; status: string; totalScore: number | null; autoScore: number | null }>,
+  attempts: Array<{
+    studentId: string;
+    status: string;
+    totalScore: number | null;
+    autoScore: number | null;
+  }>,
   studentId: string,
 ) {
   let top: number | null = null;
@@ -86,7 +100,12 @@ function finish(
     const { score, possible } = raw[c];
     if (possible > 0) {
       const ps = (score / possible) * 100;
-      totals[c] = { score: round2(score), possible, ps: round2(ps), ws: round2((ps * weights[c]) / 100) };
+      totals[c] = {
+        score: round2(score),
+        possible,
+        ps: round2(ps),
+        ws: round2((ps * weights[c]) / 100),
+      };
       sum += ps * weights[c];
       used += weights[c];
       items.push({ component: c, score, possible });
@@ -108,10 +127,24 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       id: true,
       code: true,
       gradeSource: true,
-      course: { select: { code: true, name: true, department: { select: { code: true } } } },
+      course: {
+        select: {
+          code: true,
+          name: true,
+          department: { select: { code: true } },
+        },
+      },
       term: { select: { startDate: true, endDate: true, schoolYear: true } },
       teacher: { select: { user: { select: { name: true, title: true } } } },
-      school: { select: { name: true, depedId: true, region: true, division: true, district: true } },
+      school: {
+        select: {
+          name: true,
+          depedId: true,
+          region: true,
+          division: true,
+          district: true,
+        },
+      },
     },
   });
   const area = learningAreaOf(section.course);
@@ -123,7 +156,13 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     orderBy: { student: { user: { name: "asc" } } },
     select: {
       student: {
-        select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
+        select: {
+          id: true,
+          studentNumber: true,
+          sex: true,
+          info: true,
+          user: { select: { name: true } },
+        },
       },
     },
   });
@@ -131,7 +170,9 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   const ids = students.map((s) => s.id);
 
   const columns: Record<Comp, RecordColumn[]> = { WW: [], PT: [], QA: [] };
-  const cell = new Map<string, Record<string, number | null>>(ids.map((id) => [id, {}]));
+  const cell = new Map<string, Record<string, number | null>>(
+    ids.map((id) => [id, {}]),
+  );
   // A score the teacher typed over Momo's replaces it.
   const typed = await loadTyped(db, sectionId, ids);
   const typedCols = new Map<string, string[]>(ids.map((id) => [id, []]));
@@ -145,7 +186,13 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   const manual = await db.manualItem.findMany({
     where: { sectionId, ...(singleTerm ? {} : { term: t }) },
     orderBy: { createdAt: "asc" },
-    select: { id: true, title: true, component: true, maxPoints: true, scores: { select: { studentId: true, score: true } } },
+    select: {
+      id: true,
+      title: true,
+      component: true,
+      maxPoints: true,
+      scores: { select: { studentId: true, score: true } },
+    },
   });
 
   let learners: RecordLearner[];
@@ -153,7 +200,11 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
 
   // Raw totals from the cells (blank = not counted).
   const rawOf = (cells: Record<string, number | null>) => {
-    const raw = { WW: { score: 0, possible: 0 }, PT: { score: 0, possible: 0 }, QA: { score: 0, possible: 0 } };
+    const raw = {
+      WW: { score: 0, possible: 0 },
+      PT: { score: 0, possible: 0 },
+      QA: { score: 0, possible: 0 },
+    };
     for (const c of COMPS) {
       for (const col of columns[c]) {
         const v = cells[col.id];
@@ -168,12 +219,26 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   if (manualOnly) {
     // "Input grades manually": only the teacher's own columns.
     for (const m of manual) {
-      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
-      for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
+      columns[m.component as Comp]?.push({
+        id: m.id,
+        title: m.title,
+        possible: m.maxPoints,
+        manual: true,
+      });
+      for (const id of ids)
+        put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
     }
     learners = students.map((s) => {
       const cells = cell.get(s.id)!;
-      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, typed: [], ...finish(area, rawOf(cells)) };
+      return {
+        id: s.id,
+        name: s.user.name ?? s.studentNumber,
+        lrn: s.studentNumber,
+        sex: s.sex,
+        cells,
+        typed: [],
+        ...finish(area, rawOf(cells)),
+      };
     });
   } else if (area === "TLE") {
     // Same sources as the TLE grade.
@@ -184,18 +249,34 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         bankForUnitId: null,
         assignmentId: null,
         publishedAt: { not: null },
-        NOT: [{ id: { startsWith: "reviewer-" } }, { id: { startsWith: "summative-" } }, { id: { startsWith: "exam-" } }],
+        NOT: [
+          { id: { startsWith: "reviewer-" } },
+          { id: { startsWith: "summative-" } },
+          { id: { startsWith: "exam-" } },
+        ],
       },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
         title: true,
         totalPoints: true,
-        attempts: { where: { studentId: { in: ids } }, select: { studentId: true, status: true, totalScore: true, autoScore: true } },
+        attempts: {
+          where: { studentId: { in: ids } },
+          select: {
+            studentId: true,
+            status: true,
+            totalScore: true,
+            autoScore: true,
+          },
+        },
       },
     });
     unitSets.forEach((set, i) => {
-      columns.WW.push({ id: set.id, title: `UQ ${i + 1}`, possible: set.totalPoints });
+      columns.WW.push({
+        id: set.id,
+        title: `UQ ${i + 1}`,
+        possible: set.totalPoints,
+      });
       for (const id of ids) put(id, set.id, bestOf(set.attempts, id));
     });
     const tle = await tleGradesForSection(db, sectionId, ids);
@@ -208,24 +289,44 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
               id: true,
               totalPoints: true,
               publishedAt: true,
-              attempts: { where: { studentId: { in: ids } }, select: { studentId: true, status: true, totalScore: true, autoScore: true } },
+              attempts: {
+                where: { studentId: { in: ids } },
+                select: {
+                  studentId: true,
+                  status: true,
+                  totalScore: true,
+                  autoScore: true,
+                },
+              },
             },
           }),
         ),
       );
       const rp = reviewer?.totalPoints ?? 50;
       columns.WW.push({ id: "reviewer", title: "Reviewer", possible: rp });
-      for (const id of ids) put(id, "reviewer", reviewer ? bestOf(reviewer.attempts, id) : null);
+      for (const id of ids)
+        put(id, "reviewer", reviewer ? bestOf(reviewer.attempts, id) : null);
       if (exam?.publishedAt) {
-        columns.QA.push({ id: "exam", title: "Exam", possible: exam.totalPoints });
+        columns.QA.push({
+          id: "exam",
+          title: "Exam",
+          possible: exam.totalPoints,
+        });
         for (const id of ids) put(id, "exam", bestOf(exam.attempts, id));
       }
     }
     columns.PT.push({ id: "stars", title: "Game stars", possible: tle.goal });
-    for (const id of ids) put(id, "stars", Math.min(tle.rows.get(id)?.pt.stars ?? 0, tle.goal));
+    for (const id of ids)
+      put(id, "stars", Math.min(tle.rows.get(id)?.pt.stars ?? 0, tle.goal));
     for (const m of manual) {
-      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
-      for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
+      columns[m.component as Comp]?.push({
+        id: m.id,
+        title: m.title,
+        possible: m.maxPoints,
+        manual: true,
+      });
+      for (const id of ids)
+        put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
     }
     learners = students.map((s) => {
       const r = tle.rows.get(s.id);
@@ -234,13 +335,25 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         PT: { score: r?.pt.score ?? 0, possible: r?.pt.possible ?? 0 },
         QA: { score: r?.qa?.score ?? 0, possible: r?.qa?.possible ?? 0 },
       };
-      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells: cell.get(s.id)!, typed: typedCols.get(s.id)!, ...finish(area, raw) };
+      return {
+        id: s.id,
+        name: s.user.name ?? s.studentNumber,
+        lrn: s.studentNumber,
+        sex: s.sex,
+        cells: cell.get(s.id)!,
+        typed: typedCols.get(s.id)!,
+        ...finish(area, raw),
+      };
     });
   } else {
     // Like the report card: released assignments, the course Exam, class record.
     const { startDate, endDate } = section.term;
     const assignments = await db.assignment.findMany({
-      where: { sectionId, publishedAt: { not: null }, pointsPossible: { gt: 0 } },
+      where: {
+        sectionId,
+        publishedAt: { not: null },
+        pointsPossible: { gt: 0 },
+      },
       orderBy: { dueAt: "asc" },
       select: {
         id: true,
@@ -251,18 +364,31 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         category: { select: { name: true } },
         submissions: {
           where: { studentId: { in: ids } },
-          select: { studentId: true, status: true, grade: { select: { score: true, status: true } } },
+          select: {
+            studentId: true,
+            status: true,
+            grade: { select: { score: true, status: true } },
+          },
         },
       },
     });
     for (const a of assignments) {
       if (termOf(a.dueAt, startDate, endDate) !== t) continue;
-      columns[componentOf(a)].push({ id: a.id, title: a.title, possible: a.pointsPossible });
+      columns[componentOf(a)].push({
+        id: a.id,
+        title: a.title,
+        possible: a.pointsPossible,
+      });
       for (const id of ids) {
         const sub = a.submissions.find((x) => x.studentId === id);
         let v: number | null = null;
         if (sub?.status === "MISSING") v = 0;
-        else if (sub?.status !== "EXCUSED" && sub?.grade?.status === "RELEASED" && sub.grade.score !== null) v = sub.grade.score;
+        else if (
+          sub?.status !== "EXCUSED" &&
+          sub?.grade?.status === "RELEASED" &&
+          sub.grade.score !== null
+        )
+          v = sub.grade.score;
         put(id, a.id, v);
       }
     }
@@ -272,7 +398,16 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         select: {
           totalPoints: true,
           publishedAt: true,
-          attempts: { where: { studentId: { in: ids } }, select: { studentId: true, status: true, totalScore: true, autoScore: true, submittedAt: true } },
+          attempts: {
+            where: { studentId: { in: ids } },
+            select: {
+              studentId: true,
+              status: true,
+              totalScore: true,
+              autoScore: true,
+              submittedAt: true,
+            },
+          },
         },
       });
       if (exam?.publishedAt && exam.totalPoints > 0) {
@@ -282,8 +417,12 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
           const mine = exam.attempts.filter((a) => a.studentId === id);
           const best = bestOf(mine, id);
           const taking = mine.some((a) => a.status === "IN_PROGRESS");
-          const when = mine.find((a) => a.submittedAt)?.submittedAt ?? exam.publishedAt;
-          if (termOf(when, startDate, endDate) !== t || (best === null && taking)) {
+          const when =
+            mine.find((a) => a.submittedAt)?.submittedAt ?? exam.publishedAt;
+          if (
+            termOf(when, startDate, endDate) !== t ||
+            (best === null && taking)
+          ) {
             values.set(id, null);
             continue;
           }
@@ -291,30 +430,60 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
           values.set(id, best ?? 0);
         }
         if (any) {
-          columns.QA.push({ id: "exam", title: "Exam", possible: exam.totalPoints });
+          columns.QA.push({
+            id: "exam",
+            title: "Exam",
+            possible: exam.totalPoints,
+          });
           for (const id of ids) put(id, "exam", values.get(id) ?? null);
         }
       }
     }
     for (const m of manual) {
-      columns[m.component as Comp]?.push({ id: m.id, title: m.title, possible: m.maxPoints, manual: true });
-      for (const id of ids) put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
+      columns[m.component as Comp]?.push({
+        id: m.id,
+        title: m.title,
+        possible: m.maxPoints,
+        manual: true,
+      });
+      for (const id of ids)
+        put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
     }
     learners = students.map((s) => {
       const cells = cell.get(s.id)!;
       const raw = rawOf(cells);
-      return { id: s.id, name: s.user.name ?? s.studentNumber, lrn: s.studentNumber, sex: s.sex, cells, typed: typedCols.get(s.id)!, ...finish(area, raw) };
+      return {
+        id: s.id,
+        name: s.user.name ?? s.studentNumber,
+        lrn: s.studentNumber,
+        sex: s.sex,
+        cells,
+        typed: typedCols.get(s.id)!,
+        ...finish(area, raw),
+      };
     });
   }
 
   // Every term has two Summative Tests under Exams, first in the list.
   for (const title of SUMMATIVE_TESTS) {
-    if (!columns.QA.some((c) => c.manual && c.title.toLowerCase() === title.toLowerCase())) {
-      columns.QA.push({ id: `new:${title}`, title, possible: 0, manual: true, placeholder: true });
+    if (
+      !columns.QA.some(
+        (c) => c.manual && c.title.toLowerCase() === title.toLowerCase(),
+      )
+    ) {
+      columns.QA.push({
+        id: `new:${title}`,
+        title,
+        possible: 50,
+        manual: true,
+        placeholder: true,
+      });
     }
   }
   const rank = (c: RecordColumn) => {
-    const i = SUMMATIVE_TESTS.findIndex((x) => x.toLowerCase() === c.title.toLowerCase());
+    const i = SUMMATIVE_TESTS.findIndex(
+      (x) => x.toLowerCase() === c.title.toLowerCase(),
+    );
     return c.manual && i >= 0 ? i : 9;
   };
   columns.QA.sort((a, b) => rank(a) - rank(b));
@@ -350,7 +519,9 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
 }
 
 /** The record without the empty Summative Test columns (for files). */
-export function withoutPlaceholders<T extends { columns: Record<Comp, RecordColumn[]> }>(r: T): T {
+export function withoutPlaceholders<
+  T extends { columns: Record<Comp, RecordColumn[]> },
+>(r: T): T {
   return {
     ...r,
     columns: {

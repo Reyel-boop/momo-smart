@@ -29,11 +29,6 @@ export async function ClassRecordPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
-          <p className="text-muted text-sm">
-            {r.source === "MANUAL"
-              ? "Only the grades you type in count. Add a column, then type each learner's score. They stay when you switch back to online courses."
-              : "Scores from Momo's online courses fill in by themselves. Add your own columns, or type over any score."}
-          </p>
         </div>
         <SourceToggle sectionId={sectionId} source={r.source} />
       </div>
@@ -57,7 +52,7 @@ export async function ClassRecordPanel({
             href={`/teacher/grades/class-record?section=${sectionId}&term=${r.term}`}
             className="text-brand hover:underline"
           >
-            🖨️ Full page / Print
+            🖨️ Print
           </Link>
           <details className="relative">
             <summary className="text-muted hover:text-ink cursor-pointer">
@@ -89,7 +84,7 @@ export async function ClassRecordPanel({
 
       {r.learners.length === 0 && <FillClass sectionId={sectionId} />}
 
-      <div className="overflow-x-auto text-[11px] text-slate-900">
+      <div className="overflow-x-auto text-[13px] text-slate-900">
         <RecordSheet sectionId={sectionId} r={r} />
       </div>
     </section>

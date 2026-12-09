@@ -24,7 +24,11 @@ import {
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
 import { GAMES, type GameId } from "~/lib/games/catalog";
 import { classRecord } from "~/server/lib/class-record";
-import { gradedGames, loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
+import {
+  gradedGames,
+  loadTyped,
+  tleGradesForSection,
+} from "~/server/lib/tle-grade";
 import type { Prisma, PrismaClient } from "../../../../generated/prisma";
 
 /** Scopes a query to the sections the caller may grade (an admin: their school's). */
@@ -649,14 +653,21 @@ export const gradingRouter = createTRPCRouter({
       return {
         goal,
         hasExam,
-        games: gradedGames(section.course.code).map((g) => GAMES[g as GameId]?.title ?? g),
+        games: gradedGames(section.course.code).map(
+          (g) => GAMES[g as GameId]?.title ?? g,
+        ),
         rows: Object.fromEntries(rows),
       };
     }),
 
   /** The game stars that count as a full Performance Task score in a class. */
   setGameStarGoal: teacherProcedure
-    .input(z.object({ sectionId: z.string(), goal: z.number().int().min(1).max(5000) }))
+    .input(
+      z.object({
+        sectionId: z.string(),
+        goal: z.number().int().min(1).max(5000),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
       await ctx.db.section.update({
@@ -670,19 +681,36 @@ export const gradingRouter = createTRPCRouter({
   homeroomsForClass: teacherProcedure
     .input(z.object({ sectionId: z.string() }))
     .query(async ({ ctx, input }) => {
-      const section = await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const section = await assertTeachesSection(
+        ctx.db,
+        ctx.session.user,
+        input.sectionId,
+      );
       const [cls, rooms] = await Promise.all([
-        ctx.db.section.findUnique({ where: { id: section.id }, select: { code: true } }),
+        ctx.db.section.findUnique({
+          where: { id: section.id },
+          select: { code: true },
+        }),
         ctx.db.homeroom.findMany({
           where: { schoolId: section.schoolId },
           orderBy: [{ gradeLevel: "asc" }, { name: "asc" }],
-          select: { id: true, name: true, gradeLevel: true, _count: { select: { students: true } } },
+          select: {
+            id: true,
+            name: true,
+            gradeLevel: true,
+            _count: { select: { students: true } },
+          },
         }),
       ]);
       const code = cls?.code.trim().toLowerCase() ?? "";
       return {
-        suggested: rooms.find((r) => r.name.trim().toLowerCase() === code)?.id ?? null,
-        rooms: rooms.map((r) => ({ id: r.id, label: `Grade ${r.gradeLevel} – ${r.name}`, learners: r._count.students })),
+        suggested:
+          rooms.find((r) => r.name.trim().toLowerCase() === code)?.id ?? null,
+        rooms: rooms.map((r) => ({
+          id: r.id,
+          label: `Grade ${r.gradeLevel} – ${r.name}`,
+          learners: r._count.students,
+        })),
       };
     }),
 
@@ -690,12 +718,25 @@ export const gradingRouter = createTRPCRouter({
   enrollHomeroom: teacherProcedure
     .input(z.object({ sectionId: z.string(), homeroomId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const section = await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const section = await assertTeachesSection(
+        ctx.db,
+        ctx.session.user,
+        input.sectionId,
+      );
       const room = await ctx.db.homeroom.findFirst({
         where: { id: input.homeroomId, schoolId: section.schoolId },
-        select: { students: { where: { user: { isActive: true } }, select: { id: true } } },
+        select: {
+          students: {
+            where: { user: { isActive: true } },
+            select: { id: true },
+          },
+        },
       });
-      if (!room) throw new TRPCError({ code: "NOT_FOUND", message: "Section not found." });
+      if (!room)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Section not found.",
+        });
       const ids = room.students.map((s) => s.id);
       await ctx.db.$transaction([
         ctx.db.enrollment.createMany({
@@ -703,7 +744,11 @@ export const gradingRouter = createTRPCRouter({
           skipDuplicates: true,
         }),
         ctx.db.enrollment.updateMany({
-          where: { sectionId: section.id, studentId: { in: ids }, status: { not: "ACTIVE" } },
+          where: {
+            sectionId: section.id,
+            studentId: { in: ids },
+            status: { not: "ACTIVE" },
+          },
           data: { status: "ACTIVE", droppedAt: null },
         }),
       ]);
@@ -716,11 +761,29 @@ export const gradingRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
       const sets = await ctx.db.assessment.findMany({
-        where: { sectionId: input.sectionId, bankForUnitId: null, attempts: { some: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } } } },
+        where: {
+          sectionId: input.sectionId,
+          bankForUnitId: null,
+          attempts: { some: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } } },
+        },
         orderBy: { createdAt: "asc" },
-        select: { id: true, title: true, _count: { select: { attempts: { where: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } } } } } },
+        select: {
+          id: true,
+          title: true,
+          _count: {
+            select: {
+              attempts: {
+                where: { status: { notIn: ["IN_PROGRESS", "VOIDED"] } },
+              },
+            },
+          },
+        },
       });
-      return sets.map((x) => ({ id: x.id, title: x.title, takers: x._count.attempts }));
+      return sets.map((x) => ({
+        id: x.id,
+        title: x.title,
+        takers: x._count.attempts,
+      }));
     }),
 
   /**
@@ -744,7 +807,10 @@ export const gradingRouter = createTRPCRouter({
               order: true,
               prompt: true,
               type: true,
-              options: { orderBy: { order: "asc" }, select: { id: true, label: true, text: true, isCorrect: true } },
+              options: {
+                orderBy: { order: "asc" },
+                select: { id: true, label: true, text: true, isCorrect: true },
+              },
             },
           },
           attempts: {
@@ -752,17 +818,26 @@ export const gradingRouter = createTRPCRouter({
             orderBy: { submittedAt: "desc" },
             select: {
               studentId: true,
-              responses: { select: { questionId: true, selectedOptionIds: true, isCorrect: true } },
+              responses: {
+                select: {
+                  questionId: true,
+                  selectedOptionIds: true,
+                  isCorrect: true,
+                },
+              },
             },
           },
         },
       });
-      if (!set?.sectionId) throw new TRPCError({ code: "NOT_FOUND", message: "Not found." });
+      if (!set?.sectionId)
+        throw new TRPCError({ code: "NOT_FOUND", message: "Not found." });
       await assertTeachesSection(ctx.db, ctx.session.user, set.sectionId);
 
       // Each learner's latest finished try.
       const seen = new Set<string>();
-      const latest = set.attempts.filter((a) => (seen.has(a.studentId) ? false : (seen.add(a.studentId), true)));
+      const latest = set.attempts.filter((a) =>
+        seen.has(a.studentId) ? false : (seen.add(a.studentId), true),
+      );
       const questions = set.questions.map((q) => {
         let answered = 0;
         let right = 0;
@@ -772,7 +847,8 @@ export const gradingRouter = createTRPCRouter({
           if (!r) continue;
           answered++;
           if (r.isCorrect) right++;
-          for (const o of r.selectedOptionIds) picks.set(o, (picks.get(o) ?? 0) + 1);
+          for (const o of r.selectedOptionIds)
+            picks.set(o, (picks.get(o) ?? 0) + 1);
         }
         return {
           id: q.id,
@@ -781,7 +857,12 @@ export const gradingRouter = createTRPCRouter({
           answered,
           right,
           percent: answered ? Math.round((right / answered) * 100) : null,
-          options: q.options.map((o) => ({ label: o.label, text: o.text, isCorrect: o.isCorrect, picks: picks.get(o.id) ?? 0 })),
+          options: q.options.map((o) => ({
+            label: o.label,
+            text: o.text,
+            isCorrect: o.isCorrect,
+            picks: picks.get(o.id) ?? 0,
+          })),
         };
       });
       questions.sort((a, b) => (a.percent ?? 101) - (b.percent ?? 101));
@@ -790,7 +871,9 @@ export const gradingRouter = createTRPCRouter({
 
   /** The printable DepEd class record for one class and term. */
   classRecord: teacherProcedure
-    .input(z.object({ sectionId: z.string(), term: z.number().int().min(1).max(3) }))
+    .input(
+      z.object({ sectionId: z.string(), term: z.number().int().min(1).max(3) }),
+    )
     .query(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
       return classRecord(ctx.db, input.sectionId, input.term as 1 | 2 | 3);
@@ -832,6 +915,19 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      // Summative Tests are made on their first score: never twice.
+      if (/^summative test \d$/i.test(input.title)) {
+        const same = await ctx.db.manualItem.findFirst({
+          where: {
+            sectionId: input.sectionId,
+            term: input.term,
+            component: input.component,
+            title: { equals: input.title, mode: "insensitive" },
+          },
+          select: { id: true },
+        });
+        if (same) return same;
+      }
       return ctx.db.manualItem.create({
         data: { ...input, createdById: ctx.session.user.id },
         select: { id: true },
@@ -841,7 +937,12 @@ export const gradingRouter = createTRPCRouter({
   /** Removes a score column and all its scores. */
   /** Change a column's perfect score (not below a score already typed). */
   setManualMax: teacherProcedure
-    .input(z.object({ itemId: z.string(), maxPoints: z.number().positive().max(1000) }))
+    .input(
+      z.object({
+        itemId: z.string(),
+        maxPoints: z.number().positive().max(1000),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const item = await ctx.db.manualItem.findUnique({
         where: { id: input.itemId },
@@ -856,14 +957,20 @@ export const gradingRouter = createTRPCRouter({
           message: `A learner already has ${top} in this column. The perfect score can't be lower than that.`,
         });
       }
-      await ctx.db.manualItem.update({ where: { id: input.itemId }, data: { maxPoints: input.maxPoints } });
+      await ctx.db.manualItem.update({
+        where: { id: input.itemId },
+        data: { maxPoints: input.maxPoints },
+      });
       return { ok: true };
     }),
 
   deleteManualItem: teacherProcedure
     .input(z.object({ itemId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const item = await ctx.db.manualItem.findUnique({ where: { id: input.itemId }, select: { sectionId: true } });
+      const item = await ctx.db.manualItem.findUnique({
+        where: { id: input.itemId },
+        select: { sectionId: true },
+      });
       if (!item) return { ok: true };
       await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
       await ctx.db.manualItem.delete({ where: { id: input.itemId } });
@@ -873,24 +980,42 @@ export const gradingRouter = createTRPCRouter({
   /** Saves (or clears, with null) one learner's score in a column. */
   /** Male / Female for a learner of this class, so the class record splits them. */
   setLearnerSex: teacherProcedure
-    .input(z.object({ sectionId: z.string(), studentId: z.string(), sex: z.enum(["M", "F"]) }))
+    .input(
+      z.object({
+        sectionId: z.string(),
+        studentId: z.string(),
+        sex: z.enum(["M", "F"]),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
       const enrolled = await ctx.db.enrollment.findFirst({
         where: { sectionId: input.sectionId, studentId: input.studentId },
         select: { id: true },
       });
-      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
-      await ctx.db.studentProfile.update({ where: { id: input.studentId }, data: { sex: input.sex } });
+      if (!enrolled)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "That learner isn't in this class.",
+        });
+      await ctx.db.studentProfile.update({
+        where: { id: input.studentId },
+        data: { sex: input.sex },
+      });
       return { ok: true };
     }),
 
   /** Class record source: Momo's online course work, or typed grades only. */
   setGradeSource: teacherProcedure
-    .input(z.object({ sectionId: z.string(), source: z.enum(["ONLINE", "MANUAL"]) }))
+    .input(
+      z.object({ sectionId: z.string(), source: z.enum(["ONLINE", "MANUAL"]) }),
+    )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
-      await ctx.db.section.update({ where: { id: input.sectionId }, data: { gradeSource: input.source } });
+      await ctx.db.section.update({
+        where: { id: input.sectionId },
+        data: { gradeSource: input.source },
+      });
       return { ok: true };
     }),
 
@@ -910,12 +1035,22 @@ export const gradingRouter = createTRPCRouter({
         where: { sectionId: input.sectionId, studentId: input.studentId },
         select: { id: true },
       });
-      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
+      if (!enrolled)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "That learner isn't in this class.",
+        });
       const where = {
-        sectionId_studentId_columnId: { sectionId: input.sectionId, studentId: input.studentId, columnId: input.columnId },
+        sectionId_studentId_columnId: {
+          sectionId: input.sectionId,
+          studentId: input.studentId,
+          columnId: input.columnId,
+        },
       };
       if (input.score === null) {
-        await ctx.db.scoreOverride.deleteMany({ where: where.sectionId_studentId_columnId });
+        await ctx.db.scoreOverride.deleteMany({
+          where: where.sectionId_studentId_columnId,
+        });
       } else {
         await ctx.db.scoreOverride.upsert({
           where,
@@ -927,28 +1062,56 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   setManualScore: teacherProcedure
-    .input(z.object({ itemId: z.string(), studentId: z.string(), score: z.number().min(0).nullable() }))
+    .input(
+      z.object({
+        itemId: z.string(),
+        studentId: z.string(),
+        score: z.number().min(0).nullable(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const item = await ctx.db.manualItem.findUnique({
         where: { id: input.itemId },
         select: { sectionId: true, maxPoints: true },
       });
-      if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "That column was removed." });
+      if (!item)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "That column was removed.",
+        });
       await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
       if (input.score !== null && input.score > item.maxPoints) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: `The highest score for this column is ${item.maxPoints}.` });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `The highest score for this column is ${item.maxPoints}.`,
+        });
       }
       const enrolled = await ctx.db.enrollment.findFirst({
         where: { sectionId: item.sectionId, studentId: input.studentId },
         select: { id: true },
       });
-      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
+      if (!enrolled)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "That learner isn't in this class.",
+        });
       if (input.score === null) {
-        await ctx.db.manualScore.deleteMany({ where: { itemId: input.itemId, studentId: input.studentId } });
+        await ctx.db.manualScore.deleteMany({
+          where: { itemId: input.itemId, studentId: input.studentId },
+        });
       } else {
         await ctx.db.manualScore.upsert({
-          where: { itemId_studentId: { itemId: input.itemId, studentId: input.studentId } },
-          create: { itemId: input.itemId, studentId: input.studentId, score: input.score },
+          where: {
+            itemId_studentId: {
+              itemId: input.itemId,
+              studentId: input.studentId,
+            },
+          },
+          create: {
+            itemId: input.itemId,
+            studentId: input.studentId,
+            score: input.score,
+          },
           update: { score: input.score },
         });
       }
@@ -1273,59 +1436,57 @@ export const gradingRouter = createTRPCRouter({
  * parents (parent portal); callers check access first.
  */
 export async function buildReportCard(db: PrismaClient, studentId: string) {
+  const term = await db.term.findFirst({
+    where: { isCurrent: true },
+    select: { id: true, schoolYear: true, startDate: true, endDate: true },
+  });
 
-    const term = await db.term.findFirst({
-      where: { isCurrent: true },
-      select: { id: true, schoolYear: true, startDate: true, endDate: true },
-    });
-
-    const student = await db.studentProfile.findUnique({
-      where: { id: studentId },
-      select: {
-        id: true,
-        studentNumber: true,
-        gradeLevel: true,
-        homeroom: true,
-        section: { select: { name: true } },
-        user: {
-          select: {
-            name: true,
-            school: { select: { name: true, depedId: true, address: true } },
-          },
+  const student = await db.studentProfile.findUnique({
+    where: { id: studentId },
+    select: {
+      id: true,
+      studentNumber: true,
+      gradeLevel: true,
+      homeroom: true,
+      section: { select: { name: true } },
+      user: {
+        select: {
+          name: true,
+          school: { select: { name: true, depedId: true, address: true } },
         },
-        enrollments: {
-          where: { status: "ACTIVE", section: { termId: term?.id ?? "" } },
-          select: {
-            section: {
-              select: {
-                id: true,
-                gradeSource: true,
-                course: {
-                  select: {
-                    code: true,
-                    name: true,
-                    department: { select: { code: true } },
-                  },
+      },
+      enrollments: {
+        where: { status: "ACTIVE", section: { termId: term?.id ?? "" } },
+        select: {
+          section: {
+            select: {
+              id: true,
+              gradeSource: true,
+              course: {
+                select: {
+                  code: true,
+                  name: true,
+                  department: { select: { code: true } },
                 },
-                teacher: {
-                  select: { user: { select: { name: true, title: true } } },
-                },
-                assignments: {
-                  where: { publishedAt: { not: null } },
-                  select: {
-                    id: true,
-                    type: true,
-                    pointsPossible: true,
-                    dueAt: true,
-                    category: { select: { name: true } },
-                    submissions: {
-                      where: { studentId: studentId },
-                      orderBy: { attempt: "desc" },
-                      take: 1,
-                      select: {
-                        status: true,
-                        grade: { select: { score: true, status: true } },
-                      },
+              },
+              teacher: {
+                select: { user: { select: { name: true, title: true } } },
+              },
+              assignments: {
+                where: { publishedAt: { not: null } },
+                select: {
+                  id: true,
+                  type: true,
+                  pointsPossible: true,
+                  dueAt: true,
+                  category: { select: { name: true } },
+                  submissions: {
+                    where: { studentId: studentId },
+                    orderBy: { attempt: "desc" },
+                    take: 1,
+                    select: {
+                      status: true,
+                      grade: { select: { score: true, status: true } },
                     },
                   },
                 },
@@ -1334,209 +1495,229 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
           },
         },
       },
+    },
+  });
+  if (!student || !term) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Student not found.",
     });
-    if (!student || !term) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Student not found.",
-      });
+  }
+
+  // Group the student's classes into report-card subjects.
+  type Subject = {
+    key: string;
+    area: LearningArea | null;
+    name: string;
+    classes: string[];
+    items: Record<1 | 2 | 3, ScoredItem[]>;
+  };
+  const subjects = new Map<string, Subject>();
+  for (const { section } of student.enrollments) {
+    const area = learningAreaOf(section.course);
+    const key = area ?? section.course.code;
+    let subject = subjects.get(key);
+    if (!subject) {
+      subject = {
+        key,
+        area,
+        name: area
+          ? (LEARNING_AREAS.find((a) => a.id === area)?.name ?? key)
+          : section.course.name,
+        classes: [],
+        items: { 1: [], 2: [], 3: [] },
+      };
+      subjects.set(key, subject);
+    }
+    const teacher = section.teacher.user;
+    const line = `${section.course.name} — ${[teacher.title, teacher.name].filter(Boolean).join(" ")}`;
+    if (!subject.classes.includes(line)) subject.classes.push(line);
+
+    // TLE: Unit Questions + Reviewer, game stars and the Exam (not
+    // assignments), so unfinished work lowers the grade.
+    if (area === "TLE") {
+      const tle = (
+        await tleGradesForSection(db, section.id, [studentId])
+      ).rows.get(studentId);
+      if (tle?.ww)
+        subject.items[1].push({
+          component: "WW",
+          score: tle.ww.score,
+          possible: tle.ww.possible,
+        });
+      if (tle)
+        subject.items[1].push({
+          component: "PT",
+          score: tle.pt.score,
+          possible: tle.pt.possible,
+        });
+      if (tle?.qa)
+        subject.items[1].push({
+          component: "QA",
+          score: tle.qa.score,
+          possible: tle.qa.possible,
+        });
+      continue;
     }
 
-    // Group the student's classes into report-card subjects.
-    type Subject = {
-      key: string;
-      area: LearningArea | null;
-      name: string;
-      classes: string[];
-      items: Record<1 | 2 | 3, ScoredItem[]>;
-    };
-    const subjects = new Map<string, Subject>();
-    for (const { section } of student.enrollments) {
-      const area = learningAreaOf(section.course);
-      const key = area ?? section.course.code;
-      let subject = subjects.get(key);
-      if (!subject) {
-        subject = {
-          key,
-          area,
-          name: area
-            ? (LEARNING_AREAS.find((a) => a.id === area)?.name ?? key)
-            : section.course.name,
-          classes: [],
-          items: { 1: [], 2: [], 3: [] },
-        };
-        subjects.set(key, subject);
-      }
-      const teacher = section.teacher.user;
-      const line = `${section.course.name} — ${[teacher.title, teacher.name].filter(Boolean).join(" ")}`;
-      if (!subject.classes.includes(line)) subject.classes.push(line);
+    // Scores the teacher typed in the class record over Momo's.
+    const typed = await loadTyped(db, section.id, [studentId]);
+    // "Input grades manually": only the teacher's own columns count.
+    const manualOnly = section.gradeSource === "MANUAL";
 
-      // TLE: Unit Questions + Reviewer, game stars and the Exam (not
-      // assignments), so unfinished work lowers the grade.
-      if (area === "TLE") {
-        const tle = (
-          await tleGradesForSection(db, section.id, [studentId])
-        ).rows.get(studentId);
-        if (tle?.ww) subject.items[1].push({ component: "WW", score: tle.ww.score, possible: tle.ww.possible });
-        if (tle) subject.items[1].push({ component: "PT", score: tle.pt.score, possible: tle.pt.possible });
-        if (tle?.qa) subject.items[1].push({ component: "QA", score: tle.qa.score, possible: tle.qa.possible });
-        continue;
-      }
-
-      // Scores the teacher typed in the class record over Momo's.
-      const typed = await loadTyped(db, section.id, [studentId]);
-      // "Input grades manually": only the teacher's own columns count.
-      const manualOnly = section.gradeSource === "MANUAL";
-
-      // The course Exam (Grade 10 core subjects) counts toward Exams in
-      // the term it was taken, once the teacher has opened it. Missing
-      // it counts as 0, like any missed Exam; one still being taken is
-      // left out until it is submitted.
-      if (!manualOnly && examKindOf(section.course.code) && !isSingleTerm(area)) {
-        const exam = await db.assessment.findUnique({
-          where: { id: examIdFor(section.id, "exam") },
-          select: {
-            totalPoints: true,
-            publishedAt: true,
-            attempts: {
-              where: { studentId: studentId, status: { not: "VOIDED" } },
-              select: { status: true, totalScore: true, autoScore: true, submittedAt: true },
+    // The course Exam (Grade 10 core subjects) counts toward Exams in
+    // the term it was taken, once the teacher has opened it. Missing
+    // it counts as 0, like any missed Exam; one still being taken is
+    // left out until it is submitted.
+    if (!manualOnly && examKindOf(section.course.code) && !isSingleTerm(area)) {
+      const exam = await db.assessment.findUnique({
+        where: { id: examIdFor(section.id, "exam") },
+        select: {
+          totalPoints: true,
+          publishedAt: true,
+          attempts: {
+            where: { studentId: studentId, status: { not: "VOIDED" } },
+            select: {
+              status: true,
+              totalScore: true,
+              autoScore: true,
+              submittedAt: true,
             },
           },
-        });
-        if (exam?.publishedAt && exam.totalPoints > 0) {
-          const scoreOf = (a: { totalScore: number | null; autoScore: number | null }) =>
-            a.totalScore ?? a.autoScore ?? 0;
-          const done = exam.attempts.filter((a) => a.status !== "IN_PROGRESS");
-          const best = done.reduce<(typeof done)[number] | null>(
-            (top, a) => (!top || scoreOf(a) > scoreOf(top) ? a : top),
-            null,
-          );
-          const taking = exam.attempts.some((a) => a.status === "IN_PROGRESS");
-          const mine = typed(studentId, "exam");
-          if (best || !taking || mine !== undefined) {
-            const when = best?.submittedAt ?? exam.publishedAt;
-            subject.items[termOf(when, term.startDate, term.endDate)].push({
-              component: "QA",
-              score: mine ?? (best ? scoreOf(best) : 0),
-              possible: exam.totalPoints,
-            });
-          }
-        }
-      }
-
-      // The teacher's hand-kept scores (class record), in their own term.
-      const manual = await db.manualScore.findMany({
-        where: { studentId: studentId, item: { sectionId: section.id } },
-        select: { score: true, item: { select: { component: true, term: true, maxPoints: true } } },
+        },
       });
-      for (const m of manual) {
-        const termNo = (isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term))) as 1 | 2 | 3;
-        subject.items[termNo].push({
-          component: m.item.component as "WW" | "PT" | "QA",
-          score: m.score,
-          possible: m.item.maxPoints,
-        });
-      }
-
-      for (const assignment of manualOnly ? [] : section.assignments) {
-        const submission = assignment.submissions[0];
-        // A score typed in the class record comes first.
-        let score: number | null = typed(studentId, assignment.id) ?? null;
-        if (score !== null) {
-          // kept as typed
-        } else if (submission?.status === "MISSING") score = 0;
-        else if (
-          submission?.status !== "EXCUSED" &&
-          submission?.grade?.status === "RELEASED" &&
-          submission.grade.score !== null
-        ) {
-          score = submission.grade.score;
+      if (exam?.publishedAt && exam.totalPoints > 0) {
+        const scoreOf = (a: {
+          totalScore: number | null;
+          autoScore: number | null;
+        }) => a.totalScore ?? a.autoScore ?? 0;
+        const done = exam.attempts.filter((a) => a.status !== "IN_PROGRESS");
+        const best = done.reduce<(typeof done)[number] | null>(
+          (top, a) => (!top || scoreOf(a) > scoreOf(top) ? a : top),
+          null,
+        );
+        const taking = exam.attempts.some((a) => a.status === "IN_PROGRESS");
+        const mine = typed(studentId, "exam");
+        if (best || !taking || mine !== undefined) {
+          const when = best?.submittedAt ?? exam.publishedAt;
+          subject.items[termOf(when, term.startDate, term.endDate)].push({
+            component: "QA",
+            score: mine ?? (best ? scoreOf(best) : 0),
+            possible: exam.totalPoints,
+          });
         }
-        if (score === null || assignment.pointsPossible <= 0) continue;
-        // A one-term subject (TLE) puts all its work toward one grade.
-        const termNo = isSingleTerm(area)
-          ? 1
-          : termOf(assignment.dueAt, term.startDate, term.endDate);
-        subject.items[termNo].push({
-          component: componentOf(assignment),
-          score,
-          possible: assignment.pointsPossible,
-        });
       }
     }
 
-    const toRow = (
-      subject: Subject | undefined,
-      name: string,
-      key: string,
-    ) => {
-      const area = subject?.area ?? (key as LearningArea);
-      const singleTerm = isSingleTerm(area);
-      const terms = singleTerm
-        ? [subject ? termGrade(subject.area, subject.items[1]) : null]
-        : ([1, 2, 3] as const).map((n) =>
-            subject ? termGrade(subject.area, subject.items[n]) : null,
-          );
-      const final = terms.every((g) => g !== null)
-        ? Math.round(
-            terms.reduce<number>((sum, g) => sum + (g ?? 0), 0) /
-              terms.length,
-          )
-        : null;
-      return {
-        key,
-        name,
-        inMomo: !!subject,
-        classes: subject?.classes ?? [],
-        singleTerm,
-        terms,
-        final,
-        remarks: final === null ? null : final >= 75 ? "Passed" : "Failed",
-      };
-    };
-
-    // Junior High uses the fixed DepEd learning areas; Senior High lists
-    // each subject the student takes.
-    const juniorHigh = student.gradeLevel <= 10;
-    const rows = juniorHigh
-      ? [
-          ...LEARNING_AREAS.map((a) =>
-            toRow(subjects.get(a.id), a.name, a.id),
-          ),
-          ...[...subjects.values()]
-            .filter((s) => s.area === null)
-            .map((s) => toRow(s, s.name, s.key)),
-        ]
-      : [...subjects.values()].map((s) => toRow(s, s.name, s.key));
-
-    const finals = rows.map((r) => r.final);
-    const generalAverage =
-      rows.length > 0 && finals.every((f) => f !== null)
-        ? round(
-            finals.reduce<number>((sum, f) => sum + (f ?? 0), 0) /
-              finals.length,
-            2,
-          )
-        : null;
-
-    const span = term.endDate.getTime() - term.startDate.getTime();
-    return {
-      student: {
-        id: student.id,
-        name: student.user.name ?? "Student",
-        lrn: student.studentNumber,
-        gradeLevel: student.gradeLevel,
-        section: student.section?.name ?? student.homeroom ?? null,
+    // The teacher's hand-kept scores (class record), in their own term.
+    const manual = await db.manualScore.findMany({
+      where: { studentId: studentId, item: { sectionId: section.id } },
+      select: {
+        score: true,
+        item: { select: { component: true, term: true, maxPoints: true } },
       },
-      school: student.user.school,
-      schoolYear: term.schoolYear,
-      /** First day of each term, then the last day of the year. */
-      termDates: [0, 1, 2, 3].map(
-        (i) => new Date(term.startDate.getTime() + (span * i) / 3),
-      ),
-      juniorHigh,
-      rows,
-      generalAverage,
+    });
+    for (const m of manual) {
+      const termNo = (
+        isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term))
+      ) as 1 | 2 | 3;
+      subject.items[termNo].push({
+        component: m.item.component as "WW" | "PT" | "QA",
+        score: m.score,
+        possible: m.item.maxPoints,
+      });
+    }
+
+    for (const assignment of manualOnly ? [] : section.assignments) {
+      const submission = assignment.submissions[0];
+      // A score typed in the class record comes first.
+      let score: number | null = typed(studentId, assignment.id) ?? null;
+      if (score !== null) {
+        // kept as typed
+      } else if (submission?.status === "MISSING") score = 0;
+      else if (
+        submission?.status !== "EXCUSED" &&
+        submission?.grade?.status === "RELEASED" &&
+        submission.grade.score !== null
+      ) {
+        score = submission.grade.score;
+      }
+      if (score === null || assignment.pointsPossible <= 0) continue;
+      // A one-term subject (TLE) puts all its work toward one grade.
+      const termNo = isSingleTerm(area)
+        ? 1
+        : termOf(assignment.dueAt, term.startDate, term.endDate);
+      subject.items[termNo].push({
+        component: componentOf(assignment),
+        score,
+        possible: assignment.pointsPossible,
+      });
+    }
+  }
+
+  const toRow = (subject: Subject | undefined, name: string, key: string) => {
+    const area = subject?.area ?? (key as LearningArea);
+    const singleTerm = isSingleTerm(area);
+    const terms = singleTerm
+      ? [subject ? termGrade(subject.area, subject.items[1]) : null]
+      : ([1, 2, 3] as const).map((n) =>
+          subject ? termGrade(subject.area, subject.items[n]) : null,
+        );
+    const final = terms.every((g) => g !== null)
+      ? Math.round(
+          terms.reduce<number>((sum, g) => sum + (g ?? 0), 0) / terms.length,
+        )
+      : null;
+    return {
+      key,
+      name,
+      inMomo: !!subject,
+      classes: subject?.classes ?? [],
+      singleTerm,
+      terms,
+      final,
+      remarks: final === null ? null : final >= 75 ? "Passed" : "Failed",
     };
+  };
+
+  // Junior High uses the fixed DepEd learning areas; Senior High lists
+  // each subject the student takes.
+  const juniorHigh = student.gradeLevel <= 10;
+  const rows = juniorHigh
+    ? [
+        ...LEARNING_AREAS.map((a) => toRow(subjects.get(a.id), a.name, a.id)),
+        ...[...subjects.values()]
+          .filter((s) => s.area === null)
+          .map((s) => toRow(s, s.name, s.key)),
+      ]
+    : [...subjects.values()].map((s) => toRow(s, s.name, s.key));
+
+  const finals = rows.map((r) => r.final);
+  const generalAverage =
+    rows.length > 0 && finals.every((f) => f !== null)
+      ? round(
+          finals.reduce<number>((sum, f) => sum + (f ?? 0), 0) / finals.length,
+          2,
+        )
+      : null;
+
+  const span = term.endDate.getTime() - term.startDate.getTime();
+  return {
+    student: {
+      id: student.id,
+      name: student.user.name ?? "Student",
+      lrn: student.studentNumber,
+      gradeLevel: student.gradeLevel,
+      section: student.section?.name ?? student.homeroom ?? null,
+    },
+    school: student.user.school,
+    schoolYear: term.schoolYear,
+    /** First day of each term, then the last day of the year. */
+    termDates: [0, 1, 2, 3].map(
+      (i) => new Date(term.startDate.getTime() + (span * i) / 3),
+    ),
+    juniorHigh,
+    rows,
+    generalAverage,
+  };
 }

@@ -10,7 +10,7 @@ import { api } from "~/trpc/react";
 type Data = Awaited<ReturnType<typeof classRecord>>;
 type Comp = "WW" | "PT" | "QA";
 
-const cell = "border border-slate-500 px-1 py-0.5 text-center";
+const cell = "border border-slate-400 px-1.5 py-1 text-center";
 const NAMES = {
   WW: "WRITTEN WORKS",
   PT: "PERFORMANCE TASKS",
@@ -173,6 +173,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
       window.clearInterval(timer);
     };
   }, [send, router]);
+  const ensure = api.grading.addManualItem.useMutation();
   const add = api.grading.addManualItem.useMutation({
     onSettled: done,
     onSuccess: () => {
@@ -218,7 +219,13 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
 
   const commit = (
     input: HTMLInputElement,
-    col: { id: string; possible: number; manual?: boolean },
+    col: {
+      id: string;
+      title: string;
+      possible: number;
+      manual?: boolean;
+      placeholder?: boolean;
+    },
     studentId: string,
     old: number | null,
     typed: boolean,
@@ -238,7 +245,30 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     if (score === old && (col.manual || typed || score !== null)) return;
     if (!col.manual && score === null && !typed) return;
     setError(null);
-    if (col.manual)
+    if (col.placeholder) {
+      // A Summative Test's first score makes the column (perfect score 50).
+      if (score === null) return;
+      setBusy((x) => x + 1);
+      ensure
+        .mutateAsync({
+          sectionId,
+          title: col.title,
+          component: "QA",
+          term: r.term,
+          maxPoints: col.possible,
+        })
+        .then((it) =>
+          saveScore({ t: "manual", itemId: it.id, studentId, score }),
+        )
+        .catch((e: unknown) =>
+          setError(
+            e instanceof Error
+              ? e.message
+              : "Couldn't save. Check the internet.",
+          ),
+        )
+        .finally(() => setBusy((x) => x - 1));
+    } else if (col.manual)
       void saveScore({ t: "manual", itemId: col.id, studentId, score });
     // Momo's columns: a typed score replaces Momo's; clearing brings it back.
     else
@@ -272,58 +302,34 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
   let n = 0;
   return (
     <>
-      <div className="space-y-3 print:hidden">
+      <div className="mb-3 space-y-2 print:hidden">
         {unsent > 0 && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-            📶 No internet: {unsent} score{unsent === 1 ? " is" : "s are"} saved
-            on this device. They will be sent by themselves when the internet is
-            back. Keep this device and don&apos;t clear the browser.
-          </div>
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
+            📶 No internet: {unsent} score{unsent === 1 ? "" : "s"} saved on
+            this device. They will send when the internet is back.
+          </p>
         )}
-        {failing.length > 0 ? (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-            <p className="font-extrabold">
-              🔴 {failing.length} learner
-              {failing.length === 1 ? " is" : "s are"} failing (below 75) this{" "}
-              {r.singleTerm ? "subject" : "term"}:
-            </p>
-            <p className="mt-1">
-              {failing.map((l, i) => (
-                <span key={l.id}>
-                  {i > 0 && ", "}
-                  <b>{r.formalNames[l.id] ?? l.name}</b> ({show(l.grade)})
-                </span>
-              ))}
-            </p>
-          </div>
-        ) : (
-          order.some((l) => l.grade !== null) && (
-            <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">
-              ✅ No failing learners right now.
-            </div>
-          )
+        {failing.length > 0 && (
+          <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">
+            <b>🔴 Failing ({failing.length}):</b>{" "}
+            {failing
+              .map((l) => `${r.formalNames[l.id] ?? l.name} (${show(l.grade)})`)
+              .join(", ")}
+          </p>
         )}
 
-        <div className="border-line bg-surface flex flex-wrap items-center gap-2 rounded-xl border px-4 py-3 text-sm">
-          <span className="text-ink font-bold">Add a column:</span>
-          {COMPS.map((c) => (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {!adding ? (
             <button
-              key={c}
               type="button"
-              onClick={() => startAdd(c)}
-              className={`rounded-lg px-3 py-1.5 font-bold transition ${adding === c ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+              onClick={() => startAdd("WW")}
+              className="bg-navy rounded-lg px-4 py-2 font-bold text-white"
             >
-              {ADD[c].button}
+              + Add a column
             </button>
-          ))}
-          <span className="text-muted ml-auto text-xs">
-            {busy > 0
-              ? "Saving…"
-              : "Type a score in any box, then press Enter. It saves by itself. Yellow ? = type the perfect score of that test first."}
-          </span>
-          {adding && (
+          ) : (
             <form
-              className="flex w-full flex-wrap items-end gap-2 pt-2"
+              className="border-line flex flex-wrap items-end gap-2 rounded-xl border p-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 const m = Number(max);
@@ -342,11 +348,25 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               }}
             >
               <label className="text-xs font-semibold">
+                What is it?
+                <select
+                  value={adding}
+                  onChange={(e) => startAdd(e.target.value as Comp)}
+                  className="border-line mt-1 block rounded-lg border px-2 py-1.5 text-sm"
+                >
+                  {COMPS.map((c) => (
+                    <option key={c} value={c}>
+                      {ADD[c].button.replace("+ ", "")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-semibold">
                 Name
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="border-line mt-1 block w-44 rounded-lg border px-2 py-1.5 text-sm"
+                  className="border-line mt-1 block w-40 rounded-lg border px-2 py-1.5 text-sm"
                 />
               </label>
               <label className="text-xs font-semibold">
@@ -357,7 +377,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   inputMode="decimal"
                   autoFocus
                   placeholder="e.g. 20"
-                  className="border-line mt-1 block w-28 rounded-lg border px-2 py-1.5 text-sm"
+                  className="border-line mt-1 block w-24 rounded-lg border px-2 py-1.5 text-sm"
                 />
               </label>
               <button
@@ -365,7 +385,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                 disabled={add.isPending}
                 className="bg-navy rounded-lg px-4 py-2 font-bold text-white disabled:opacity-60"
               >
-                Add column
+                Add
               </button>
               <button
                 type="button"
@@ -376,8 +396,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               </button>
             </form>
           )}
+          {busy > 0 && <span className="text-muted text-xs">Saving…</span>}
           {error && (
-            <p className="w-full font-semibold text-rose-700">{error}</p>
+            <span className="font-semibold text-rose-700">{error}</span>
           )}
         </div>
       </div>
@@ -453,8 +474,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   {col.manual ? (
                     <input
                       key={`${col.id}-${col.possible}`}
-                      defaultValue={col.placeholder ? "" : show(col.possible)}
-                      placeholder="?"
+                      defaultValue={show(col.possible)}
                       inputMode="decimal"
                       aria-label={`Perfect score of ${col.title}`}
                       title="Perfect score: type it here"
@@ -464,7 +484,10 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                       }}
                       onBlur={(e) => {
                         const text = e.currentTarget.value.trim();
-                        if (text === "" || Number(text) === col.possible)
+                        if (
+                          text === "" ||
+                          (Number(text) === col.possible && !col.placeholder)
+                        )
                           return;
                         const m = Number(text);
                         if (!(m > 0) || m > 1000) {
@@ -483,11 +506,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                           });
                         else setMaxPts.mutate({ itemId: col.id, maxPoints: m });
                       }}
-                      className={`w-10 py-0.5 text-center font-bold outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${
-                        col.placeholder
-                          ? "bg-amber-100 placeholder:text-amber-700"
-                          : "bg-white"
-                      }`}
+                      className={`w-12 py-1 text-center font-bold outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${"bg-white"}`}
                     />
                   ) : (
                     show(col.possible)
@@ -574,7 +593,6 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                             data-col={col.id}
                             defaultValue={show(l.cells[col.id])}
                             inputMode="decimal"
-                            disabled={col.placeholder}
                             aria-label={`${col.title}, ${l.name}`}
                             onFocus={(e) => e.currentTarget.select()}
                             onKeyDown={(e) => move(e, row, col.id)}
@@ -587,7 +605,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                                 typed,
                               )
                             }
-                            className={`w-10 px-0.5 py-0.5 text-center outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto print:bg-transparent ${
+                            className={`w-12 px-0.5 py-1 text-center text-[13px] outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto print:bg-transparent ${
                               col.manual
                                 ? "bg-white"
                                 : typed

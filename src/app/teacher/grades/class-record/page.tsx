@@ -67,7 +67,7 @@ export default async function ClassRecordPage({
 
       <div
         id="class-record"
-        className="overflow-x-auto bg-white p-4 text-[9px] text-slate-900 shadow-sm"
+        className="overflow-x-auto bg-white p-4 text-[12px] text-slate-900 shadow-sm print:text-[9px]"
       >
         <p className="text-center text-sm font-black">CLASS RECORD</p>
         <p className="mb-2 text-center text-[9px] italic">
