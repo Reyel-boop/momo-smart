@@ -850,6 +850,20 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /** Saves (or clears, with null) one learner's score in a column. */
+  /** Male / Female for a learner of this class, so the class record splits them. */
+  setLearnerSex: teacherProcedure
+    .input(z.object({ sectionId: z.string(), studentId: z.string(), sex: z.enum(["M", "F"]) }))
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const enrolled = await ctx.db.enrollment.findFirst({
+        where: { sectionId: input.sectionId, studentId: input.studentId },
+        select: { id: true },
+      });
+      if (!enrolled) throw new TRPCError({ code: "NOT_FOUND", message: "That learner isn't in this class." });
+      await ctx.db.studentProfile.update({ where: { id: input.studentId }, data: { sex: input.sex } });
+      return { ok: true };
+    }),
+
   /** Class record source: Momo's online course work, or typed grades only. */
   setGradeSource: teacherProcedure
     .input(z.object({ sectionId: z.string(), source: z.enum(["ONLINE", "MANUAL"]) }))

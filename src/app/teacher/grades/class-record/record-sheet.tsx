@@ -181,6 +181,10 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     },
     onError: (e) => setError(e.message),
   });
+  const setSex = api.grading.setLearnerSex.useMutation({
+    onSettled: done,
+    onError: (e) => setError(e.message),
+  });
   const remove = api.grading.deleteManualItem.useMutation({
     onSettled: done,
     onError: (e) => setError(e.message),
@@ -463,6 +467,11 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               <td className={cell} />
               <td className={`${cell} text-left`} colSpan={width - 1}>
                 {g.label}
+                {g.label === "SEX NOT SET" && (
+                  <span className="ml-2 font-semibold text-slate-600 print:hidden">
+                    — tap M (male) or F (female) beside each name to sort them
+                  </span>
+                )}
               </td>
             </tr>,
             ...g.rows.map((l) => {
@@ -475,6 +484,29 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                     className={`${cell} text-left whitespace-nowrap ${fail ? "font-bold text-rose-700" : ""}`}
                   >
                     {l.name}
+                    {l.sex !== "M" && l.sex !== "F" && (
+                      <span className="ml-2 inline-flex gap-1 print:hidden">
+                        {(["M", "F"] as const).map((x) => (
+                          <button
+                            key={x}
+                            type="button"
+                            disabled={setSex.isPending}
+                            title={x === "M" ? "Male" : "Female"}
+                            onClick={() => {
+                              setBusy((b) => b + 1);
+                              setSex.mutate({
+                                sectionId,
+                                studentId: l.id,
+                                sex: x,
+                              });
+                            }}
+                            className={`rounded px-1.5 text-[10px] font-extrabold text-white ${x === "M" ? "bg-sky-600 hover:bg-sky-700" : "bg-pink-600 hover:bg-pink-700"}`}
+                          >
+                            {x}
+                          </button>
+                        ))}
+                      </span>
+                    )}
                   </td>
                   {COMPS.map((c) => [
                     ...r.columns[c].map((col) => {
