@@ -879,51 +879,6 @@ export const gradingRouter = createTRPCRouter({
       return classRecord(ctx.db, input.sectionId, input.term as 1 | 2 | 3);
     }),
 
-  /**
-   * Raises every grade in this class and term that is below `min` to `min`
-   * (as a typed grade, shown in yellow and clearable). Grades the teacher
-   * already typed are left alone.
-   */
-  raiseGradesTo: teacherProcedure
-    .input(
-      z.object({
-        sectionId: z.string(),
-        term: z.number().int().min(1).max(3),
-        min: z.number().int().min(60).max(100),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
-      const r = await classRecord(
-        ctx.db,
-        input.sectionId,
-        input.term as 1 | 2 | 3,
-      );
-      const low = r.learners.filter(
-        (l) => !l.gradeTyped && l.grade !== null && l.grade < input.min,
-      );
-      const columnId = `grade:${r.term}`;
-      for (const l of low) {
-        await ctx.db.scoreOverride.upsert({
-          where: {
-            sectionId_studentId_columnId: {
-              sectionId: input.sectionId,
-              studentId: l.id,
-              columnId,
-            },
-          },
-          create: {
-            sectionId: input.sectionId,
-            studentId: l.id,
-            columnId,
-            score: input.min,
-          },
-          update: { score: input.min },
-        });
-      }
-      return { changed: low.length };
-    }),
-
   /** The class record: hand-kept score columns and every learner's score. */
   manualItems: teacherProcedure
     .input(z.object({ sectionId: z.string() }))

@@ -174,11 +174,6 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     };
   }, [send, router]);
   const ensure = api.grading.addManualItem.useMutation();
-  const raise = api.grading.raiseGradesTo.useMutation({
-    onSettled: done,
-    onSuccess: (x) => setError(x.changed ? null : "No grades were below that."),
-    onError: (e) => setError(e.message),
-  });
   const add = api.grading.addManualItem.useMutation({
     onSettled: done,
     onSuccess: () => {
@@ -401,27 +396,6 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               </button>
             </form>
           )}
-          <button
-            type="button"
-            disabled={raise.isPending}
-            onClick={() => {
-              const text = prompt(
-                "Raise every grade below this number up to it (for example 80). Grades you already typed stay.",
-                "80",
-              );
-              if (!text) return;
-              const min = Number(text);
-              if (!Number.isInteger(min) || min < 60 || min > 100) {
-                setError("Type a grade from 60 to 100.");
-                return;
-              }
-              setBusy((x) => x + 1);
-              raise.mutate({ sectionId, term: r.term, min });
-            }}
-            className="border-line text-ink hover:bg-canvas rounded-lg border px-4 py-2 font-bold disabled:opacity-60"
-          >
-            ⬆️ Raise low grades
-          </button>
           {busy > 0 && <span className="text-muted text-xs">Saving…</span>}
           {error && (
             <span className="font-semibold text-rose-700">{error}</span>
