@@ -60,10 +60,10 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
         <section>
           <p className="bg-slate-200 px-2 py-0.5 text-center font-black">LEARNER&apos;S INFORMATION</p>
           <div className="mt-2 grid grid-cols-4 gap-x-3 gap-y-1.5">
-            <Field label="LAST NAME" value={n.last} />
-            <Field label="FIRST NAME" value={n.first} />
-            <Field label="NAME EXT." value={n.ext} />
-            <Field label="MIDDLE NAME" value={n.middle} />
+            <Field label="LAST NAME" value={n.last.toUpperCase()} />
+            <Field label="FIRST NAME" value={n.first.toUpperCase()} />
+            <Field label="NAME EXT." value={n.ext.toUpperCase()} />
+            <Field label="MIDDLE NAME" value={n.middle.toUpperCase()} />
             <Field label="Learner Reference Number (LRN)" value={r.learner.lrn} wide />
             <Field label="Birthdate (mm/dd/yyyy)" value={mdY(i.birthDate)} />
             <Field label="Sex" value={r.learner.sex === "M" ? "Male" : r.learner.sex === "F" ? "Female" : ""} />

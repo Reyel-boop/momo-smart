@@ -141,6 +141,6 @@ export function nameParts(
 export function recordName(info: LearnerInfo, fallback: string): { name: string; sortKey: string } {
   const { last, first, middle, ext } = nameParts(info, fallback);
   const mi = middle ? `${middle[0]!.toUpperCase()}.` : "";
-  const name = [last, first, mi, ext].filter(Boolean).join(", ");
+  const name = [last, first, mi, ext].filter(Boolean).join(", ").toUpperCase();
   return { name, sortKey: `${last} ${first} ${middle}`.toLowerCase() };
 }
