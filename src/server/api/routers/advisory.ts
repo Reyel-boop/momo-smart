@@ -414,6 +414,45 @@ export const advisoryRouter = createTRPCRouter({
     }),
 
   /**
+   * Summary sheet of the advisory section: every learner's grade in every
+   * subject, per term and final, from their report cards.
+   */
+  summarySheet: teacherProcedure.query(async ({ ctx }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const learners = await learnersOf(ctx.db, room.id);
+    const cards: Array<{ l: (typeof learners)[number]; card: Awaited<ReturnType<typeof buildReportCard>> | null }> = [];
+    for (let i = 0; i < learners.length; i += 5) {
+      cards.push(
+        ...(await Promise.all(
+          learners.slice(i, i + 5).map(async (l) => ({ l, card: await buildReportCard(ctx.db, l.id).catch(() => null) })),
+        )),
+      );
+    }
+    // Subjects in report-card order; skip ones nobody in the section has.
+    const columns: Array<{ key: string; name: string }> = [];
+    for (const { card } of cards)
+      for (const r of card?.rows ?? [])
+        if (r.inMomo && !columns.some((c) => c.key === r.key)) columns.push({ key: r.key, name: r.name });
+    const short = (key: string, name: string) =>
+      ({ FIL: "FIL", ENG: "ENG", MATH: "MATH", SCI: "SCI", AP: "AP", ESP: "VE", TLE: "TLE", MAPEH: "MAPEH" })[key] ??
+      name.replace(/\(.*?\)/g, "").trim().slice(0, 14);
+    return {
+      room,
+      columns: columns.map((c) => ({ key: c.key, name: c.name, short: short(c.key, c.name) })),
+      learners: cards.map(({ l, card }) => ({
+        id: l.id,
+        name: l.formal.name,
+        sex: l.sex,
+        subjects: Object.fromEntries(
+          (card?.rows ?? [])
+            .filter((r) => r.inMomo)
+            .map((r) => [r.key, { terms: r.terms, final: r.final, singleTerm: r.singleTerm }]),
+        ),
+      })),
+    };
+  }),
+
+  /**
    * Year-end results of the advisory section from each learner's report card
    * (DO 015, s. 2026): final grades, general average, failed learning areas,
    * the promotion action, the Academic Excellence Award (GA ≥ 90 and no FG
