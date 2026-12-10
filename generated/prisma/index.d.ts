@@ -99695,6 +99695,7 @@ export namespace Prisma {
     title: string | null
     component: string | null
     term: number | null
+    part: string | null
     maxPoints: number | null
     createdById: string | null
     createdAt: Date | null
@@ -99706,6 +99707,7 @@ export namespace Prisma {
     title: string | null
     component: string | null
     term: number | null
+    part: string | null
     maxPoints: number | null
     createdById: string | null
     createdAt: Date | null
@@ -99717,6 +99719,7 @@ export namespace Prisma {
     title: number
     component: number
     term: number
+    part: number
     maxPoints: number
     createdById: number
     createdAt: number
@@ -99740,6 +99743,7 @@ export namespace Prisma {
     title?: true
     component?: true
     term?: true
+    part?: true
     maxPoints?: true
     createdById?: true
     createdAt?: true
@@ -99751,6 +99755,7 @@ export namespace Prisma {
     title?: true
     component?: true
     term?: true
+    part?: true
     maxPoints?: true
     createdById?: true
     createdAt?: true
@@ -99762,6 +99767,7 @@ export namespace Prisma {
     title?: true
     component?: true
     term?: true
+    part?: true
     maxPoints?: true
     createdById?: true
     createdAt?: true
@@ -99860,6 +99866,7 @@ export namespace Prisma {
     title: string
     component: string
     term: number
+    part: string | null
     maxPoints: number
     createdById: string | null
     createdAt: Date
@@ -99890,6 +99897,7 @@ export namespace Prisma {
     title?: boolean
     component?: boolean
     term?: boolean
+    part?: boolean
     maxPoints?: boolean
     createdById?: boolean
     createdAt?: boolean
@@ -99904,6 +99912,7 @@ export namespace Prisma {
     title?: boolean
     component?: boolean
     term?: boolean
+    part?: boolean
     maxPoints?: boolean
     createdById?: boolean
     createdAt?: boolean
@@ -99916,6 +99925,7 @@ export namespace Prisma {
     title?: boolean
     component?: boolean
     term?: boolean
+    part?: boolean
     maxPoints?: boolean
     createdById?: boolean
     createdAt?: boolean
@@ -99928,12 +99938,13 @@ export namespace Prisma {
     title?: boolean
     component?: boolean
     term?: boolean
+    part?: boolean
     maxPoints?: boolean
     createdById?: boolean
     createdAt?: boolean
   }
 
-  export type ManualItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sectionId" | "title" | "component" | "term" | "maxPoints" | "createdById" | "createdAt", ExtArgs["result"]["manualItem"]>
+  export type ManualItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sectionId" | "title" | "component" | "term" | "part" | "maxPoints" | "createdById" | "createdAt", ExtArgs["result"]["manualItem"]>
   export type ManualItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     section?: boolean | SectionDefaultArgs<ExtArgs>
     scores?: boolean | ManualItem$scoresArgs<ExtArgs>
@@ -99964,6 +99975,10 @@ export namespace Prisma {
        * Term 1–3 (TLE, a one-term subject, always 1).
        */
       term: number
+      /**
+       * MAPEH part: "MUSIC", "ARTS", "PE" or "HEALTH"; null = the whole subject.
+       */
+      part: string | null
       maxPoints: number
       createdById: string | null
       createdAt: Date
@@ -100397,6 +100412,7 @@ export namespace Prisma {
     readonly title: FieldRef<"ManualItem", 'String'>
     readonly component: FieldRef<"ManualItem", 'String'>
     readonly term: FieldRef<"ManualItem", 'Int'>
+    readonly part: FieldRef<"ManualItem", 'String'>
     readonly maxPoints: FieldRef<"ManualItem", 'Float'>
     readonly createdById: FieldRef<"ManualItem", 'String'>
     readonly createdAt: FieldRef<"ManualItem", 'DateTime'>
@@ -107388,6 +107404,7 @@ export namespace Prisma {
     title: 'title',
     component: 'component',
     term: 'term',
+    part: 'part',
     maxPoints: 'maxPoints',
     createdById: 'createdById',
     createdAt: 'createdAt'
@@ -113902,6 +113919,7 @@ export namespace Prisma {
     title?: StringFilter<"ManualItem"> | string
     component?: StringFilter<"ManualItem"> | string
     term?: IntFilter<"ManualItem"> | number
+    part?: StringNullableFilter<"ManualItem"> | string | null
     maxPoints?: FloatFilter<"ManualItem"> | number
     createdById?: StringNullableFilter<"ManualItem"> | string | null
     createdAt?: DateTimeFilter<"ManualItem"> | Date | string
@@ -113915,6 +113933,7 @@ export namespace Prisma {
     title?: SortOrder
     component?: SortOrder
     term?: SortOrder
+    part?: SortOrderInput | SortOrder
     maxPoints?: SortOrder
     createdById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -113931,6 +113950,7 @@ export namespace Prisma {
     title?: StringFilter<"ManualItem"> | string
     component?: StringFilter<"ManualItem"> | string
     term?: IntFilter<"ManualItem"> | number
+    part?: StringNullableFilter<"ManualItem"> | string | null
     maxPoints?: FloatFilter<"ManualItem"> | number
     createdById?: StringNullableFilter<"ManualItem"> | string | null
     createdAt?: DateTimeFilter<"ManualItem"> | Date | string
@@ -113944,6 +113964,7 @@ export namespace Prisma {
     title?: SortOrder
     component?: SortOrder
     term?: SortOrder
+    part?: SortOrderInput | SortOrder
     maxPoints?: SortOrder
     createdById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -113963,6 +113984,7 @@ export namespace Prisma {
     title?: StringWithAggregatesFilter<"ManualItem"> | string
     component?: StringWithAggregatesFilter<"ManualItem"> | string
     term?: IntWithAggregatesFilter<"ManualItem"> | number
+    part?: StringNullableWithAggregatesFilter<"ManualItem"> | string | null
     maxPoints?: FloatWithAggregatesFilter<"ManualItem"> | number
     createdById?: StringNullableWithAggregatesFilter<"ManualItem"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ManualItem"> | Date | string
@@ -120401,6 +120423,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -120414,6 +120437,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -120425,6 +120449,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120438,6 +120463,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120450,6 +120476,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -120460,6 +120487,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120471,6 +120499,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125659,6 +125688,7 @@ export namespace Prisma {
     title?: SortOrder
     component?: SortOrder
     term?: SortOrder
+    part?: SortOrder
     maxPoints?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -125675,6 +125705,7 @@ export namespace Prisma {
     title?: SortOrder
     component?: SortOrder
     term?: SortOrder
+    part?: SortOrder
     maxPoints?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -125686,6 +125717,7 @@ export namespace Prisma {
     title?: SortOrder
     component?: SortOrder
     term?: SortOrder
+    part?: SortOrder
     maxPoints?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -139526,6 +139558,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -139537,6 +139570,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -140176,6 +140210,7 @@ export namespace Prisma {
     title?: StringFilter<"ManualItem"> | string
     component?: StringFilter<"ManualItem"> | string
     term?: IntFilter<"ManualItem"> | number
+    part?: StringNullableFilter<"ManualItem"> | string | null
     maxPoints?: FloatFilter<"ManualItem"> | number
     createdById?: StringNullableFilter<"ManualItem"> | string | null
     createdAt?: DateTimeFilter<"ManualItem"> | Date | string
@@ -154379,6 +154414,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -154391,6 +154427,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -154500,6 +154537,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -154512,6 +154550,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -158117,6 +158156,7 @@ export namespace Prisma {
     title: string
     component: string
     term?: number
+    part?: string | null
     maxPoints: number
     createdById?: string | null
     createdAt?: Date | string
@@ -158476,6 +158516,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -158487,6 +158528,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -158498,6 +158540,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     component?: StringFieldUpdateOperationsInput | string
     term?: IntFieldUpdateOperationsInput | number
+    part?: NullableStringFieldUpdateOperationsInput | string | null
     maxPoints?: FloatFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -1803,6 +1803,8 @@ model ManualItem {
   component   String
   /// Term 1–3 (TLE, a one-term subject, always 1).
   term        Int      @default(1)
+  /// MAPEH part: "MUSIC", "ARTS", "PE" or "HEALTH"; null = the whole subject.
+  part        String?
   maxPoints   Float
   createdById String?
   createdAt   DateTime @default(now())

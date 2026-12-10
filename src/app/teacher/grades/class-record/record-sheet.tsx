@@ -268,6 +268,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           title: col.title,
           component: "QA",
           term: r.term,
+          part: r.part,
           maxPoints: col.possible,
         })
         .then((it) =>
@@ -354,6 +355,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   title: title.trim(),
                   component: adding,
                   term: r.term,
+                  part: r.part,
                   maxPoints: m,
                 });
               }}
@@ -518,6 +520,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                             title: col.title,
                             component: c,
                             term: r.term,
+                            part: r.part,
                             maxPoints: m,
                           });
                         else setMaxPts.mutate({ itemId: col.id, maxPoints: m });
@@ -714,7 +717,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                           t: "cell",
                           sectionId,
                           studentId: l.id,
-                          columnId: `grade:${r.term}`,
+                          columnId: r.gradeKey,
                           score: g,
                         });
                       }}

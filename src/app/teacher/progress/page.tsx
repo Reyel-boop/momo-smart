@@ -67,6 +67,7 @@ export default async function ProgressPage({
     show?: string;
     sort?: string;
     term?: string;
+    part?: string;
   }>;
 }) {
   const {
@@ -74,6 +75,7 @@ export default async function ProgressPage({
     show = "all",
     sort = "status",
     term: termParam,
+    part: partParam,
   } = await searchParams;
   const sections = await api.course.mySections();
   const section =
@@ -153,7 +155,10 @@ export default async function ProgressPage({
       <ClassRecordPanel
         sectionId={section.id}
         term={termParam === "0" ? 0 : Number(termParam) || 1}
-        termHref={(t) => `?section=${section.id}&term=${t}`}
+        part={partParam}
+        termHref={(t, part) =>
+          `?section=${section.id}&term=${t}${part ? `&part=${part}` : ""}`
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

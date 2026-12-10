@@ -1,0 +1,1 @@
+ALTER TABLE "ManualItem" ADD COLUMN IF NOT EXISTS "part" TEXT;

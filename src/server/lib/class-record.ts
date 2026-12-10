@@ -16,6 +16,8 @@ import {
   learningAreaOf,
   termGrade,
   termOf,
+  MAPEH_PARTS,
+  type MapehPart,
   WEIGHTS,
   type LearningArea,
   type ScoredItem,
@@ -126,7 +128,22 @@ function finish(
   };
 }
 
-export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
+export async function classRecord(
+  db: Db,
+  sectionId: string,
+  term: 1 | 2 | 3,
+  /** A MAPEH part (Music, Arts, PE, Health): only its own columns. */
+  part: MapehPart | null = null,
+): Promise<ClassRecordData> {
+  return classRecordOf(db, sectionId, term, part);
+}
+
+async function classRecordOf(
+  db: Db,
+  sectionId: string,
+  term: 1 | 2 | 3,
+  part: MapehPart | null,
+) {
   const section = await db.section.findUniqueOrThrow({
     where: { id: sectionId },
     select: {
@@ -196,7 +213,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
 
   // The teacher's class record (hand-typed scores) in this term.
   const manual = await db.manualItem.findMany({
-    where: { sectionId, ...(singleTerm ? {} : { term: t }) },
+    where: { sectionId, part, ...(singleTerm ? {} : { term: t }) },
     orderBy: { createdAt: "asc" },
     select: {
       createdAt: true,
@@ -209,7 +226,9 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   });
 
   let learners: RecordLearner[];
-  const manualOnly = section.gradeSource === "MANUAL";
+  // A MAPEH part uses only the teacher's own columns for that part.
+  const manualOnly = section.gradeSource === "MANUAL" || part !== null;
+  const gradeKey = part ? `grade:${t}:${part}` : `grade:${t}`;
 
   // Raw totals from the cells (blank = not counted).
   const rawOf = (cells: Record<string, number | null>) => {
@@ -489,8 +508,32 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   }
 
   // A term grade the teacher typed ("grade:<term>") replaces the computed one.
+  // MAPEH: when its parts have grades, the MAPEH grade is their average.
+  const partGrades = new Map<
+    string,
+    Array<{ part: MapehPart; grade: number }>
+  >();
+  if (area === "MAPEH" && part === null) {
+    for (const p of MAPEH_PARTS) {
+      const r = await classRecordOf(db, sectionId, term, p.id);
+      for (const l of r.learners)
+        if (l.grade !== null) {
+          const list = partGrades.get(l.id) ?? [];
+          list.push({ part: p.id, grade: l.grade });
+          partGrades.set(l.id, list);
+        }
+    }
+    for (const l of learners) {
+      const list = partGrades.get(l.id);
+      if (list?.length)
+        l.grade = Math.round(
+          list.reduce((a, b) => a + b.grade, 0) / list.length,
+        );
+    }
+  }
+
   for (const l of learners) {
-    const g = typed(l.id, `grade:${t}`);
+    const g = typed(l.id, gradeKey);
     l.gradeComputed = l.grade;
     if (g !== undefined) {
       l.grade = g;
@@ -587,6 +630,10 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     area,
     singleTerm,
     term: t,
+    part,
+    gradeKey,
+    /** MAPEH: which parts each learner has a grade in (for the note). */
+    mapehParts: area === "MAPEH" && part === null,
     /** The school term today falls in. */
     currentTerm: termOf(
       new Date(),
@@ -613,3 +660,5 @@ export function withoutPlaceholders<
     },
   };
 }
+
+export type ClassRecordData = Awaited<ReturnType<typeof classRecordOf>>;

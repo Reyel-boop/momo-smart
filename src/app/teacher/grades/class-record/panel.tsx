@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { isMapehPart, MAPEH_PARTS } from "~/server/lib/deped";
 import { canEncode } from "~/server/lib/encoding-window";
 import { api } from "~/trpc/server";
 
@@ -15,19 +16,24 @@ import { SourceToggle } from "./source-toggle";
 export async function ClassRecordPanel({
   sectionId,
   term,
+  part: partParam,
   termHref,
 }: {
   sectionId: string;
   /** 1–3, or 0 for the grade sheet (all terms). */
   term: number;
-  /** Link to this page showing another term. */
-  termHref: (term: number) => string;
+  /** MAPEH part: MUSIC, ARTS, PE or HEALTH (else the whole subject). */
+  part?: string;
+  /** Link to this page showing another term (and MAPEH part). */
+  termHref: (term: number, part?: string) => string;
 }) {
-  const sheet = term === 0;
+  const part = isMapehPart(partParam) ? partParam : null;
+  const sheet = term === 0 && !part;
   const [r, gs] = await Promise.all([
     api.grading.classRecord({
       sectionId,
       term: Math.min(3, Math.max(1, term)),
+      part,
     }),
     sheet ? api.grading.gradeSheet({ sectionId }) : null,
   ]);
@@ -57,13 +63,33 @@ export async function ClassRecordPanel({
         <SourceToggle sectionId={sectionId} source={r.source} />
       </div>
 
+      {(r.mapehParts || part) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          {[{ id: null, name: "MAPEH (all)" }, ...MAPEH_PARTS].map((p) => (
+            <Link
+              key={p.id ?? "all"}
+              href={termHref(sheet ? 0 : r.term, p.id ?? undefined)}
+              scroll={false}
+              className={`rounded-lg border px-3 py-1.5 ${p.id === part ? "border-brand bg-brand-soft text-brand" : "border-line text-ink hover:bg-canvas"}`}
+            >
+              {p.name}
+            </Link>
+          ))}
+          <span className="text-muted text-xs font-normal">
+            {part
+              ? "Type this part's scores. The MAPEH grade is the average of Music, Arts, PE and Health."
+              : "The MAPEH grade is the average of the parts that have grades."}
+          </span>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
         <div className="flex flex-wrap gap-2">
           {!r.singleTerm &&
             [1, 2, 3].map((x) => (
               <Link
                 key={x}
-                href={termHref(x)}
+                href={termHref(x, part ?? undefined)}
                 scroll={false}
                 className={`rounded-lg px-3 py-1.5 ${!sheet && x === r.term ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
               >
@@ -72,7 +98,7 @@ export async function ClassRecordPanel({
             ))}
           {r.singleTerm && (
             <Link
-              href={termHref(r.term)}
+              href={termHref(r.term, part ?? undefined)}
               scroll={false}
               className={`rounded-lg px-3 py-1.5 ${!sheet ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
             >

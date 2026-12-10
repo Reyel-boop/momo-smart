@@ -19,7 +19,7 @@ import { StarGoal } from "./star-goal";
 export const metadata: Metadata = { title: "Grades · Momo Smart" };
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ section?: string; term?: string }>;
+type SearchParams = Promise<{ section?: string; term?: string; part?: string }>;
 
 /** Cell styling by submission state, so gaps are visible at a glance. */
 function Cell({
@@ -77,7 +77,11 @@ export default async function GradesPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const { section: sectionParam, term: termParam } = await searchParams;
+  const {
+    section: sectionParam,
+    term: termParam,
+    part: partParam,
+  } = await searchParams;
   const sections = await api.course.mySections();
 
   if (sections.length === 0) {
@@ -154,7 +158,10 @@ export default async function GradesPage({
       <ClassRecordPanel
         sectionId={active.id}
         term={termParam === "0" ? 0 : Number(termParam) || 1}
-        termHref={(t) => `?section=${active.id}&term=${t}`}
+        part={partParam}
+        termHref={(t, part) =>
+          `?section=${active.id}&term=${t}${part ? `&part=${part}` : ""}`
+        }
       />
 
       <Card>

@@ -12,6 +12,9 @@ import {
   componentOf,
   learningAreaOf,
   isSingleTerm,
+  isMapehPart,
+  MAPEH_PARTS,
+  type MapehPart,
   subjectLabel,
   termGrade,
   termOf,
@@ -941,11 +944,20 @@ export const gradingRouter = createTRPCRouter({
   /** The printable DepEd class record for one class and term. */
   classRecord: teacherProcedure
     .input(
-      z.object({ sectionId: z.string(), term: z.number().int().min(1).max(3) }),
+      z.object({
+        sectionId: z.string(),
+        term: z.number().int().min(1).max(3),
+        part: z.enum(["MUSIC", "ARTS", "PE", "HEALTH"]).nullish(),
+      }),
     )
     .query(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
-      return classRecord(ctx.db, input.sectionId, input.term as 1 | 2 | 3);
+      return classRecord(
+        ctx.db,
+        input.sectionId,
+        input.term as 1 | 2 | 3,
+        input.part ?? null,
+      );
     }),
 
   /** The class record: hand-kept score columns and every learner's score. */
@@ -980,6 +992,7 @@ export const gradingRouter = createTRPCRouter({
         component: z.enum(["WW", "PT", "QA"]),
         term: z.number().int().min(1).max(3),
         maxPoints: z.number().positive().max(1000),
+        part: z.enum(["MUSIC", "ARTS", "PE", "HEALTH"]).nullish(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -991,6 +1004,7 @@ export const gradingRouter = createTRPCRouter({
           where: {
             sectionId: input.sectionId,
             term: input.term,
+            part: input.part ?? null,
             component: input.component,
             title: { equals: input.title, mode: "insensitive" },
           },
@@ -1133,7 +1147,7 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
-      const gradeTerm = /^grade:([123])$/.exec(input.columnId)?.[1];
+      const gradeTerm = /^grade:([123])(?::[A-Z]+)?$/.exec(input.columnId)?.[1];
       await assertCanEncode(
         ctx.db,
         input.sectionId,
@@ -1636,6 +1650,16 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     items: Record<1 | 2 | 3, ScoredItem[]>;
     /** Term grades the teacher typed in the class record (they win). */
     typedGrade: Partial<Record<1 | 2 | 3, number>>;
+    /** MAPEH parts (Music, Arts, PE, Health): their own scores and typed grades. */
+    parts: Partial<
+      Record<
+        MapehPart,
+        {
+          items: Record<1 | 2 | 3, ScoredItem[]>;
+          typed: Partial<Record<1 | 2 | 3, number>>;
+        }
+      >
+    >;
   };
   const subjects = new Map<string, Subject>();
   for (const { section } of student.enrollments) {
@@ -1652,6 +1676,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         classes: [],
         items: { 1: [], 2: [], 3: [] },
         typedGrade: {},
+        parts: {},
       };
       subjects.set(key, subject);
     }
@@ -1666,6 +1691,16 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       if (section.gradingTerm && n !== section.gradingTerm) continue;
       const g = typedHere(studentId, `grade:${n}`);
       if (g !== undefined) subject.typedGrade[n] = g;
+      if (area === "MAPEH")
+        for (const p of MAPEH_PARTS) {
+          const pg = typedHere(studentId, `grade:${n}:${p.id}`);
+          if (pg === undefined) continue;
+          const slot = (subject.parts[p.id] ??= {
+            items: { 1: [], 2: [], 3: [] },
+            typed: {},
+          });
+          slot.typed[n] = pg;
+        }
     }
 
     // TLE: Unit Questions + Reviewer, game stars and the Exam (not
@@ -1762,6 +1797,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
             createdAt: true,
             component: true,
             term: true,
+            part: true,
             maxPoints: true,
           },
         },
@@ -1776,6 +1812,19 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         ? termOf(m.item.createdAt, term.startDate, term.endDate)
         : termNo;
       if (!countsInGrade(m.item.title, madeIn)) continue;
+      // A MAPEH part's column counts toward that part's grade.
+      if (area === "MAPEH" && isMapehPart(m.item.part)) {
+        const slot = (subject.parts[m.item.part] ??= {
+          items: { 1: [], 2: [], 3: [] },
+          typed: {},
+        });
+        slot.items[termNo].push({
+          component: m.item.component as "WW" | "PT" | "QA",
+          score: m.score,
+          possible: m.item.maxPoints,
+        });
+        continue;
+      }
       subject.items[termNo].push({
         component: m.item.component as "WW" | "PT" | "QA",
         score: m.score,
@@ -1822,12 +1871,19 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
               termGrade(subject.area, subject.items[1]))
             : null,
         ]
-      : ([1, 2, 3] as const).map((n) =>
-          subject
-            ? (subject.typedGrade[n] ??
-              termGrade(subject.area, subject.items[n]))
-            : null,
-        );
+      : ([1, 2, 3] as const).map((n) => {
+          if (!subject) return null;
+          if (subject.typedGrade[n] !== undefined) return subject.typedGrade[n];
+          // MAPEH: the average of its parts' grades, when they have any.
+          const partGrades = Object.values(subject.parts)
+            .map((p) => p.typed[n] ?? termGrade("MAPEH", p.items[n]))
+            .filter((g): g is number => g !== null);
+          if (partGrades.length)
+            return Math.round(
+              partGrades.reduce((a, b) => a + b, 0) / partGrades.length,
+            );
+          return termGrade(subject.area, subject.items[n]);
+        });
     const final = terms.every((g) => g !== null)
       ? Math.round(
           terms.reduce<number>((sum, g) => sum + (g ?? 0), 0) / terms.length,

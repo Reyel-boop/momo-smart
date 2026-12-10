@@ -221,6 +221,17 @@ export function termOf(date: Date, start: Date, end: Date): 1 | 2 | 3 {
 export const isSingleTerm = (area: LearningArea | null): boolean =>
   area === null && false;
 
+/** MAPEH's four parts; the MAPEH grade is their average. */
+export const MAPEH_PARTS = [
+  { id: "MUSIC", name: "Music" },
+  { id: "ARTS", name: "Arts" },
+  { id: "PE", name: "Physical Education" },
+  { id: "HEALTH", name: "Health" },
+] as const;
+export type MapehPart = (typeof MAPEH_PARTS)[number]["id"];
+export const isMapehPart = (x: unknown): x is MapehPart =>
+  MAPEH_PARTS.some((p) => p.id === x);
+
 export type ScoredItem = {
   component: Component;
   score: number;

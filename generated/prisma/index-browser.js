@@ -945,6 +945,7 @@ exports.Prisma.ManualItemScalarFieldEnum = {
   title: 'title',
   component: 'component',
   term: 'term',
+  part: 'part',
   maxPoints: 'maxPoints',
   createdById: 'createdById',
   createdAt: 'createdAt'
