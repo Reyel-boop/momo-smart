@@ -45,6 +45,7 @@ export type RecordColumn = {
 
 /** DO 015: the Exams component has the Summative Tests and the Term Exam. */
 export const SUMMATIVE_TESTS = ["Summative Test 1", "Summative Test 2"];
+export const TERM_EXAM = "Term Exam";
 export type RecordLearner = {
   id: string;
   name: string;
@@ -541,7 +542,8 @@ async function classRecordOf(
     }
   }
 
-  // Every term has two Summative Tests under Exams, first in the list.
+  // Every term's Exams: 1st and 2nd Summative Test (25 items JHS, 30 SHS)
+  // and the Term Exam (50 items JHS, 60 SHS), in that order.
   for (const title of SUMMATIVE_TESTS) {
     if (
       !columns.QA.some(
@@ -558,11 +560,22 @@ async function classRecordOf(
       });
     }
   }
+  const isExam = (title: string) =>
+    /^(term |termly )?exam$/i.test(title.trim());
+  if (!columns.QA.some((c) => isExam(c.title)))
+    columns.QA.push({
+      id: `new:${TERM_EXAM}`,
+      title: TERM_EXAM,
+      possible: shs ? 60 : 50,
+      manual: true,
+      placeholder: true,
+    });
   const rank = (c: RecordColumn) => {
     const i = SUMMATIVE_TESTS.findIndex(
       (x) => x.toLowerCase() === c.title.toLowerCase(),
     );
-    return c.manual && i >= 0 ? i : 9;
+    if (c.manual && i >= 0) return i;
+    return isExam(c.title) ? 2 : 9;
   };
   columns.QA.sort((a, b) => rank(a) - rank(b));
 

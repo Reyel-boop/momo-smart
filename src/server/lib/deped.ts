@@ -263,9 +263,9 @@ export function termGrade(
 
 /**
  * Terms where Summative Tests show in the class record but don't count in
- * the grade (the school's choice: Term 2 only).
+ * the grade. None: both Summative Tests and the Term Exam count every term.
  */
-export const SUMMATIVE_SKIPPED_TERMS: number[] = [2];
+export const SUMMATIVE_SKIPPED_TERMS: number[] = [];
 export const isSummative = (title: string) =>
   /^summative test \d+$/i.test(title.trim());
 /**

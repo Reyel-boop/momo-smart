@@ -259,7 +259,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     if (!col.manual && score === null && !typed) return;
     setError(null);
     if (col.placeholder) {
-      // A Summative Test's first score makes the column (perfect score 50).
+      // A Summative Test or Term Exam column is made on its first score.
       if (score === null) return;
       setBusy((x) => x + 1);
       ensure
@@ -448,7 +448,13 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   className={`${cell} max-w-[70px] font-semibold`}
                   title={col.title}
                 >
-                  <span className="block truncate">{col.title}</span>
+                  <span className="block truncate">
+                    {/^summative test 1$/i.test(col.title)
+                      ? "1st Summative"
+                      : /^summative test 2$/i.test(col.title)
+                        ? "2nd Summative"
+                        : col.title}
+                  </span>
                   {col.skip && (
                     <span className="block text-[9px] font-bold text-slate-500">
                       not counted

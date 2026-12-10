@@ -1010,7 +1010,7 @@ export const gradingRouter = createTRPCRouter({
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
       await assertCanEncode(ctx.db, input.sectionId, input.term);
       // Summative Tests are made on their first score: never twice.
-      if (/^summative test \d$/i.test(input.title)) {
+      if (/^(summative test \d|term exam)$/i.test(input.title)) {
         const same = await ctx.db.manualItem.findFirst({
           where: {
             sectionId: input.sectionId,
