@@ -145,6 +145,22 @@ export default async function CoursesPage({
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHeader
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/teacher/live"
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              ▶️ Live Quiz
+            </Link>
+            <Link
+              href="/teacher/race"
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              🏆 Group Race
+            </Link>
+          </div>
+        }
         title="Courses"
         subtitle={`${subjects.length} subject${subjects.length === 1 ? "" : "s"} • ${totalUnits} units • You teach ${sectionCount} class${sectionCount === 1 ? "" : "es"} this quarter. Open any course to see its lessons, or start teaching it to a section.`}
       />

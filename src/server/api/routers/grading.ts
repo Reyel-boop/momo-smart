@@ -1664,27 +1664,29 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     // TLE: Unit Questions + Reviewer, game stars and the Exam (not
     // assignments), so unfinished work lowers the grade.
     if (area === "TLE") {
-      const tle = (
-        await tleGradesForSection(db, section.id, [studentId])
-      ).rows.get(studentId);
-      if (tle?.ww)
-        subject.items[1].push({
-          component: "WW",
-          score: tle.ww.score,
-          possible: tle.ww.possible,
-        });
-      if (tle)
-        subject.items[1].push({
-          component: "PT",
-          score: tle.pt.score,
-          possible: tle.pt.possible,
-        });
-      if (tle?.qa)
-        subject.items[1].push({
-          component: "QA",
-          score: tle.qa.score,
-          possible: tle.qa.possible,
-        });
+      for (const n of [1, 2, 3] as const) {
+        const tle = (
+          await tleGradesForSection(db, section.id, [studentId], n)
+        ).rows.get(studentId);
+        if (tle?.ww)
+          subject.items[n].push({
+            component: "WW",
+            score: tle.ww.score,
+            possible: tle.ww.possible,
+          });
+        if (tle && tle.pt.possible > 0)
+          subject.items[n].push({
+            component: "PT",
+            score: tle.pt.score,
+            possible: tle.pt.possible,
+          });
+        if (tle?.qa)
+          subject.items[n].push({
+            component: "QA",
+            score: tle.qa.score,
+            possible: tle.qa.possible,
+          });
+      }
       continue;
     }
 

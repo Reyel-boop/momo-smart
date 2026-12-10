@@ -124,12 +124,20 @@ export default async function ProgressPage({
         title="Class Record"
         subtitle="Pick a subject and section. Type paper scores by hand, print or download the official class record, and see who needs help."
         action={
-          <Link
-            href={`/teacher/progress/items?section=${section.id}`}
-            className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
-          >
-            📊 Item analysis
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/teacher/grades?section=${section.id}`}
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              ⭐ Grades
+            </Link>
+            <Link
+              href={`/teacher/progress/items?section=${section.id}`}
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              📊 Item analysis
+            </Link>
+          </div>
         }
       />
       <SectionTabs

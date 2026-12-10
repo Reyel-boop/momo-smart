@@ -195,8 +195,7 @@ export default async function SummarySheetPage({
           </table>
         )}
         <p className="text-muted mt-2 text-xs print:hidden">
-          Grades come from each subject teacher&apos;s class record in Momo. Blank = not in yet. TLE has one grade for the
-          whole year.
+          Grades come from each subject teacher&apos;s class record in Momo. Blank = not in yet.
         </p>
       </div>
     </div>

@@ -11,8 +11,10 @@
  * Plus the teacher's class record (ManualItem/ManualScore), each column in
  * its own component. Work not done counts as 0 (an unfinished Unit Questions set, a Reviewer
  * never taken, an Exam missed), so incomplete work lowers the grade. The
- * initial grade is transmuted with DO 015 s. 2026's table (70% → 75). TLE is a one-term
- * subject, so this is also the final rating.
+ * initial grade is transmuted with DO 015 s. 2026's table (70% → 75). TLE has
+ * three terms like every subject: Momo's online work (Unit Questions,
+ * Reviewer, Exam, game stars) counts in Term 1; Terms 2 and 3 use the
+ * teacher's class record columns for that term.
  */
 import {
   gamesForCourse,
@@ -26,7 +28,6 @@ import {
   WEIGHTS,
   type ScoredItem,
   countsInGrade,
-  termOf,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
@@ -115,6 +116,7 @@ export async function tleGradesForSection(
   db: Db,
   sectionId: string,
   studentIds: string[],
+  term: 1 | 2 | 3 = 1,
 ): Promise<{ goal: number; hasExam: boolean; rows: Map<string, TleRow> }> {
   const section = await db.section.findUniqueOrThrow({
     where: { id: sectionId },
@@ -127,7 +129,8 @@ export async function tleGradesForSection(
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
   // "Input grades manually": only the teacher's typed grades count.
-  const manualOnly = section.gradeSource === "MANUAL";
+  // Terms 2 and 3: only the class record (Momo's online work is in Term 1).
+  const manualOnly = section.gradeSource === "MANUAL" || term !== 1;
   const hasExam = !manualOnly && examKindOf(section.course.code) !== null;
   const games = manualOnly ? [] : gradedGames(section.course.code);
   const reviewerId = examIdFor(sectionId, "reviewer");
@@ -191,7 +194,7 @@ export async function tleGradesForSection(
       : Promise.resolve([]),
     // The teacher's class record (hand-kept score columns).
     db.manualItem.findMany({
-      where: { sectionId },
+      where: { sectionId, term },
       select: {
         title: true,
         createdAt: true,
@@ -269,14 +272,8 @@ export async function tleGradesForSection(
       const mine = item.scores.find((x) => x.studentId === studentId);
       const c = item.component as keyof typeof manual;
       if (!mine || !manual[c]) continue;
-      // One-term subject: Summative Tests made in a skipped term don't count.
-      if (
-        !countsInGrade(
-          item.title,
-          termOf(item.createdAt, section.term.startDate, section.term.endDate),
-        )
-      )
-        continue;
+      // Summative Tests in a skipped term show but don't count.
+      if (!countsInGrade(item.title, term)) continue;
       manual[c].score += mine.score;
       manual[c].possible += item.maxPoints;
     }
@@ -335,7 +332,7 @@ export async function tleGradesForSection(
     }
     const initial = used ? Math.round((w / used) * 100) / 100 : null;
     // A grade the teacher typed in the class record wins.
-    const grade = typed(studentId, "grade:1") ?? termGrade("TLE", items);
+    const grade = typed(studentId, `grade:${term}`) ?? termGrade("TLE", items);
     rows.set(studentId, {
       studentId,
       unitQuestions,

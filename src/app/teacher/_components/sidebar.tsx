@@ -43,9 +43,6 @@ export function Sidebar({
     { label: "Roster", href: "/teacher/roster" },
     { label: "Advisory · SF2", href: "/teacher/advisory" },
     { label: "Class Record", href: "/teacher/progress" },
-    { label: "Live Quiz", href: "/teacher/live" },
-    { label: "Group Race", href: "/teacher/race" },
-    { label: "Grades", href: "/teacher/grades" },
     { label: "Messages", href: "/teacher/messages", dot: unreadMessages > 0 },
   ];
 

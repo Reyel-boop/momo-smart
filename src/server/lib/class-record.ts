@@ -257,10 +257,11 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       };
     });
   } else if (area === "TLE") {
-    // Same sources as the TLE grade.
+    // Same sources as the TLE grade (Momo's online work is in Term 1).
+    const online = t === 1;
     const unitSets = await db.assessment.findMany({
       where: {
-        sectionId,
+        sectionId: online ? sectionId : "-",
         unitId: { not: null },
         bankForUnitId: null,
         assignmentId: null,
@@ -295,8 +296,8 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       });
       for (const id of ids) put(id, set.id, bestOf(set.attempts, id));
     });
-    const tle = await tleGradesForSection(db, sectionId, ids);
-    if (tle.hasExam) {
+    const tle = await tleGradesForSection(db, sectionId, ids, t);
+    if (tle.hasExam && online) {
       const [reviewer, exam] = await Promise.all(
         (["reviewer", "exam"] as const).map((k) =>
           db.assessment.findUnique({
@@ -331,9 +332,11 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         for (const id of ids) put(id, "exam", bestOf(exam.attempts, id));
       }
     }
-    columns.PT.push({ id: "stars", title: "Game stars", possible: tle.goal });
-    for (const id of ids)
-      put(id, "stars", Math.min(tle.rows.get(id)?.pt.stars ?? 0, tle.goal));
+    if (online && section.gradeSource !== "MANUAL") {
+      columns.PT.push({ id: "stars", title: "Game stars", possible: tle.goal });
+      for (const id of ids)
+        put(id, "stars", Math.min(tle.rows.get(id)?.pt.stars ?? 0, tle.goal));
+    }
     for (const m of manual) {
       columns[m.component as Comp]?.push({
         id: m.id,

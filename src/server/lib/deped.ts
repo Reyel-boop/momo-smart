@@ -214,8 +214,12 @@ export function termOf(date: Date, start: Date, end: Date): 1 | 2 | 3 {
   return (Math.min(TERMS - 1, Math.max(0, part)) + 1) as 1 | 2 | 3;
 }
 
-/** TLE is taken for one term only, so it has a single grade for the year. */
-export const isSingleTerm = (area: LearningArea | null) => area === "TLE";
+/**
+ * Subjects with one grade for the whole year. None now: TLE has three terms
+ * like every subject (kept so callers stay simple).
+ */
+export const isSingleTerm = (area: LearningArea | null): boolean =>
+  area === null && false;
 
 export type ScoredItem = {
   component: Component;
