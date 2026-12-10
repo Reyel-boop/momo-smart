@@ -8,6 +8,7 @@ import { FillClass } from "../class-record";
 import { GradeSheet } from "./grade-sheet";
 import { RecordSheet } from "./record-sheet";
 import { SourceToggle } from "./source-toggle";
+import { TermSelect } from "./term-select";
 
 /**
  * The class record of one class, in DepEd format, right on the page: the
@@ -89,26 +90,22 @@ export async function ClassRecordPanel({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
         <div className="flex flex-wrap gap-2">
-          {!r.singleTerm &&
-            [1, 2, 3].map((x) => (
-              <Link
-                key={x}
-                href={termHref(x, part ?? undefined)}
-                scroll={false}
-                className={`rounded-lg px-3 py-1.5 ${!sheet && x === r.term ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
-              >
-                Term {x}
-              </Link>
-            ))}
-          {r.singleTerm && (
-            <Link
-              href={termHref(r.term, part ?? undefined)}
-              scroll={false}
-              className={`rounded-lg px-3 py-1.5 ${!sheet ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
-            >
-              Term {r.term}
-            </Link>
-          )}
+          <TermSelect
+            value={sheet ? termHref(0) : termHref(r.term, part ?? undefined)}
+            options={[
+              ...[1, 2, 3].map((x) => ({
+                href: termHref(x, part ?? undefined),
+                label:
+                  r.singleTerm && x !== r.term
+                    ? `Term ${x} (not this class)`
+                    : `Term ${x}`,
+                disabled: r.singleTerm && x !== r.term,
+              })),
+              ...(sheet
+                ? [{ href: termHref(0), label: "Pick a term", disabled: true }]
+                : []),
+            ]}
+          />
           <Link
             href={termHref(0)}
             scroll={false}
