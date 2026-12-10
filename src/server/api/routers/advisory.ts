@@ -447,7 +447,7 @@ export const advisoryRouter = createTRPCRouter({
         ga === null ? null : failed.length === 0 ? "Promoted" : failed.length <= 2 ? "Summer Remedial Class" : "Retained";
       return {
         id: l.id,
-        name: l.user.name ?? l.studentNumber,
+        name: l.formal.name,
         lrn: l.studentNumber,
         sex: l.sex,
         subjects,
@@ -475,8 +475,8 @@ export const advisoryRouter = createTRPCRouter({
       room,
       school,
       adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
-      rows: rows.sort(byName),
-      excellence: rows.filter((r) => r.academicExcellence).sort(byName),
+      rows, // already A–Z by last name
+      excellence: rows.filter((r) => r.academicExcellence),
       areaAwards: [...areas.values()].map((a) => ({ ...a, names: a.names.sort() })).sort(byName),
     };
   }),

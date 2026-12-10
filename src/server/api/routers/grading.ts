@@ -1504,6 +1504,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       id: true,
       studentNumber: true,
       gradeLevel: true,
+      info: true,
       homeroom: true,
       section: { select: { name: true } },
       user: {
@@ -1793,7 +1794,10 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
   return {
     student: {
       id: student.id,
-      name: student.user.name ?? "Student",
+      name: recordName(
+        readInfo(student.info),
+        student.user.name ?? student.studentNumber,
+      ).name,
       lrn: student.studentNumber,
       gradeLevel: student.gradeLevel,
       section: student.section?.name ?? student.homeroom ?? null,
