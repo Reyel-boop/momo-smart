@@ -99,10 +99,13 @@ function takeSuffix(text: string): { rest: string; ext: string } {
 }
 
 /**
- * "LastName, FirstName, M., Jr." for class records. Uses the SF1 name parts
- * when saved; otherwise splits the account name (last word = last name).
+ * A learner's name split into DepEd parts. Uses the SF1 name parts when
+ * saved; otherwise splits the account name (last word = last name).
  */
-export function recordName(info: LearnerInfo, fallback: string): { name: string; sortKey: string } {
+export function nameParts(
+  info: LearnerInfo,
+  fallback: string,
+): { last: string; first: string; middle: string; ext: string } {
   let last = info.lastName?.trim() ?? "";
   let first = info.firstName?.trim() ?? "";
   let middle = info.middleName?.trim() ?? "";
@@ -131,6 +134,12 @@ export function recordName(info: LearnerInfo, fallback: string): { name: string;
     exts.push(ext);
   }
   const ext = [...new Set(exts.filter(Boolean))].join(" ");
+  return { last, first, middle, ext };
+}
+
+/** "LastName, FirstName, M., Jr." for class records and DepEd forms. */
+export function recordName(info: LearnerInfo, fallback: string): { name: string; sortKey: string } {
+  const { last, first, middle, ext } = nameParts(info, fallback);
   const mi = middle ? `${middle[0]!.toUpperCase()}.` : "";
   const name = [last, first, mi, ext].filter(Boolean).join(", ");
   return { name, sortKey: `${last} ${first} ${middle}`.toLowerCase() };

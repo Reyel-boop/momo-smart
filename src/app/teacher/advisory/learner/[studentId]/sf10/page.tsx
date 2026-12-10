@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { nameParts, recordName } from "~/lib/learner-info";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 10 · Momo Smart" };
@@ -29,6 +30,7 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
   const { studentId } = await params;
   const r = await api.advisory.sf10({ studentId });
   const i = r.learner.info;
+  const n = nameParts(i, r.learner.name);
   const card = r.card;
   const cell = "border border-slate-500 px-2 py-1";
   const rows = card?.rows ?? [];
@@ -38,7 +40,7 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={`/teacher/advisory/learner/${studentId}`} className="text-brand text-sm font-semibold hover:underline">
-          ← {r.learner.name}
+          ← {recordName(i, r.learner.name).name}
         </Link>
         <PrintButton />
       </div>
@@ -58,10 +60,10 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
         <section>
           <p className="bg-slate-200 px-2 py-0.5 text-center font-black">LEARNER&apos;S INFORMATION</p>
           <div className="mt-2 grid grid-cols-4 gap-x-3 gap-y-1.5">
-            <Field label="LAST NAME" value={i.lastName ?? r.learner.name} />
-            <Field label="FIRST NAME" value={i.firstName} />
-            <Field label="NAME EXT." value={i.extName} />
-            <Field label="MIDDLE NAME" value={i.middleName} />
+            <Field label="LAST NAME" value={n.last} />
+            <Field label="FIRST NAME" value={n.first} />
+            <Field label="NAME EXT." value={n.ext} />
+            <Field label="MIDDLE NAME" value={n.middle} />
             <Field label="Learner Reference Number (LRN)" value={r.learner.lrn} wide />
             <Field label="Birthdate (mm/dd/yyyy)" value={mdY(i.birthDate)} />
             <Field label="Sex" value={r.learner.sex === "M" ? "Male" : r.learner.sex === "F" ? "Female" : ""} />
