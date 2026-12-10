@@ -1,3 +1,4 @@
+import { getDueTwoWeeks, withinAWeek } from "~/app/student/_data";
 import Link from "next/link";
 
 import {
@@ -29,8 +30,9 @@ type Quizzes = RouterOutputs["assessment"]["unitQuizzes"];
  * the unit's questions and best score.
  */
 export async function CoursesOverview({ sections }: { sections: Section[] }) {
-  const [resume, details] = await Promise.all([
+  const [resume, dueTwoWeeks, details] = await Promise.all([
     api.lesson.resumePoint(),
+    getDueTwoWeeks(),
     Promise.all(
       sections.map(async (section) => {
         const [units, quizzes] = await Promise.all([
@@ -42,8 +44,28 @@ export async function CoursesOverview({ sections }: { sections: Section[] }) {
     ),
   ]);
 
+  const due = withinAWeek(dueTwoWeeks).length;
+  const btn =
+    "bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition";
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
+      <div className="flex flex-wrap gap-2">
+        <Link href="/student/assignments" className={btn}>
+          📋 Assignments
+          {due > 0 && (
+            <span className="rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-800">
+              {due}
+            </span>
+          )}
+        </Link>
+        <Link href="/student/live" className={btn}>
+          ▶️ Live Quiz
+        </Link>
+        <Link href="/student/race" className={btn}>
+          🏆 Group Race
+        </Link>
+      </div>
       <div>
         <h1 className="text-ink text-2xl font-extrabold tracking-tight">
           Courses

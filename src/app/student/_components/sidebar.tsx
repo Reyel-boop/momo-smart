@@ -4,11 +4,9 @@ import { LogoMark } from "~/app/_components/brand";
 import {
   CapIcon,
   ChatIcon,
-  ClipboardIcon,
   GridIcon,
   UserCheckIcon,
   HelpIcon,
-  PlayIcon,
   PlusCircleIcon,
   SettingsIcon,
   StarIcon,
@@ -20,7 +18,7 @@ import { Nav, type NavItem } from "~/app/_components/nav";
 
 export function Sidebar({
   gradeLevel,
-  dueCount,
+  dueCount: _dueCount,
   unreadMessages,
 }: {
   gradeLevel: number;
@@ -32,10 +30,7 @@ export function Sidebar({
     { label: "Dashboard", href: "/student", exact: true },
     { label: "My QR", href: "/student/qr" },
     { label: "Courses", href: "/student/courses" },
-    { label: "Assignments", href: "/student/assignments", badge: dueCount },
-    { label: "Live Quiz", href: "/student/live" },
     { label: "Games", href: "/student/games" },
-    { label: "Group Race", href: "/student/race" },
     { label: "Scores", href: "/student/scores" },
     { label: "Messages", href: "/student/messages", dot: unreadMessages > 0 },
   ];
@@ -44,10 +39,7 @@ export function Sidebar({
     Dashboard: <GridIcon className="size-[18px]" />,
     "My QR": <UserCheckIcon className="size-[18px]" />,
     Courses: <CapIcon className="size-[18px]" />,
-    Assignments: <ClipboardIcon className="size-[18px]" />,
-    "Live Quiz": <PlayIcon className="size-[18px]" />,
     Games: <TrophyIcon className="size-[18px]" />,
-    "Group Race": <UsersIcon className="size-[18px]" />,
     Scores: <StarIcon className="size-[18px]" />,
     Messages: <ChatIcon className="size-[18px]" />,
     "My Profile": <UsersIcon className="size-[18px]" />,
