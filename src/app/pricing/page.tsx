@@ -72,7 +72,6 @@ const PLANS: Plan[] = [
       "QR attendance for your advisory class",
       "School Form 2 (SF2) made automatically, ready to print",
       "Texts parents when learners arrive or are absent, from your own Android phone (uses your load)",
-      "Attendance from CampusShield Pro (coming soon)",
       "Absence alerts: 5 days absent in a row",
     ],
     cta: { label: "Subscribe to Pro+", href: contact("Momo Teacher Pro+ subscription") },
@@ -119,7 +118,7 @@ const FAQ: Array<{ q: string; a: string }> = [
 
 export default function PricingPage() {
   return (
-    <PublicShell>
+    <PublicShell ads={false}>
       <main className="px-4 py-12 sm:py-16">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-ink text-3xl font-extrabold tracking-tight sm:text-4xl">
