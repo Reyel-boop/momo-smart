@@ -186,6 +186,19 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
     onSettled: done,
     onError: (e) => setError(e.message),
   });
+  const setStatus = api.grading.setLearnerStatus.useMutation({
+    onSettled: done,
+    onError: (e) => setError(e.message),
+  });
+  const [removing, setRemoving] = useState<string | null>(null);
+  const changeStatus = (
+    studentId: string,
+    status: "ACTIVE" | "DROPPED" | "WITHDRAWN",
+  ) => {
+    setRemoving(null);
+    setBusy((b) => b + 1);
+    setStatus.mutate({ sectionId, studentId, status });
+  };
   const setMaxPts = api.grading.setManualMax.useMutation({
     onSettled: done,
     onError: (e) => setError(e.message),
@@ -576,6 +589,42 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                         ))}
                       </span>
                     )}
+                    {removing === l.id ? (
+                      <span className="ml-2 inline-flex gap-1 print:hidden">
+                        <button
+                          type="button"
+                          onClick={() => changeStatus(l.id, "WITHDRAWN")}
+                          className="rounded bg-amber-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-amber-700"
+                        >
+                          Transferred
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => changeStatus(l.id, "DROPPED")}
+                          className="rounded bg-rose-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-rose-700"
+                        >
+                          Dropped
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRemoving(null)}
+                          className="rounded bg-slate-200 px-1.5 text-[10px] font-extrabold text-slate-700 hover:bg-slate-300"
+                        >
+                          Cancel
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        title="Remove from this class (transferred or dropped)"
+                        aria-label={`Remove ${l.name}`}
+                        disabled={setStatus.isPending}
+                        onClick={() => setRemoving(l.id)}
+                        className="ml-2 rounded px-1 text-xs font-bold text-slate-400 hover:bg-rose-100 hover:text-rose-700 print:hidden"
+                      >
+                        ✕
+                      </button>
+                    )}
                   </td>
                   {COMPS.map((c) => [
                     ...r.columns[c].map((col) => {
@@ -687,6 +736,30 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           ])}
         </tbody>
       </table>
+      {r.removed.length > 0 && (
+        <div className="mt-3 text-sm print:hidden">
+          <p className="font-bold text-slate-700">
+            Removed from this class ({r.removed.length})
+          </p>
+          <ul className="mt-1 space-y-1">
+            {r.removed.map((x) => (
+              <li key={x.id} className="flex items-center gap-2">
+                <span>
+                  {x.name} — <span className="text-slate-500">{x.status}</span>
+                </span>
+                <button
+                  type="button"
+                  disabled={setStatus.isPending}
+                  onClick={() => changeStatus(x.id, "ACTIVE")}
+                  className="rounded border border-slate-300 px-2 text-xs font-semibold hover:bg-slate-100"
+                >
+                  Bring back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }

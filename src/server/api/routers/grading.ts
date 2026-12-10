@@ -980,6 +980,32 @@ export const gradingRouter = createTRPCRouter({
 
   /** Saves (or clears, with null) one learner's score in a column. */
   /** Male / Female for a learner of this class, so the class record splits them. */
+  /** Takes a learner off the class (transferred / dropped) or brings them back. Scores are kept. */
+  setLearnerStatus: teacherProcedure
+    .input(
+      z.object({
+        sectionId: z.string(),
+        studentId: z.string(),
+        status: z.enum(["ACTIVE", "DROPPED", "WITHDRAWN"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const res = await ctx.db.enrollment.updateMany({
+        where: { sectionId: input.sectionId, studentId: input.studentId },
+        data: {
+          status: input.status,
+          droppedAt: input.status === "ACTIVE" ? null : new Date(),
+        },
+      });
+      if (res.count === 0)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "That learner isn't in this class.",
+        });
+      return { ok: true };
+    }),
+
   setLearnerSex: teacherProcedure
     .input(
       z.object({

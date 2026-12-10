@@ -559,7 +559,34 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       ];
     }),
   );
+  // Learners taken off this class (transferred out or dropped).
+  const gone = await db.enrollment.findMany({
+    where: { sectionId, status: { in: ["DROPPED", "WITHDRAWN"] } },
+    select: {
+      status: true,
+      student: {
+        select: {
+          id: true,
+          studentNumber: true,
+          info: true,
+          user: { select: { name: true } },
+        },
+      },
+    },
+  });
+  const removed = gone
+    .map((e) => ({
+      id: e.student.id,
+      status: e.status === "WITHDRAWN" ? "Transferred" : "Dropped",
+      ...recordName(
+        readInfo(e.student.info),
+        e.student.user.name ?? e.student.studentNumber,
+      ),
+    }))
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+    .map(({ id, status, name }) => ({ id, status, name }));
   return {
+    removed,
     formalNames: Object.fromEntries(formal),
     school: section.school,
     schoolYear: section.term.schoolYear,
