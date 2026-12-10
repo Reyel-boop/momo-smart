@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { LogoMark } from "~/app/_components/brand";
 import {
-  CalendarIcon,
   CapIcon,
   ChatIcon,
   ClipboardIcon,
@@ -38,7 +37,6 @@ export function Sidebar({
     { label: "Games", href: "/student/games" },
     { label: "Group Race", href: "/student/race" },
     { label: "Scores", href: "/student/scores" },
-    { label: "Calendar", href: "/student/calendar" },
     { label: "Messages", href: "/student/messages", dot: unreadMessages > 0 },
   ];
 
@@ -51,7 +49,6 @@ export function Sidebar({
     Games: <TrophyIcon className="size-[18px]" />,
     "Group Race": <UsersIcon className="size-[18px]" />,
     Scores: <StarIcon className="size-[18px]" />,
-    Calendar: <CalendarIcon className="size-[18px]" />,
     Messages: <ChatIcon className="size-[18px]" />,
     "My Profile": <UsersIcon className="size-[18px]" />,
   };
