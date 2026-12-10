@@ -440,6 +440,12 @@ export type ScoreOverride = $Result.DefaultSelection<Prisma.$ScoreOverridePayloa
  * no window set for the school, teachers may type grades anytime.
  */
 export type EncodingWindow = $Result.DefaultSelection<Prisma.$EncodingWindowPayload>
+/**
+ * Model AnecdotalRecord
+ * The adviser's anecdotal record of a learner: what happened, objectively,
+ * and what was done about it.
+ */
+export type AnecdotalRecord = $Result.DefaultSelection<Prisma.$AnecdotalRecordPayload>
 
 /**
  * Enums
@@ -1862,6 +1868,16 @@ export class PrismaClient<
     * ```
     */
   get encodingWindow(): Prisma.EncodingWindowDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.anecdotalRecord`: Exposes CRUD operations for the **AnecdotalRecord** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AnecdotalRecords
+    * const anecdotalRecords = await prisma.anecdotalRecord.findMany()
+    * ```
+    */
+  get anecdotalRecord(): Prisma.AnecdotalRecordDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2383,7 +2399,8 @@ export namespace Prisma {
     ManualScore: 'ManualScore',
     ParentLink: 'ParentLink',
     ScoreOverride: 'ScoreOverride',
-    EncodingWindow: 'EncodingWindow'
+    EncodingWindow: 'EncodingWindow',
+    AnecdotalRecord: 'AnecdotalRecord'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2402,7 +2419,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "account" | "session" | "verificationToken" | "studentProfile" | "school" | "homeroom" | "teacherProfile" | "guardian" | "guardianLink" | "accommodation" | "department" | "term" | "course" | "section" | "sectionMeeting" | "enrollment" | "gradeSnapshot" | "unit" | "lesson" | "lessonSection" | "lessonMarker" | "lessonResource" | "sectionPacing" | "lessonProgress" | "lessonNote" | "fileObject" | "gradeCategory" | "assignment" | "rubric" | "rubricCriterion" | "rubricLevel" | "submission" | "submissionAttachment" | "grade" | "rubricScore" | "assessment" | "question" | "questionOption" | "assessmentAttempt" | "questionResponse" | "responseAttachment" | "proctorEvent" | "attendanceSession" | "attendanceRecord" | "alert" | "interventionAction" | "peerTutorAssignment" | "announcement" | "announcementRead" | "conversation" | "conversationParticipant" | "message" | "notification" | "calendarEvent" | "officeHour" | "officeHourBooking" | "waitlistEntry" | "liveGame" | "livePlayer" | "liveAnswer" | "gameProgress" | "raceTeam" | "raceMember" | "raceSession" | "questAnswer" | "natTest" | "natQuestion" | "natOption" | "natAttempt" | "natResponse" | "sponsorCard" | "sponsorStat" | "sponsorSetting" | "dailyAttendance" | "smsGateway" | "manualItem" | "manualScore" | "parentLink" | "scoreOverride" | "encodingWindow"
+      modelProps: "user" | "account" | "session" | "verificationToken" | "studentProfile" | "school" | "homeroom" | "teacherProfile" | "guardian" | "guardianLink" | "accommodation" | "department" | "term" | "course" | "section" | "sectionMeeting" | "enrollment" | "gradeSnapshot" | "unit" | "lesson" | "lessonSection" | "lessonMarker" | "lessonResource" | "sectionPacing" | "lessonProgress" | "lessonNote" | "fileObject" | "gradeCategory" | "assignment" | "rubric" | "rubricCriterion" | "rubricLevel" | "submission" | "submissionAttachment" | "grade" | "rubricScore" | "assessment" | "question" | "questionOption" | "assessmentAttempt" | "questionResponse" | "responseAttachment" | "proctorEvent" | "attendanceSession" | "attendanceRecord" | "alert" | "interventionAction" | "peerTutorAssignment" | "announcement" | "announcementRead" | "conversation" | "conversationParticipant" | "message" | "notification" | "calendarEvent" | "officeHour" | "officeHourBooking" | "waitlistEntry" | "liveGame" | "livePlayer" | "liveAnswer" | "gameProgress" | "raceTeam" | "raceMember" | "raceSession" | "questAnswer" | "natTest" | "natQuestion" | "natOption" | "natAttempt" | "natResponse" | "sponsorCard" | "sponsorStat" | "sponsorSetting" | "dailyAttendance" | "smsGateway" | "manualItem" | "manualScore" | "parentLink" | "scoreOverride" | "encodingWindow" | "anecdotalRecord"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8400,6 +8417,80 @@ export namespace Prisma {
           }
         }
       }
+      AnecdotalRecord: {
+        payload: Prisma.$AnecdotalRecordPayload<ExtArgs>
+        fields: Prisma.AnecdotalRecordFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AnecdotalRecordFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AnecdotalRecordFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          findFirst: {
+            args: Prisma.AnecdotalRecordFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AnecdotalRecordFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          findMany: {
+            args: Prisma.AnecdotalRecordFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>[]
+          }
+          create: {
+            args: Prisma.AnecdotalRecordCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          createMany: {
+            args: Prisma.AnecdotalRecordCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AnecdotalRecordCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>[]
+          }
+          delete: {
+            args: Prisma.AnecdotalRecordDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          update: {
+            args: Prisma.AnecdotalRecordUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          deleteMany: {
+            args: Prisma.AnecdotalRecordDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AnecdotalRecordUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AnecdotalRecordUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>[]
+          }
+          upsert: {
+            args: Prisma.AnecdotalRecordUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnecdotalRecordPayload>
+          }
+          aggregate: {
+            args: Prisma.AnecdotalRecordAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAnecdotalRecord>
+          }
+          groupBy: {
+            args: Prisma.AnecdotalRecordGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AnecdotalRecordGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AnecdotalRecordCountArgs<ExtArgs>
+            result: $Utils.Optional<AnecdotalRecordCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8577,6 +8668,7 @@ export namespace Prisma {
     parentLink?: ParentLinkOmit
     scoreOverride?: ScoreOverrideOmit
     encodingWindow?: EncodingWindowOmit
+    anecdotalRecord?: AnecdotalRecordOmit
   }
 
   /* Types for Logging */
@@ -8818,6 +8910,7 @@ export namespace Prisma {
     dailyAttendance: number
     manualScores: number
     scoreOverrides: number
+    anecdotes: number
     parentLinks: number
     submissions: number
     lessonProgress: number
@@ -8842,6 +8935,7 @@ export namespace Prisma {
     dailyAttendance?: boolean | StudentProfileCountOutputTypeCountDailyAttendanceArgs
     manualScores?: boolean | StudentProfileCountOutputTypeCountManualScoresArgs
     scoreOverrides?: boolean | StudentProfileCountOutputTypeCountScoreOverridesArgs
+    anecdotes?: boolean | StudentProfileCountOutputTypeCountAnecdotesArgs
     parentLinks?: boolean | StudentProfileCountOutputTypeCountParentLinksArgs
     submissions?: boolean | StudentProfileCountOutputTypeCountSubmissionsArgs
     lessonProgress?: boolean | StudentProfileCountOutputTypeCountLessonProgressArgs
@@ -8898,6 +8992,13 @@ export namespace Prisma {
    */
   export type StudentProfileCountOutputTypeCountScoreOverridesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ScoreOverrideWhereInput
+  }
+
+  /**
+   * StudentProfileCountOutputType without action
+   */
+  export type StudentProfileCountOutputTypeCountAnecdotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnecdotalRecordWhereInput
   }
 
   /**
@@ -15800,6 +15901,7 @@ export namespace Prisma {
     dailyAttendance?: boolean | StudentProfile$dailyAttendanceArgs<ExtArgs>
     manualScores?: boolean | StudentProfile$manualScoresArgs<ExtArgs>
     scoreOverrides?: boolean | StudentProfile$scoreOverridesArgs<ExtArgs>
+    anecdotes?: boolean | StudentProfile$anecdotesArgs<ExtArgs>
     parentLinks?: boolean | StudentProfile$parentLinksArgs<ExtArgs>
     submissions?: boolean | StudentProfile$submissionsArgs<ExtArgs>
     lessonProgress?: boolean | StudentProfile$lessonProgressArgs<ExtArgs>
@@ -15886,6 +15988,7 @@ export namespace Prisma {
     dailyAttendance?: boolean | StudentProfile$dailyAttendanceArgs<ExtArgs>
     manualScores?: boolean | StudentProfile$manualScoresArgs<ExtArgs>
     scoreOverrides?: boolean | StudentProfile$scoreOverridesArgs<ExtArgs>
+    anecdotes?: boolean | StudentProfile$anecdotesArgs<ExtArgs>
     parentLinks?: boolean | StudentProfile$parentLinksArgs<ExtArgs>
     submissions?: boolean | StudentProfile$submissionsArgs<ExtArgs>
     lessonProgress?: boolean | StudentProfile$lessonProgressArgs<ExtArgs>
@@ -15923,6 +16026,7 @@ export namespace Prisma {
       dailyAttendance: Prisma.$DailyAttendancePayload<ExtArgs>[]
       manualScores: Prisma.$ManualScorePayload<ExtArgs>[]
       scoreOverrides: Prisma.$ScoreOverridePayload<ExtArgs>[]
+      anecdotes: Prisma.$AnecdotalRecordPayload<ExtArgs>[]
       parentLinks: Prisma.$ParentLinkPayload<ExtArgs>[]
       submissions: Prisma.$SubmissionPayload<ExtArgs>[]
       lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
@@ -16385,6 +16489,7 @@ export namespace Prisma {
     dailyAttendance<T extends StudentProfile$dailyAttendanceArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$dailyAttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     manualScores<T extends StudentProfile$manualScoresArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$manualScoresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ManualScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     scoreOverrides<T extends StudentProfile$scoreOverridesArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$scoreOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScoreOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    anecdotes<T extends StudentProfile$anecdotesArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$anecdotesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     parentLinks<T extends StudentProfile$parentLinksArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$parentLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParentLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     submissions<T extends StudentProfile$submissionsArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     lessonProgress<T extends StudentProfile$lessonProgressArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfile$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -16954,6 +17059,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ScoreOverrideScalarFieldEnum | ScoreOverrideScalarFieldEnum[]
+  }
+
+  /**
+   * StudentProfile.anecdotes
+   */
+  export type StudentProfile$anecdotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    where?: AnecdotalRecordWhereInput
+    orderBy?: AnecdotalRecordOrderByWithRelationInput | AnecdotalRecordOrderByWithRelationInput[]
+    cursor?: AnecdotalRecordWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AnecdotalRecordScalarFieldEnum | AnecdotalRecordScalarFieldEnum[]
   }
 
   /**
@@ -105063,6 +105192,1116 @@ export namespace Prisma {
 
 
   /**
+   * Model AnecdotalRecord
+   */
+
+  export type AggregateAnecdotalRecord = {
+    _count: AnecdotalRecordCountAggregateOutputType | null
+    _min: AnecdotalRecordMinAggregateOutputType | null
+    _max: AnecdotalRecordMaxAggregateOutputType | null
+  }
+
+  export type AnecdotalRecordMinAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    date: Date | null
+    place: string | null
+    incident: string | null
+    interpretation: string | null
+    actionTaken: string | null
+    recordedById: string | null
+    createdAt: Date | null
+  }
+
+  export type AnecdotalRecordMaxAggregateOutputType = {
+    id: string | null
+    studentId: string | null
+    date: Date | null
+    place: string | null
+    incident: string | null
+    interpretation: string | null
+    actionTaken: string | null
+    recordedById: string | null
+    createdAt: Date | null
+  }
+
+  export type AnecdotalRecordCountAggregateOutputType = {
+    id: number
+    studentId: number
+    date: number
+    place: number
+    incident: number
+    interpretation: number
+    actionTaken: number
+    recordedById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AnecdotalRecordMinAggregateInputType = {
+    id?: true
+    studentId?: true
+    date?: true
+    place?: true
+    incident?: true
+    interpretation?: true
+    actionTaken?: true
+    recordedById?: true
+    createdAt?: true
+  }
+
+  export type AnecdotalRecordMaxAggregateInputType = {
+    id?: true
+    studentId?: true
+    date?: true
+    place?: true
+    incident?: true
+    interpretation?: true
+    actionTaken?: true
+    recordedById?: true
+    createdAt?: true
+  }
+
+  export type AnecdotalRecordCountAggregateInputType = {
+    id?: true
+    studentId?: true
+    date?: true
+    place?: true
+    incident?: true
+    interpretation?: true
+    actionTaken?: true
+    recordedById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AnecdotalRecordAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AnecdotalRecord to aggregate.
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnecdotalRecords to fetch.
+     */
+    orderBy?: AnecdotalRecordOrderByWithRelationInput | AnecdotalRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AnecdotalRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnecdotalRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnecdotalRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AnecdotalRecords
+    **/
+    _count?: true | AnecdotalRecordCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AnecdotalRecordMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AnecdotalRecordMaxAggregateInputType
+  }
+
+  export type GetAnecdotalRecordAggregateType<T extends AnecdotalRecordAggregateArgs> = {
+        [P in keyof T & keyof AggregateAnecdotalRecord]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAnecdotalRecord[P]>
+      : GetScalarType<T[P], AggregateAnecdotalRecord[P]>
+  }
+
+
+
+
+  export type AnecdotalRecordGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnecdotalRecordWhereInput
+    orderBy?: AnecdotalRecordOrderByWithAggregationInput | AnecdotalRecordOrderByWithAggregationInput[]
+    by: AnecdotalRecordScalarFieldEnum[] | AnecdotalRecordScalarFieldEnum
+    having?: AnecdotalRecordScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AnecdotalRecordCountAggregateInputType | true
+    _min?: AnecdotalRecordMinAggregateInputType
+    _max?: AnecdotalRecordMaxAggregateInputType
+  }
+
+  export type AnecdotalRecordGroupByOutputType = {
+    id: string
+    studentId: string
+    date: Date
+    place: string
+    incident: string
+    interpretation: string
+    actionTaken: string
+    recordedById: string | null
+    createdAt: Date
+    _count: AnecdotalRecordCountAggregateOutputType | null
+    _min: AnecdotalRecordMinAggregateOutputType | null
+    _max: AnecdotalRecordMaxAggregateOutputType | null
+  }
+
+  type GetAnecdotalRecordGroupByPayload<T extends AnecdotalRecordGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AnecdotalRecordGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AnecdotalRecordGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AnecdotalRecordGroupByOutputType[P]>
+            : GetScalarType<T[P], AnecdotalRecordGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AnecdotalRecordSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    studentId?: boolean
+    date?: boolean
+    place?: boolean
+    incident?: boolean
+    interpretation?: boolean
+    actionTaken?: boolean
+    recordedById?: boolean
+    createdAt?: boolean
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["anecdotalRecord"]>
+
+  export type AnecdotalRecordSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    studentId?: boolean
+    date?: boolean
+    place?: boolean
+    incident?: boolean
+    interpretation?: boolean
+    actionTaken?: boolean
+    recordedById?: boolean
+    createdAt?: boolean
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["anecdotalRecord"]>
+
+  export type AnecdotalRecordSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    studentId?: boolean
+    date?: boolean
+    place?: boolean
+    incident?: boolean
+    interpretation?: boolean
+    actionTaken?: boolean
+    recordedById?: boolean
+    createdAt?: boolean
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["anecdotalRecord"]>
+
+  export type AnecdotalRecordSelectScalar = {
+    id?: boolean
+    studentId?: boolean
+    date?: boolean
+    place?: boolean
+    incident?: boolean
+    interpretation?: boolean
+    actionTaken?: boolean
+    recordedById?: boolean
+    createdAt?: boolean
+  }
+
+  export type AnecdotalRecordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "studentId" | "date" | "place" | "incident" | "interpretation" | "actionTaken" | "recordedById" | "createdAt", ExtArgs["result"]["anecdotalRecord"]>
+  export type AnecdotalRecordInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }
+  export type AnecdotalRecordIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }
+  export type AnecdotalRecordIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    student?: boolean | StudentProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $AnecdotalRecordPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AnecdotalRecord"
+    objects: {
+      student: Prisma.$StudentProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      studentId: string
+      date: Date
+      place: string
+      incident: string
+      interpretation: string
+      actionTaken: string
+      recordedById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["anecdotalRecord"]>
+    composites: {}
+  }
+
+  type AnecdotalRecordGetPayload<S extends boolean | null | undefined | AnecdotalRecordDefaultArgs> = $Result.GetResult<Prisma.$AnecdotalRecordPayload, S>
+
+  type AnecdotalRecordCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AnecdotalRecordFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AnecdotalRecordCountAggregateInputType | true
+    }
+
+  export interface AnecdotalRecordDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AnecdotalRecord'], meta: { name: 'AnecdotalRecord' } }
+    /**
+     * Find zero or one AnecdotalRecord that matches the filter.
+     * @param {AnecdotalRecordFindUniqueArgs} args - Arguments to find a AnecdotalRecord
+     * @example
+     * // Get one AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AnecdotalRecordFindUniqueArgs>(args: SelectSubset<T, AnecdotalRecordFindUniqueArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AnecdotalRecord that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AnecdotalRecordFindUniqueOrThrowArgs} args - Arguments to find a AnecdotalRecord
+     * @example
+     * // Get one AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AnecdotalRecordFindUniqueOrThrowArgs>(args: SelectSubset<T, AnecdotalRecordFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AnecdotalRecord that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordFindFirstArgs} args - Arguments to find a AnecdotalRecord
+     * @example
+     * // Get one AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AnecdotalRecordFindFirstArgs>(args?: SelectSubset<T, AnecdotalRecordFindFirstArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AnecdotalRecord that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordFindFirstOrThrowArgs} args - Arguments to find a AnecdotalRecord
+     * @example
+     * // Get one AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AnecdotalRecordFindFirstOrThrowArgs>(args?: SelectSubset<T, AnecdotalRecordFindFirstOrThrowArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AnecdotalRecords that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AnecdotalRecords
+     * const anecdotalRecords = await prisma.anecdotalRecord.findMany()
+     * 
+     * // Get first 10 AnecdotalRecords
+     * const anecdotalRecords = await prisma.anecdotalRecord.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const anecdotalRecordWithIdOnly = await prisma.anecdotalRecord.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AnecdotalRecordFindManyArgs>(args?: SelectSubset<T, AnecdotalRecordFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AnecdotalRecord.
+     * @param {AnecdotalRecordCreateArgs} args - Arguments to create a AnecdotalRecord.
+     * @example
+     * // Create one AnecdotalRecord
+     * const AnecdotalRecord = await prisma.anecdotalRecord.create({
+     *   data: {
+     *     // ... data to create a AnecdotalRecord
+     *   }
+     * })
+     * 
+     */
+    create<T extends AnecdotalRecordCreateArgs>(args: SelectSubset<T, AnecdotalRecordCreateArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AnecdotalRecords.
+     * @param {AnecdotalRecordCreateManyArgs} args - Arguments to create many AnecdotalRecords.
+     * @example
+     * // Create many AnecdotalRecords
+     * const anecdotalRecord = await prisma.anecdotalRecord.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AnecdotalRecordCreateManyArgs>(args?: SelectSubset<T, AnecdotalRecordCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AnecdotalRecords and returns the data saved in the database.
+     * @param {AnecdotalRecordCreateManyAndReturnArgs} args - Arguments to create many AnecdotalRecords.
+     * @example
+     * // Create many AnecdotalRecords
+     * const anecdotalRecord = await prisma.anecdotalRecord.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AnecdotalRecords and only return the `id`
+     * const anecdotalRecordWithIdOnly = await prisma.anecdotalRecord.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AnecdotalRecordCreateManyAndReturnArgs>(args?: SelectSubset<T, AnecdotalRecordCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AnecdotalRecord.
+     * @param {AnecdotalRecordDeleteArgs} args - Arguments to delete one AnecdotalRecord.
+     * @example
+     * // Delete one AnecdotalRecord
+     * const AnecdotalRecord = await prisma.anecdotalRecord.delete({
+     *   where: {
+     *     // ... filter to delete one AnecdotalRecord
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AnecdotalRecordDeleteArgs>(args: SelectSubset<T, AnecdotalRecordDeleteArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AnecdotalRecord.
+     * @param {AnecdotalRecordUpdateArgs} args - Arguments to update one AnecdotalRecord.
+     * @example
+     * // Update one AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AnecdotalRecordUpdateArgs>(args: SelectSubset<T, AnecdotalRecordUpdateArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AnecdotalRecords.
+     * @param {AnecdotalRecordDeleteManyArgs} args - Arguments to filter AnecdotalRecords to delete.
+     * @example
+     * // Delete a few AnecdotalRecords
+     * const { count } = await prisma.anecdotalRecord.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AnecdotalRecordDeleteManyArgs>(args?: SelectSubset<T, AnecdotalRecordDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AnecdotalRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AnecdotalRecords
+     * const anecdotalRecord = await prisma.anecdotalRecord.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AnecdotalRecordUpdateManyArgs>(args: SelectSubset<T, AnecdotalRecordUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AnecdotalRecords and returns the data updated in the database.
+     * @param {AnecdotalRecordUpdateManyAndReturnArgs} args - Arguments to update many AnecdotalRecords.
+     * @example
+     * // Update many AnecdotalRecords
+     * const anecdotalRecord = await prisma.anecdotalRecord.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AnecdotalRecords and only return the `id`
+     * const anecdotalRecordWithIdOnly = await prisma.anecdotalRecord.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AnecdotalRecordUpdateManyAndReturnArgs>(args: SelectSubset<T, AnecdotalRecordUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AnecdotalRecord.
+     * @param {AnecdotalRecordUpsertArgs} args - Arguments to update or create a AnecdotalRecord.
+     * @example
+     * // Update or create a AnecdotalRecord
+     * const anecdotalRecord = await prisma.anecdotalRecord.upsert({
+     *   create: {
+     *     // ... data to create a AnecdotalRecord
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AnecdotalRecord we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AnecdotalRecordUpsertArgs>(args: SelectSubset<T, AnecdotalRecordUpsertArgs<ExtArgs>>): Prisma__AnecdotalRecordClient<$Result.GetResult<Prisma.$AnecdotalRecordPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AnecdotalRecords.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordCountArgs} args - Arguments to filter AnecdotalRecords to count.
+     * @example
+     * // Count the number of AnecdotalRecords
+     * const count = await prisma.anecdotalRecord.count({
+     *   where: {
+     *     // ... the filter for the AnecdotalRecords we want to count
+     *   }
+     * })
+    **/
+    count<T extends AnecdotalRecordCountArgs>(
+      args?: Subset<T, AnecdotalRecordCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AnecdotalRecordCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AnecdotalRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AnecdotalRecordAggregateArgs>(args: Subset<T, AnecdotalRecordAggregateArgs>): Prisma.PrismaPromise<GetAnecdotalRecordAggregateType<T>>
+
+    /**
+     * Group by AnecdotalRecord.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnecdotalRecordGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AnecdotalRecordGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AnecdotalRecordGroupByArgs['orderBy'] }
+        : { orderBy?: AnecdotalRecordGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AnecdotalRecordGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAnecdotalRecordGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AnecdotalRecord model
+   */
+  readonly fields: AnecdotalRecordFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AnecdotalRecord.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AnecdotalRecordClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    student<T extends StudentProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StudentProfileDefaultArgs<ExtArgs>>): Prisma__StudentProfileClient<$Result.GetResult<Prisma.$StudentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AnecdotalRecord model
+   */
+  interface AnecdotalRecordFieldRefs {
+    readonly id: FieldRef<"AnecdotalRecord", 'String'>
+    readonly studentId: FieldRef<"AnecdotalRecord", 'String'>
+    readonly date: FieldRef<"AnecdotalRecord", 'DateTime'>
+    readonly place: FieldRef<"AnecdotalRecord", 'String'>
+    readonly incident: FieldRef<"AnecdotalRecord", 'String'>
+    readonly interpretation: FieldRef<"AnecdotalRecord", 'String'>
+    readonly actionTaken: FieldRef<"AnecdotalRecord", 'String'>
+    readonly recordedById: FieldRef<"AnecdotalRecord", 'String'>
+    readonly createdAt: FieldRef<"AnecdotalRecord", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AnecdotalRecord findUnique
+   */
+  export type AnecdotalRecordFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which AnecdotalRecord to fetch.
+     */
+    where: AnecdotalRecordWhereUniqueInput
+  }
+
+  /**
+   * AnecdotalRecord findUniqueOrThrow
+   */
+  export type AnecdotalRecordFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which AnecdotalRecord to fetch.
+     */
+    where: AnecdotalRecordWhereUniqueInput
+  }
+
+  /**
+   * AnecdotalRecord findFirst
+   */
+  export type AnecdotalRecordFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which AnecdotalRecord to fetch.
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnecdotalRecords to fetch.
+     */
+    orderBy?: AnecdotalRecordOrderByWithRelationInput | AnecdotalRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AnecdotalRecords.
+     */
+    cursor?: AnecdotalRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnecdotalRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnecdotalRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AnecdotalRecords.
+     */
+    distinct?: AnecdotalRecordScalarFieldEnum | AnecdotalRecordScalarFieldEnum[]
+  }
+
+  /**
+   * AnecdotalRecord findFirstOrThrow
+   */
+  export type AnecdotalRecordFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which AnecdotalRecord to fetch.
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnecdotalRecords to fetch.
+     */
+    orderBy?: AnecdotalRecordOrderByWithRelationInput | AnecdotalRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AnecdotalRecords.
+     */
+    cursor?: AnecdotalRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnecdotalRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnecdotalRecords.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AnecdotalRecords.
+     */
+    distinct?: AnecdotalRecordScalarFieldEnum | AnecdotalRecordScalarFieldEnum[]
+  }
+
+  /**
+   * AnecdotalRecord findMany
+   */
+  export type AnecdotalRecordFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter, which AnecdotalRecords to fetch.
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnecdotalRecords to fetch.
+     */
+    orderBy?: AnecdotalRecordOrderByWithRelationInput | AnecdotalRecordOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AnecdotalRecords.
+     */
+    cursor?: AnecdotalRecordWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnecdotalRecords from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnecdotalRecords.
+     */
+    skip?: number
+    distinct?: AnecdotalRecordScalarFieldEnum | AnecdotalRecordScalarFieldEnum[]
+  }
+
+  /**
+   * AnecdotalRecord create
+   */
+  export type AnecdotalRecordCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AnecdotalRecord.
+     */
+    data: XOR<AnecdotalRecordCreateInput, AnecdotalRecordUncheckedCreateInput>
+  }
+
+  /**
+   * AnecdotalRecord createMany
+   */
+  export type AnecdotalRecordCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AnecdotalRecords.
+     */
+    data: AnecdotalRecordCreateManyInput | AnecdotalRecordCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AnecdotalRecord createManyAndReturn
+   */
+  export type AnecdotalRecordCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * The data used to create many AnecdotalRecords.
+     */
+    data: AnecdotalRecordCreateManyInput | AnecdotalRecordCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AnecdotalRecord update
+   */
+  export type AnecdotalRecordUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AnecdotalRecord.
+     */
+    data: XOR<AnecdotalRecordUpdateInput, AnecdotalRecordUncheckedUpdateInput>
+    /**
+     * Choose, which AnecdotalRecord to update.
+     */
+    where: AnecdotalRecordWhereUniqueInput
+  }
+
+  /**
+   * AnecdotalRecord updateMany
+   */
+  export type AnecdotalRecordUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AnecdotalRecords.
+     */
+    data: XOR<AnecdotalRecordUpdateManyMutationInput, AnecdotalRecordUncheckedUpdateManyInput>
+    /**
+     * Filter which AnecdotalRecords to update
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * Limit how many AnecdotalRecords to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AnecdotalRecord updateManyAndReturn
+   */
+  export type AnecdotalRecordUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * The data used to update AnecdotalRecords.
+     */
+    data: XOR<AnecdotalRecordUpdateManyMutationInput, AnecdotalRecordUncheckedUpdateManyInput>
+    /**
+     * Filter which AnecdotalRecords to update
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * Limit how many AnecdotalRecords to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AnecdotalRecord upsert
+   */
+  export type AnecdotalRecordUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AnecdotalRecord to update in case it exists.
+     */
+    where: AnecdotalRecordWhereUniqueInput
+    /**
+     * In case the AnecdotalRecord found by the `where` argument doesn't exist, create a new AnecdotalRecord with this data.
+     */
+    create: XOR<AnecdotalRecordCreateInput, AnecdotalRecordUncheckedCreateInput>
+    /**
+     * In case the AnecdotalRecord was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AnecdotalRecordUpdateInput, AnecdotalRecordUncheckedUpdateInput>
+  }
+
+  /**
+   * AnecdotalRecord delete
+   */
+  export type AnecdotalRecordDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+    /**
+     * Filter which AnecdotalRecord to delete.
+     */
+    where: AnecdotalRecordWhereUniqueInput
+  }
+
+  /**
+   * AnecdotalRecord deleteMany
+   */
+  export type AnecdotalRecordDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AnecdotalRecords to delete
+     */
+    where?: AnecdotalRecordWhereInput
+    /**
+     * Limit how many AnecdotalRecords to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AnecdotalRecord without action
+   */
+  export type AnecdotalRecordDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnecdotalRecord
+     */
+    select?: AnecdotalRecordSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnecdotalRecord
+     */
+    omit?: AnecdotalRecordOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnecdotalRecordInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -106180,6 +107419,21 @@ export namespace Prisma {
   export type EncodingWindowScalarFieldEnum = (typeof EncodingWindowScalarFieldEnum)[keyof typeof EncodingWindowScalarFieldEnum]
 
 
+  export const AnecdotalRecordScalarFieldEnum: {
+    id: 'id',
+    studentId: 'studentId',
+    date: 'date',
+    place: 'place',
+    incident: 'incident',
+    interpretation: 'interpretation',
+    actionTaken: 'actionTaken',
+    recordedById: 'recordedById',
+    createdAt: 'createdAt'
+  };
+
+  export type AnecdotalRecordScalarFieldEnum = (typeof AnecdotalRecordScalarFieldEnum)[keyof typeof AnecdotalRecordScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -107148,6 +108402,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceListRelationFilter
     manualScores?: ManualScoreListRelationFilter
     scoreOverrides?: ScoreOverrideListRelationFilter
+    anecdotes?: AnecdotalRecordListRelationFilter
     parentLinks?: ParentLinkListRelationFilter
     submissions?: SubmissionListRelationFilter
     lessonProgress?: LessonProgressListRelationFilter
@@ -107189,6 +108444,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceOrderByRelationAggregateInput
     manualScores?: ManualScoreOrderByRelationAggregateInput
     scoreOverrides?: ScoreOverrideOrderByRelationAggregateInput
+    anecdotes?: AnecdotalRecordOrderByRelationAggregateInput
     parentLinks?: ParentLinkOrderByRelationAggregateInput
     submissions?: SubmissionOrderByRelationAggregateInput
     lessonProgress?: LessonProgressOrderByRelationAggregateInput
@@ -107233,6 +108489,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceListRelationFilter
     manualScores?: ManualScoreListRelationFilter
     scoreOverrides?: ScoreOverrideListRelationFilter
+    anecdotes?: AnecdotalRecordListRelationFilter
     parentLinks?: ParentLinkListRelationFilter
     submissions?: SubmissionListRelationFilter
     lessonProgress?: LessonProgressListRelationFilter
@@ -112928,6 +114185,81 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"EncodingWindow"> | Date | string
   }
 
+  export type AnecdotalRecordWhereInput = {
+    AND?: AnecdotalRecordWhereInput | AnecdotalRecordWhereInput[]
+    OR?: AnecdotalRecordWhereInput[]
+    NOT?: AnecdotalRecordWhereInput | AnecdotalRecordWhereInput[]
+    id?: StringFilter<"AnecdotalRecord"> | string
+    studentId?: StringFilter<"AnecdotalRecord"> | string
+    date?: DateTimeFilter<"AnecdotalRecord"> | Date | string
+    place?: StringFilter<"AnecdotalRecord"> | string
+    incident?: StringFilter<"AnecdotalRecord"> | string
+    interpretation?: StringFilter<"AnecdotalRecord"> | string
+    actionTaken?: StringFilter<"AnecdotalRecord"> | string
+    recordedById?: StringNullableFilter<"AnecdotalRecord"> | string | null
+    createdAt?: DateTimeFilter<"AnecdotalRecord"> | Date | string
+    student?: XOR<StudentProfileScalarRelationFilter, StudentProfileWhereInput>
+  }
+
+  export type AnecdotalRecordOrderByWithRelationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    date?: SortOrder
+    place?: SortOrder
+    incident?: SortOrder
+    interpretation?: SortOrder
+    actionTaken?: SortOrder
+    recordedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    student?: StudentProfileOrderByWithRelationInput
+  }
+
+  export type AnecdotalRecordWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AnecdotalRecordWhereInput | AnecdotalRecordWhereInput[]
+    OR?: AnecdotalRecordWhereInput[]
+    NOT?: AnecdotalRecordWhereInput | AnecdotalRecordWhereInput[]
+    studentId?: StringFilter<"AnecdotalRecord"> | string
+    date?: DateTimeFilter<"AnecdotalRecord"> | Date | string
+    place?: StringFilter<"AnecdotalRecord"> | string
+    incident?: StringFilter<"AnecdotalRecord"> | string
+    interpretation?: StringFilter<"AnecdotalRecord"> | string
+    actionTaken?: StringFilter<"AnecdotalRecord"> | string
+    recordedById?: StringNullableFilter<"AnecdotalRecord"> | string | null
+    createdAt?: DateTimeFilter<"AnecdotalRecord"> | Date | string
+    student?: XOR<StudentProfileScalarRelationFilter, StudentProfileWhereInput>
+  }, "id">
+
+  export type AnecdotalRecordOrderByWithAggregationInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    date?: SortOrder
+    place?: SortOrder
+    incident?: SortOrder
+    interpretation?: SortOrder
+    actionTaken?: SortOrder
+    recordedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AnecdotalRecordCountOrderByAggregateInput
+    _max?: AnecdotalRecordMaxOrderByAggregateInput
+    _min?: AnecdotalRecordMinOrderByAggregateInput
+  }
+
+  export type AnecdotalRecordScalarWhereWithAggregatesInput = {
+    AND?: AnecdotalRecordScalarWhereWithAggregatesInput | AnecdotalRecordScalarWhereWithAggregatesInput[]
+    OR?: AnecdotalRecordScalarWhereWithAggregatesInput[]
+    NOT?: AnecdotalRecordScalarWhereWithAggregatesInput | AnecdotalRecordScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    studentId?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    date?: DateTimeWithAggregatesFilter<"AnecdotalRecord"> | Date | string
+    place?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    incident?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    interpretation?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    actionTaken?: StringWithAggregatesFilter<"AnecdotalRecord"> | string
+    recordedById?: StringNullableWithAggregatesFilter<"AnecdotalRecord"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AnecdotalRecord"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     name?: string | null
@@ -113353,6 +114685,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -113392,6 +114725,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -113431,6 +114765,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -113470,6 +114805,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -119330,6 +120666,89 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AnecdotalRecordCreateInput = {
+    id?: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+    student: StudentProfileCreateNestedOneWithoutAnecdotesInput
+  }
+
+  export type AnecdotalRecordUncheckedCreateInput = {
+    id?: string
+    studentId: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AnecdotalRecordUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    student?: StudentProfileUpdateOneRequiredWithoutAnecdotesNestedInput
+  }
+
+  export type AnecdotalRecordUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnecdotalRecordCreateManyInput = {
+    id?: string
+    studentId: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AnecdotalRecordUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnecdotalRecordUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -119921,6 +121340,12 @@ export namespace Prisma {
     none?: ScoreOverrideWhereInput
   }
 
+  export type AnecdotalRecordListRelationFilter = {
+    every?: AnecdotalRecordWhereInput
+    some?: AnecdotalRecordWhereInput
+    none?: AnecdotalRecordWhereInput
+  }
+
   export type SubmissionListRelationFilter = {
     every?: SubmissionWhereInput
     some?: SubmissionWhereInput
@@ -120018,6 +121443,10 @@ export namespace Prisma {
   }
 
   export type ScoreOverrideOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AnecdotalRecordOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -124377,6 +125806,42 @@ export namespace Prisma {
     term?: SortOrder
   }
 
+  export type AnecdotalRecordCountOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    date?: SortOrder
+    place?: SortOrder
+    incident?: SortOrder
+    interpretation?: SortOrder
+    actionTaken?: SortOrder
+    recordedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AnecdotalRecordMaxOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    date?: SortOrder
+    place?: SortOrder
+    incident?: SortOrder
+    interpretation?: SortOrder
+    actionTaken?: SortOrder
+    recordedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AnecdotalRecordMinOrderByAggregateInput = {
+    id?: SortOrder
+    studentId?: SortOrder
+    date?: SortOrder
+    place?: SortOrder
+    incident?: SortOrder
+    interpretation?: SortOrder
+    actionTaken?: SortOrder
+    recordedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type SchoolCreateNestedOneWithoutUsersInput = {
     create?: XOR<SchoolCreateWithoutUsersInput, SchoolUncheckedCreateWithoutUsersInput>
     connectOrCreate?: SchoolCreateOrConnectWithoutUsersInput
@@ -125219,6 +126684,13 @@ export namespace Prisma {
     connect?: ScoreOverrideWhereUniqueInput | ScoreOverrideWhereUniqueInput[]
   }
 
+  export type AnecdotalRecordCreateNestedManyWithoutStudentInput = {
+    create?: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput> | AnecdotalRecordCreateWithoutStudentInput[] | AnecdotalRecordUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: AnecdotalRecordCreateOrConnectWithoutStudentInput | AnecdotalRecordCreateOrConnectWithoutStudentInput[]
+    createMany?: AnecdotalRecordCreateManyStudentInputEnvelope
+    connect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+  }
+
   export type ParentLinkCreateNestedManyWithoutStudentInput = {
     create?: XOR<ParentLinkCreateWithoutStudentInput, ParentLinkUncheckedCreateWithoutStudentInput> | ParentLinkCreateWithoutStudentInput[] | ParentLinkUncheckedCreateWithoutStudentInput[]
     connectOrCreate?: ParentLinkCreateOrConnectWithoutStudentInput | ParentLinkCreateOrConnectWithoutStudentInput[]
@@ -125364,6 +126836,13 @@ export namespace Prisma {
     connectOrCreate?: ScoreOverrideCreateOrConnectWithoutStudentInput | ScoreOverrideCreateOrConnectWithoutStudentInput[]
     createMany?: ScoreOverrideCreateManyStudentInputEnvelope
     connect?: ScoreOverrideWhereUniqueInput | ScoreOverrideWhereUniqueInput[]
+  }
+
+  export type AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput = {
+    create?: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput> | AnecdotalRecordCreateWithoutStudentInput[] | AnecdotalRecordUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: AnecdotalRecordCreateOrConnectWithoutStudentInput | AnecdotalRecordCreateOrConnectWithoutStudentInput[]
+    createMany?: AnecdotalRecordCreateManyStudentInputEnvelope
+    connect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
   }
 
   export type ParentLinkUncheckedCreateNestedManyWithoutStudentInput = {
@@ -125573,6 +127052,20 @@ export namespace Prisma {
     update?: ScoreOverrideUpdateWithWhereUniqueWithoutStudentInput | ScoreOverrideUpdateWithWhereUniqueWithoutStudentInput[]
     updateMany?: ScoreOverrideUpdateManyWithWhereWithoutStudentInput | ScoreOverrideUpdateManyWithWhereWithoutStudentInput[]
     deleteMany?: ScoreOverrideScalarWhereInput | ScoreOverrideScalarWhereInput[]
+  }
+
+  export type AnecdotalRecordUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput> | AnecdotalRecordCreateWithoutStudentInput[] | AnecdotalRecordUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: AnecdotalRecordCreateOrConnectWithoutStudentInput | AnecdotalRecordCreateOrConnectWithoutStudentInput[]
+    upsert?: AnecdotalRecordUpsertWithWhereUniqueWithoutStudentInput | AnecdotalRecordUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: AnecdotalRecordCreateManyStudentInputEnvelope
+    set?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    disconnect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    delete?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    connect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    update?: AnecdotalRecordUpdateWithWhereUniqueWithoutStudentInput | AnecdotalRecordUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: AnecdotalRecordUpdateManyWithWhereWithoutStudentInput | AnecdotalRecordUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: AnecdotalRecordScalarWhereInput | AnecdotalRecordScalarWhereInput[]
   }
 
   export type ParentLinkUpdateManyWithoutStudentNestedInput = {
@@ -125867,6 +127360,20 @@ export namespace Prisma {
     update?: ScoreOverrideUpdateWithWhereUniqueWithoutStudentInput | ScoreOverrideUpdateWithWhereUniqueWithoutStudentInput[]
     updateMany?: ScoreOverrideUpdateManyWithWhereWithoutStudentInput | ScoreOverrideUpdateManyWithWhereWithoutStudentInput[]
     deleteMany?: ScoreOverrideScalarWhereInput | ScoreOverrideScalarWhereInput[]
+  }
+
+  export type AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput = {
+    create?: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput> | AnecdotalRecordCreateWithoutStudentInput[] | AnecdotalRecordUncheckedCreateWithoutStudentInput[]
+    connectOrCreate?: AnecdotalRecordCreateOrConnectWithoutStudentInput | AnecdotalRecordCreateOrConnectWithoutStudentInput[]
+    upsert?: AnecdotalRecordUpsertWithWhereUniqueWithoutStudentInput | AnecdotalRecordUpsertWithWhereUniqueWithoutStudentInput[]
+    createMany?: AnecdotalRecordCreateManyStudentInputEnvelope
+    set?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    disconnect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    delete?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    connect?: AnecdotalRecordWhereUniqueInput | AnecdotalRecordWhereUniqueInput[]
+    update?: AnecdotalRecordUpdateWithWhereUniqueWithoutStudentInput | AnecdotalRecordUpdateWithWhereUniqueWithoutStudentInput[]
+    updateMany?: AnecdotalRecordUpdateManyWithWhereWithoutStudentInput | AnecdotalRecordUpdateManyWithWhereWithoutStudentInput[]
+    deleteMany?: AnecdotalRecordScalarWhereInput | AnecdotalRecordScalarWhereInput[]
   }
 
   export type ParentLinkUncheckedUpdateManyWithoutStudentNestedInput = {
@@ -131571,6 +133078,20 @@ export namespace Prisma {
     update?: XOR<XOR<SchoolUpdateToOneWithWhereWithoutEncodingWindowsInput, SchoolUpdateWithoutEncodingWindowsInput>, SchoolUncheckedUpdateWithoutEncodingWindowsInput>
   }
 
+  export type StudentProfileCreateNestedOneWithoutAnecdotesInput = {
+    create?: XOR<StudentProfileCreateWithoutAnecdotesInput, StudentProfileUncheckedCreateWithoutAnecdotesInput>
+    connectOrCreate?: StudentProfileCreateOrConnectWithoutAnecdotesInput
+    connect?: StudentProfileWhereUniqueInput
+  }
+
+  export type StudentProfileUpdateOneRequiredWithoutAnecdotesNestedInput = {
+    create?: XOR<StudentProfileCreateWithoutAnecdotesInput, StudentProfileUncheckedCreateWithoutAnecdotesInput>
+    connectOrCreate?: StudentProfileCreateOrConnectWithoutAnecdotesInput
+    upsert?: StudentProfileUpsertWithoutAnecdotesInput
+    connect?: StudentProfileWhereUniqueInput
+    update?: XOR<XOR<StudentProfileUpdateToOneWithWhereWithoutAnecdotesInput, StudentProfileUpdateWithoutAnecdotesInput>, StudentProfileUncheckedUpdateWithoutAnecdotesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -132596,6 +134117,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -132634,6 +134156,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -133248,6 +134771,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -133286,6 +134810,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -134208,6 +135733,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AnecdotalRecordCreateWithoutStudentInput = {
+    id?: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AnecdotalRecordUncheckedCreateWithoutStudentInput = {
+    id?: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AnecdotalRecordCreateOrConnectWithoutStudentInput = {
+    where: AnecdotalRecordWhereUniqueInput
+    create: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput>
+  }
+
+  export type AnecdotalRecordCreateManyStudentInputEnvelope = {
+    data: AnecdotalRecordCreateManyStudentInput | AnecdotalRecordCreateManyStudentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ParentLinkCreateWithoutStudentInput = {
     id?: string
     createdAt?: Date | string
@@ -134950,6 +136507,37 @@ export namespace Prisma {
     columnId?: StringFilter<"ScoreOverride"> | string
     score?: FloatFilter<"ScoreOverride"> | number
     updatedAt?: DateTimeFilter<"ScoreOverride"> | Date | string
+  }
+
+  export type AnecdotalRecordUpsertWithWhereUniqueWithoutStudentInput = {
+    where: AnecdotalRecordWhereUniqueInput
+    update: XOR<AnecdotalRecordUpdateWithoutStudentInput, AnecdotalRecordUncheckedUpdateWithoutStudentInput>
+    create: XOR<AnecdotalRecordCreateWithoutStudentInput, AnecdotalRecordUncheckedCreateWithoutStudentInput>
+  }
+
+  export type AnecdotalRecordUpdateWithWhereUniqueWithoutStudentInput = {
+    where: AnecdotalRecordWhereUniqueInput
+    data: XOR<AnecdotalRecordUpdateWithoutStudentInput, AnecdotalRecordUncheckedUpdateWithoutStudentInput>
+  }
+
+  export type AnecdotalRecordUpdateManyWithWhereWithoutStudentInput = {
+    where: AnecdotalRecordScalarWhereInput
+    data: XOR<AnecdotalRecordUpdateManyMutationInput, AnecdotalRecordUncheckedUpdateManyWithoutStudentInput>
+  }
+
+  export type AnecdotalRecordScalarWhereInput = {
+    AND?: AnecdotalRecordScalarWhereInput | AnecdotalRecordScalarWhereInput[]
+    OR?: AnecdotalRecordScalarWhereInput[]
+    NOT?: AnecdotalRecordScalarWhereInput | AnecdotalRecordScalarWhereInput[]
+    id?: StringFilter<"AnecdotalRecord"> | string
+    studentId?: StringFilter<"AnecdotalRecord"> | string
+    date?: DateTimeFilter<"AnecdotalRecord"> | Date | string
+    place?: StringFilter<"AnecdotalRecord"> | string
+    incident?: StringFilter<"AnecdotalRecord"> | string
+    interpretation?: StringFilter<"AnecdotalRecord"> | string
+    actionTaken?: StringFilter<"AnecdotalRecord"> | string
+    recordedById?: StringNullableFilter<"AnecdotalRecord"> | string | null
+    createdAt?: DateTimeFilter<"AnecdotalRecord"> | Date | string
   }
 
   export type ParentLinkUpsertWithWhereUniqueWithoutStudentInput = {
@@ -135977,6 +137565,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -136015,6 +137604,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -136772,6 +138362,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -136810,6 +138401,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -136893,6 +138485,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -136931,6 +138524,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -136969,6 +138563,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -137007,6 +138602,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -137061,6 +138657,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -137099,6 +138696,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -138933,6 +140531,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -138971,6 +140570,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -139122,6 +140722,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -139160,6 +140761,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -140867,6 +142469,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteCreateNestedManyWithoutStudentInput
@@ -140905,6 +142508,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteUncheckedCreateNestedManyWithoutStudentInput
@@ -141010,6 +142614,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUpdateManyWithoutStudentNestedInput
@@ -141048,6 +142653,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUncheckedUpdateManyWithoutStudentNestedInput
@@ -141131,6 +142737,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -141169,6 +142776,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -141274,6 +142882,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -141312,6 +142921,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -142901,6 +144511,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteCreateNestedManyWithoutStudentInput
@@ -142939,6 +144550,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteUncheckedCreateNestedManyWithoutStudentInput
@@ -143101,6 +144713,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUpdateManyWithoutStudentNestedInput
@@ -143139,6 +144752,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUncheckedUpdateManyWithoutStudentNestedInput
@@ -144830,6 +146444,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -144868,6 +146483,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -145051,6 +146667,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -145089,6 +146706,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -145977,6 +147595,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -146015,6 +147634,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -146102,6 +147722,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -146140,6 +147761,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -146178,6 +147800,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -146216,6 +147839,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -146440,6 +148064,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -146478,6 +148103,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -146926,6 +148552,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -146964,6 +148591,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -147007,6 +148635,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -147045,6 +148674,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -147164,6 +148794,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -147202,6 +148833,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -147251,6 +148883,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -147289,6 +148922,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -149213,6 +150847,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -149251,6 +150886,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -149342,6 +150978,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -149380,6 +151017,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -149871,6 +151509,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -149909,6 +151548,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -150036,6 +151676,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -150074,6 +151715,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -150260,6 +151902,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -150298,6 +151941,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -150352,6 +151996,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -150390,6 +152035,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -150623,6 +152269,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -150661,6 +152308,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -150742,6 +152390,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -150780,6 +152429,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -150954,6 +152604,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -150992,6 +152643,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -151081,6 +152733,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -151119,6 +152772,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -151560,6 +153214,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -151598,6 +153253,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -151713,6 +153369,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -151751,6 +153408,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -152088,6 +153746,7 @@ export namespace Prisma {
     enrollments?: EnrollmentCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -152126,6 +153785,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -152211,6 +153871,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -152249,6 +153910,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -152650,6 +154312,7 @@ export namespace Prisma {
     enrollments?: EnrollmentCreateNestedManyWithoutStudentInput
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -152688,6 +154351,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedCreateNestedManyWithoutStudentInput
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -152775,6 +154439,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUpdateManyWithoutStudentNestedInput
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -152813,6 +154478,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -152929,6 +154595,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteCreateNestedManyWithoutStudentInput
@@ -152967,6 +154634,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
     scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
     lessonNotes?: LessonNoteUncheckedCreateNestedManyWithoutStudentInput
@@ -153104,6 +154772,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUpdateManyWithoutStudentNestedInput
@@ -153142,6 +154811,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
     lessonNotes?: LessonNoteUncheckedUpdateManyWithoutStudentNestedInput
@@ -153244,6 +154914,7 @@ export namespace Prisma {
     enrollments?: EnrollmentCreateNestedManyWithoutStudentInput
     dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
     submissions?: SubmissionCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
@@ -153282,6 +154953,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedCreateNestedManyWithoutStudentInput
     dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
     manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
+    anecdotes?: AnecdotalRecordUncheckedCreateNestedManyWithoutStudentInput
     parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
     submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
     lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
@@ -153407,6 +155079,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUpdateManyWithoutStudentNestedInput
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -153445,6 +155118,7 @@ export namespace Prisma {
     enrollments?: EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
@@ -153546,6 +155220,178 @@ export namespace Prisma {
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+  }
+
+  export type StudentProfileCreateWithoutAnecdotesInput = {
+    id?: string
+    studentNumber: string
+    gradeLevel: number
+    graduationYear?: number | null
+    homeroom?: string | null
+    cumulativeGpa?: number | null
+    gpaPercentile?: number | null
+    photoUrl?: string | null
+    sex?: string | null
+    parentPhone?: string | null
+    parentSmsConsent?: boolean
+    parentCode?: string | null
+    info?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutStudentProfileInput
+    section?: HomeroomCreateNestedOneWithoutStudentsInput
+    enrollments?: EnrollmentCreateNestedManyWithoutStudentInput
+    dailyAttendance?: DailyAttendanceCreateNestedManyWithoutStudentInput
+    manualScores?: ManualScoreCreateNestedManyWithoutStudentInput
+    scoreOverrides?: ScoreOverrideCreateNestedManyWithoutStudentInput
+    parentLinks?: ParentLinkCreateNestedManyWithoutStudentInput
+    submissions?: SubmissionCreateNestedManyWithoutStudentInput
+    lessonProgress?: LessonProgressCreateNestedManyWithoutStudentInput
+    lessonNotes?: LessonNoteCreateNestedManyWithoutStudentInput
+    attempts?: AssessmentAttemptCreateNestedManyWithoutStudentInput
+    natAttempts?: NatAttemptCreateNestedManyWithoutStudentInput
+    attendance?: AttendanceRecordCreateNestedManyWithoutStudentInput
+    alerts?: AlertCreateNestedManyWithoutStudentInput
+    accommodations?: AccommodationCreateNestedManyWithoutStudentInput
+    guardians?: GuardianLinkCreateNestedManyWithoutStudentInput
+    officeHourSlots?: OfficeHourBookingCreateNestedManyWithoutStudentInput
+    tutorAssignments?: PeerTutorAssignmentCreateNestedManyWithoutStudentInput
+    tutoringGiven?: PeerTutorAssignmentCreateNestedManyWithoutTutorInput
+    livePlayers?: LivePlayerCreateNestedManyWithoutStudentInput
+    gameProgress?: GameProgressCreateNestedManyWithoutStudentInput
+    raceMembers?: RaceMemberCreateNestedManyWithoutStudentInput
+    questAnswers?: QuestAnswerCreateNestedManyWithoutStudentInput
+  }
+
+  export type StudentProfileUncheckedCreateWithoutAnecdotesInput = {
+    id?: string
+    userId: string
+    studentNumber: string
+    gradeLevel: number
+    graduationYear?: number | null
+    homeroom?: string | null
+    sectionId?: string | null
+    cumulativeGpa?: number | null
+    gpaPercentile?: number | null
+    photoUrl?: string | null
+    sex?: string | null
+    parentPhone?: string | null
+    parentSmsConsent?: boolean
+    parentCode?: string | null
+    info?: NullableJsonNullValueInput | InputJsonValue
+    enrollments?: EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+    dailyAttendance?: DailyAttendanceUncheckedCreateNestedManyWithoutStudentInput
+    manualScores?: ManualScoreUncheckedCreateNestedManyWithoutStudentInput
+    scoreOverrides?: ScoreOverrideUncheckedCreateNestedManyWithoutStudentInput
+    parentLinks?: ParentLinkUncheckedCreateNestedManyWithoutStudentInput
+    submissions?: SubmissionUncheckedCreateNestedManyWithoutStudentInput
+    lessonProgress?: LessonProgressUncheckedCreateNestedManyWithoutStudentInput
+    lessonNotes?: LessonNoteUncheckedCreateNestedManyWithoutStudentInput
+    attempts?: AssessmentAttemptUncheckedCreateNestedManyWithoutStudentInput
+    natAttempts?: NatAttemptUncheckedCreateNestedManyWithoutStudentInput
+    attendance?: AttendanceRecordUncheckedCreateNestedManyWithoutStudentInput
+    alerts?: AlertUncheckedCreateNestedManyWithoutStudentInput
+    accommodations?: AccommodationUncheckedCreateNestedManyWithoutStudentInput
+    guardians?: GuardianLinkUncheckedCreateNestedManyWithoutStudentInput
+    officeHourSlots?: OfficeHourBookingUncheckedCreateNestedManyWithoutStudentInput
+    tutorAssignments?: PeerTutorAssignmentUncheckedCreateNestedManyWithoutStudentInput
+    tutoringGiven?: PeerTutorAssignmentUncheckedCreateNestedManyWithoutTutorInput
+    livePlayers?: LivePlayerUncheckedCreateNestedManyWithoutStudentInput
+    gameProgress?: GameProgressUncheckedCreateNestedManyWithoutStudentInput
+    raceMembers?: RaceMemberUncheckedCreateNestedManyWithoutStudentInput
+    questAnswers?: QuestAnswerUncheckedCreateNestedManyWithoutStudentInput
+  }
+
+  export type StudentProfileCreateOrConnectWithoutAnecdotesInput = {
+    where: StudentProfileWhereUniqueInput
+    create: XOR<StudentProfileCreateWithoutAnecdotesInput, StudentProfileUncheckedCreateWithoutAnecdotesInput>
+  }
+
+  export type StudentProfileUpsertWithoutAnecdotesInput = {
+    update: XOR<StudentProfileUpdateWithoutAnecdotesInput, StudentProfileUncheckedUpdateWithoutAnecdotesInput>
+    create: XOR<StudentProfileCreateWithoutAnecdotesInput, StudentProfileUncheckedCreateWithoutAnecdotesInput>
+    where?: StudentProfileWhereInput
+  }
+
+  export type StudentProfileUpdateToOneWithWhereWithoutAnecdotesInput = {
+    where?: StudentProfileWhereInput
+    data: XOR<StudentProfileUpdateWithoutAnecdotesInput, StudentProfileUncheckedUpdateWithoutAnecdotesInput>
+  }
+
+  export type StudentProfileUpdateWithoutAnecdotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    studentNumber?: StringFieldUpdateOperationsInput | string
+    gradeLevel?: IntFieldUpdateOperationsInput | number
+    graduationYear?: NullableIntFieldUpdateOperationsInput | number | null
+    homeroom?: NullableStringFieldUpdateOperationsInput | string | null
+    cumulativeGpa?: NullableFloatFieldUpdateOperationsInput | number | null
+    gpaPercentile?: NullableFloatFieldUpdateOperationsInput | number | null
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    sex?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentSmsConsent?: BoolFieldUpdateOperationsInput | boolean
+    parentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    info?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutStudentProfileNestedInput
+    section?: HomeroomUpdateOneWithoutStudentsNestedInput
+    enrollments?: EnrollmentUpdateManyWithoutStudentNestedInput
+    dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
+    manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
+    scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
+    submissions?: SubmissionUpdateManyWithoutStudentNestedInput
+    lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
+    lessonNotes?: LessonNoteUpdateManyWithoutStudentNestedInput
+    attempts?: AssessmentAttemptUpdateManyWithoutStudentNestedInput
+    natAttempts?: NatAttemptUpdateManyWithoutStudentNestedInput
+    attendance?: AttendanceRecordUpdateManyWithoutStudentNestedInput
+    alerts?: AlertUpdateManyWithoutStudentNestedInput
+    accommodations?: AccommodationUpdateManyWithoutStudentNestedInput
+    guardians?: GuardianLinkUpdateManyWithoutStudentNestedInput
+    officeHourSlots?: OfficeHourBookingUpdateManyWithoutStudentNestedInput
+    tutorAssignments?: PeerTutorAssignmentUpdateManyWithoutStudentNestedInput
+    tutoringGiven?: PeerTutorAssignmentUpdateManyWithoutTutorNestedInput
+    livePlayers?: LivePlayerUpdateManyWithoutStudentNestedInput
+    gameProgress?: GameProgressUpdateManyWithoutStudentNestedInput
+    raceMembers?: RaceMemberUpdateManyWithoutStudentNestedInput
+    questAnswers?: QuestAnswerUpdateManyWithoutStudentNestedInput
+  }
+
+  export type StudentProfileUncheckedUpdateWithoutAnecdotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    studentNumber?: StringFieldUpdateOperationsInput | string
+    gradeLevel?: IntFieldUpdateOperationsInput | number
+    graduationYear?: NullableIntFieldUpdateOperationsInput | number | null
+    homeroom?: NullableStringFieldUpdateOperationsInput | string | null
+    sectionId?: NullableStringFieldUpdateOperationsInput | string | null
+    cumulativeGpa?: NullableFloatFieldUpdateOperationsInput | number | null
+    gpaPercentile?: NullableFloatFieldUpdateOperationsInput | number | null
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    sex?: NullableStringFieldUpdateOperationsInput | string | null
+    parentPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    parentSmsConsent?: BoolFieldUpdateOperationsInput | boolean
+    parentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    info?: NullableJsonNullValueInput | InputJsonValue
+    enrollments?: EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+    dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
+    manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
+    scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
+    submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
+    lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput
+    lessonNotes?: LessonNoteUncheckedUpdateManyWithoutStudentNestedInput
+    attempts?: AssessmentAttemptUncheckedUpdateManyWithoutStudentNestedInput
+    natAttempts?: NatAttemptUncheckedUpdateManyWithoutStudentNestedInput
+    attendance?: AttendanceRecordUncheckedUpdateManyWithoutStudentNestedInput
+    alerts?: AlertUncheckedUpdateManyWithoutStudentNestedInput
+    accommodations?: AccommodationUncheckedUpdateManyWithoutStudentNestedInput
+    guardians?: GuardianLinkUncheckedUpdateManyWithoutStudentNestedInput
+    officeHourSlots?: OfficeHourBookingUncheckedUpdateManyWithoutStudentNestedInput
+    tutorAssignments?: PeerTutorAssignmentUncheckedUpdateManyWithoutStudentNestedInput
+    tutoringGiven?: PeerTutorAssignmentUncheckedUpdateManyWithoutTutorNestedInput
+    livePlayers?: LivePlayerUncheckedUpdateManyWithoutStudentNestedInput
+    gameProgress?: GameProgressUncheckedUpdateManyWithoutStudentNestedInput
+    raceMembers?: RaceMemberUncheckedUpdateManyWithoutStudentNestedInput
+    questAnswers?: QuestAnswerUncheckedUpdateManyWithoutStudentNestedInput
   }
 
   export type AccountCreateManyUserInput = {
@@ -154184,6 +156030,17 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type AnecdotalRecordCreateManyStudentInput = {
+    id?: string
+    date: Date | string
+    place?: string
+    incident: string
+    interpretation?: string
+    actionTaken?: string
+    recordedById?: string | null
+    createdAt?: Date | string
+  }
+
   export type ParentLinkCreateManyStudentInput = {
     id?: string
     parentId: string
@@ -154462,6 +156319,39 @@ export namespace Prisma {
     columnId?: StringFieldUpdateOperationsInput | string
     score?: FloatFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnecdotalRecordUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnecdotalRecordUncheckedUpdateWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnecdotalRecordUncheckedUpdateManyWithoutStudentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    place?: StringFieldUpdateOperationsInput | string
+    incident?: StringFieldUpdateOperationsInput | string
+    interpretation?: StringFieldUpdateOperationsInput | string
+    actionTaken?: StringFieldUpdateOperationsInput | string
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ParentLinkUpdateWithoutStudentInput = {
@@ -155383,6 +157273,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUpdateManyWithoutStudentNestedInput
@@ -155421,6 +157312,7 @@ export namespace Prisma {
     dailyAttendance?: DailyAttendanceUncheckedUpdateManyWithoutStudentNestedInput
     manualScores?: ManualScoreUncheckedUpdateManyWithoutStudentNestedInput
     scoreOverrides?: ScoreOverrideUncheckedUpdateManyWithoutStudentNestedInput
+    anecdotes?: AnecdotalRecordUncheckedUpdateManyWithoutStudentNestedInput
     parentLinks?: ParentLinkUncheckedUpdateManyWithoutStudentNestedInput
     submissions?: SubmissionUncheckedUpdateManyWithoutStudentNestedInput
     lessonProgress?: LessonProgressUncheckedUpdateManyWithoutStudentNestedInput

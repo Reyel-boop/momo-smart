@@ -23,7 +23,7 @@ export function Sidebar({
   teacherName,
   department,
   focus,
-  ungradedCount,
+  ungradedCount: _ungradedCount,
   unreadMessages,
 }: {
   teacherName: string;
@@ -35,13 +35,8 @@ export function Sidebar({
   const items: NavItem[] = [
     { label: "Dashboard", href: "/teacher", exact: true },
     { label: "Courses", href: "/teacher/courses" },
-    {
-      label: "Assignments",
-      href: "/teacher/assignments",
-      badge: ungradedCount,
-    },
     { label: "Roster", href: "/teacher/roster" },
-    { label: "Advisory · SF2", href: "/teacher/advisory" },
+    { label: "Advisory · School Forms", href: "/teacher/advisory" },
     { label: "Class Record", href: "/teacher/progress" },
     { label: "Messages", href: "/teacher/messages", dot: unreadMessages > 0 },
   ];
@@ -51,7 +46,7 @@ export function Sidebar({
     Courses: <CapIcon className="size-[18px]" />,
     Assignments: <ClipboardIcon className="size-[18px]" />,
     Roster: <UsersIcon className="size-[18px]" />,
-    "Advisory · SF2": <UserCheckIcon className="size-[18px]" />,
+    "Advisory · School Forms": <UserCheckIcon className="size-[18px]" />,
     "Class Record": <TrendUpIcon className="size-[18px]" />,
     "Live Quiz": <PlayIcon className="size-[18px]" />,
     "Group Race": <TrophyIcon className="size-[18px]" />,

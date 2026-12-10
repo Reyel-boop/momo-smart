@@ -8,7 +8,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "~/trpc/react";
 
 type Status = "PRESENT" | "ABSENT" | "TARDY" | "EXCUSED";
-const LABEL: Record<Status, string> = { PRESENT: "Present", ABSENT: "Absent", TARDY: "Late", EXCUSED: "Excused" };
+const LABEL: Record<Status, string> = {
+  PRESENT: "Present",
+  ABSENT: "Absent",
+  TARDY: "Late",
+  EXCUSED: "Excused",
+};
 const CHIP: Record<Status, string> = {
   PRESENT: "bg-emerald-100 text-emerald-800",
   ABSENT: "bg-rose-100 text-rose-800",
@@ -20,7 +25,13 @@ const CHIP: Record<Status, string> = {
 export function ClaimSection({
   rooms,
 }: {
-  rooms: { id: string; label: string; adviser: string | null; mine: boolean; learners: number }[];
+  rooms: {
+    id: string;
+    label: string;
+    adviser: string | null;
+    mine: boolean;
+    learners: number;
+  }[];
 }) {
   const router = useRouter();
   const claim = api.advisory.claim.useMutation({
@@ -32,15 +43,20 @@ export function ClaimSection({
   if (rooms.length === 0) {
     return (
       <p className="border-line bg-surface text-muted rounded-2xl border p-6 text-sm">
-        Your school has no sections yet. Ask the school admin to add the sections (Admin → People) and put the learners in them.
+        Your school has no sections yet. Ask the school admin to add the
+        sections (Admin → People) and put the learners in them.
       </p>
     );
   }
   return (
     <section className="border-line bg-surface rounded-2xl border p-6">
-      <h2 className="text-ink text-lg font-extrabold">Which section do you advise?</h2>
+      <h2 className="text-ink text-lg font-extrabold">
+        Which section do you advise?
+      </h2>
       <p className="text-muted mt-1 text-sm">
-        Tap your advisory class. Sections with another adviser can&apos;t be chosen; ask the school admin if that&apos;s wrong. Your attendance records stay with each section if you switch.
+        Tap your advisory class. Sections with another adviser can&apos;t be
+        chosen; ask the school admin if that&apos;s wrong. Your attendance
+        records stay with each section if you switch.
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {rooms.map((r) => (
@@ -61,7 +77,9 @@ export function ClaimSection({
           </button>
         ))}
       </div>
-      {claim.error && <p className="mt-3 text-sm text-rose-600">{claim.error.message}</p>}
+      {claim.error && (
+        <p className="mt-3 text-sm text-rose-600">{claim.error.message}</p>
+      )}
     </section>
   );
 }
@@ -87,7 +105,9 @@ export function AdvisoryDay({ today }: { today: string }) {
   const [date, setDate] = useState(today);
   const [late, setLate] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+  const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
   const [showParents, setShowParents] = useState(false);
   const utils = api.useUtils();
   const day = api.advisory.day.useQuery({ date });
@@ -98,7 +118,10 @@ export function AdvisoryDay({ today }: { today: string }) {
       beep(r.ok);
       setFlash(
         r.ok
-          ? { ok: true, text: `${r.again ? "Already in: " : ""}${r.name} · ${LABEL[r.status as Status]}` }
+          ? {
+              ok: true,
+              text: `${r.again ? "Already in: " : ""}${r.name} · ${LABEL[r.status as Status]}`,
+            }
           : { ok: false, text: r.message },
       );
       if (r.ok) refresh();
@@ -117,7 +140,8 @@ export function AdvisoryDay({ today }: { today: string }) {
   const dateRef = useRef(date);
   dateRef.current = date;
   const onCode = useCallback(
-    (text: string) => scan.mutate({ code: text, date: dateRef.current, late: lateRef.current }),
+    (text: string) =>
+      scan.mutate({ code: text, date: dateRef.current, late: lateRef.current }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
@@ -133,7 +157,10 @@ export function AdvisoryDay({ today }: { today: string }) {
       <div className="space-y-4">
         <section className="border-line bg-surface rounded-2xl border p-5">
           <div className="flex items-center justify-between gap-3">
-            <label className="text-muted text-sm font-semibold" htmlFor="adv-date">
+            <label
+              className="text-muted text-sm font-semibold"
+              htmlFor="adv-date"
+            >
               Date
             </label>
             <input
@@ -162,7 +189,12 @@ export function AdvisoryDay({ today }: { today: string }) {
           )}
 
           <label className="text-ink mt-3 flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="size-4" />
+            <input
+              type="checkbox"
+              checked={late}
+              onChange={(e) => setLate(e.target.checked)}
+              className="size-4"
+            />
             Mark scans as <b>late</b> (after class starts)
           </label>
 
@@ -187,13 +219,22 @@ export function AdvisoryDay({ today }: { today: string }) {
             ))}
           </div>
           <p className="text-muted mt-3 text-sm">
-            {notYet > 0 ? `${notYet} not scanned yet.` : learners.length ? "Everyone is marked for this day." : ""}
+            {notYet > 0
+              ? `${notYet} not scanned yet.`
+              : learners.length
+                ? "Everyone is marked for this day."
+                : ""}
           </p>
           <button
             type="button"
             disabled={finish.isPending || notYet === 0}
             onClick={() => {
-              if (confirm(`Mark the ${notYet} learner(s) not scanned as ABSENT for ${date}?`)) finish.mutate({ date });
+              if (
+                confirm(
+                  `Mark the ${notYet} learner(s) not scanned as ABSENT for ${date}?`,
+                )
+              )
+                finish.mutate({ date });
             }}
             className="mt-3 w-full rounded-xl border border-rose-300 px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-40"
           >
@@ -214,16 +255,47 @@ export function AdvisoryDay({ today }: { today: string }) {
         </section>
 
         <section className="border-line bg-surface rounded-2xl border p-5">
-          <h2 className="text-ink font-extrabold">📑 DepEd reports</h2>
-          <p className="text-muted mt-0.5 text-xs">Made from Momo&apos;s attendance and grades. Open, then Print.</p>
+          <h2 className="text-ink font-extrabold">📑 School Forms</h2>
+          <p className="text-muted mt-0.5 text-xs">
+            Made from Momo&apos;s attendance and grades. Open, then Print.
+          </p>
           <div className="mt-3 grid gap-2">
             {[
-              { href: "/teacher/advisory/sf1", label: "SF1 · School register", hint: "learner list" },
-              { href: `/teacher/advisory/sf2?month=${month}`, label: "SF2 · Daily attendance", hint: "monthly" },
-              { href: "/teacher/advisory/summary", label: "📊 Summary sheet · all subjects", hint: "per term + final" },
-              { href: "/teacher/advisory/sf5", label: "SF5 · Promotion report", hint: "end of year" },
-              { href: "/teacher/advisory/report-cards", label: "SF9 · Report cards / SF10", hint: "each learner" },
-              { href: "/teacher/advisory/honors", label: "🏅 Honors · List of awardees", hint: "Academic Excellence" },
+              {
+                href: "/teacher/advisory/sf1",
+                label: "SF1 · School register",
+                hint: "learner list",
+              },
+              {
+                href: `/teacher/advisory/sf2?month=${month}`,
+                label: "SF2 · Daily attendance",
+                hint: "monthly",
+              },
+              {
+                href: "/teacher/advisory/summary",
+                label: "📊 Summary sheet · all subjects",
+                hint: "per term + final",
+              },
+              {
+                href: "/teacher/advisory/sf5",
+                label: "SF5 · Promotion report",
+                hint: "end of year",
+              },
+              {
+                href: "/teacher/advisory/report-cards",
+                label: "SF9 · Report cards / SF10",
+                hint: "each learner",
+              },
+              {
+                href: "/teacher/advisory/honors",
+                label: "🏅 Honors · List of awardees",
+                hint: "Academic Excellence",
+              },
+              {
+                href: "/teacher/advisory/anecdotal",
+                label: "📝 Anecdotal records",
+                hint: "each learner",
+              },
             ].map((r) => (
               <Link
                 key={r.href}
@@ -243,7 +315,9 @@ export function AdvisoryDay({ today }: { today: string }) {
       <section className="border-line bg-surface overflow-hidden rounded-2xl border">
         <div className="border-line flex items-center justify-between border-b px-5 py-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-ink font-extrabold">Learners ({learners.length})</h2>
+            <h2 className="text-ink font-extrabold">
+              Learners ({learners.length})
+            </h2>
             <button
               type="button"
               onClick={() => setShowParents((v) => !v)}
@@ -253,58 +327,88 @@ export function AdvisoryDay({ today }: { today: string }) {
             </button>
           </div>
           {missingSex > 0 && (
-            <p className="text-xs font-semibold text-amber-700">Set M/F for {missingSex} learner(s): SF2 lists males and females separately.</p>
+            <p className="text-xs font-semibold text-amber-700">
+              Set M/F for {missingSex} learner(s): SF2 lists males and females
+              separately.
+            </p>
           )}
         </div>
         {day.isLoading ? (
           <p className="text-muted p-5 text-sm">Loading…</p>
         ) : learners.length === 0 ? (
-          <p className="text-muted p-5 text-sm">No learners in this section yet. Ask the school admin to put them in the section.</p>
+          <p className="text-muted p-5 text-sm">
+            No learners in this section yet. Ask the school admin to put them in
+            the section.
+          </p>
         ) : (
           <ul className="divide-line divide-y">
             {learners.map((l) => (
               <li key={l.id} className="px-5 py-2.5">
                 <div className="flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/teacher/advisory/learner/${l.id}`} className="text-ink hover:text-brand block truncate text-sm font-bold hover:underline">
-                    {l.name}
-                  </Link>
-                  <p className="text-muted text-xs">
-                    <Link href={`/teacher/advisory/learner/${l.id}`} className="text-brand mr-1 font-bold hover:underline">
-                      📚 Subjects
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/teacher/advisory/learner/${l.id}`}
+                      className="text-ink hover:text-brand block truncate text-sm font-bold hover:underline"
+                    >
+                      {l.name}
                     </Link>
-                    LRN {l.lrn}
-                    {l.scannedAt ? ` · scanned ${new Date(l.scannedAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}` : ""}
-                  </p>
-                </div>
-                <div className="flex gap-1">
-                  {(["M", "F"] as const).map((sx) => (
-                    <button
-                      key={sx}
-                      type="button"
-                      onClick={() => l.sex !== sx && setSex.mutate({ studentId: l.id, sex: sx })}
-                      className={`size-7 rounded-md text-xs font-black ${l.sex === sx ? "bg-navy text-white" : "bg-canvas text-muted hover:text-ink"}`}
-                      title={sx === "M" ? "Male" : "Female"}
-                    >
-                      {sx}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-1">
-                  {(["PRESENT", "TARDY", "ABSENT", "EXCUSED"] as const).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => mark.mutate({ studentId: l.id, date, status: l.status === s ? null : s })}
-                      className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${l.status === s ? CHIP[s] : "bg-canvas text-muted hover:text-ink"}`}
-                    >
-                      {LABEL[s]}
-                    </button>
-                  ))}
-                </div>
+                    <p className="text-muted text-xs">
+                      <Link
+                        href={`/teacher/advisory/learner/${l.id}`}
+                        className="text-brand mr-1 font-bold hover:underline"
+                      >
+                        📚 Subjects
+                      </Link>
+                      LRN {l.lrn}
+                      {l.scannedAt
+                        ? ` · scanned ${new Date(l.scannedAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" })}`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="flex gap-1">
+                    {(["M", "F"] as const).map((sx) => (
+                      <button
+                        key={sx}
+                        type="button"
+                        onClick={() =>
+                          l.sex !== sx &&
+                          setSex.mutate({ studentId: l.id, sex: sx })
+                        }
+                        className={`size-7 rounded-md text-xs font-black ${l.sex === sx ? "bg-navy text-white" : "bg-canvas text-muted hover:text-ink"}`}
+                        title={sx === "M" ? "Male" : "Female"}
+                      >
+                        {sx}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-1">
+                    {(["PRESENT", "TARDY", "ABSENT", "EXCUSED"] as const).map(
+                      (s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() =>
+                            mark.mutate({
+                              studentId: l.id,
+                              date,
+                              status: l.status === s ? null : s,
+                            })
+                          }
+                          className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${l.status === s ? CHIP[s] : "bg-canvas text-muted hover:text-ink"}`}
+                        >
+                          {LABEL[s]}
+                        </button>
+                      ),
+                    )}
+                  </div>
                 </div>
                 {showParents && (
-                  <ParentRow studentId={l.id} phone={l.parentPhone} consent={l.parentConsent} onSaved={refresh} />
+                  <ParentRow
+                    studentId={l.id}
+                    phone={l.parentPhone}
+                    consent={l.parentConsent}
+                    onSaved={refresh}
+                  />
                 )}
               </li>
             ))}
@@ -316,7 +420,13 @@ export function AdvisoryDay({ today }: { today: string }) {
 }
 
 /** The phone or laptop camera, reading QR codes with jsQR. */
-function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: () => void }) {
+function Scanner({
+  onCode,
+  onStop,
+}: {
+  onCode: (text: string) => void;
+  onStop: () => void;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -339,10 +449,15 @@ function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: (
         const g = c.getContext("2d", { willReadFrequently: true });
         if (g) {
           g.drawImage(v, 0, 0, w, h);
-          const found = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+          const found = jsQR(g.getImageData(0, 0, w, h).data, w, h, {
+            inversionAttempts: "dontInvert",
+          });
           const now = Date.now();
           // The same QR is read again only after 4 seconds.
-          if (found?.data && (found.data !== last.text || now - last.at > 4000)) {
+          if (
+            found?.data &&
+            (found.data !== last.text || now - last.at > 4000)
+          ) {
             last = { text: found.data, at: now };
             onCode(found.data);
           }
@@ -362,9 +477,14 @@ function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: (
         raf = requestAnimationFrame(tick);
       })
       .catch(() =>
-        setError("Momo can't use the camera. Allow camera access for this site, or open Momo in its own browser tab (not inside the School Hub)."),
+        setError(
+          "Momo can't use the camera. Allow camera access for this site, or open Momo in its own browser tab (not inside the School Hub).",
+        ),
       );
-    if (!navigator.mediaDevices) setError("This browser has no camera access. Open Momo in Chrome or Safari.");
+    if (!navigator.mediaDevices)
+      setError(
+        "This browser has no camera access. Open Momo in Chrome or Safari.",
+      );
 
     return () => {
       stopped = true;
@@ -376,10 +496,17 @@ function Scanner({ onCode, onStop }: { onCode: (text: string) => void; onStop: (
   return (
     <div className="mt-4">
       {error ? (
-        <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>
+        <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </p>
       ) : (
         <div className="relative overflow-hidden rounded-xl bg-black">
-          <video ref={video} playsInline muted className="aspect-[4/3] w-full object-cover" />
+          <video
+            ref={video}
+            playsInline
+            muted
+            className="aspect-[4/3] w-full object-cover"
+          />
           <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/80" />
         </div>
       )}
@@ -410,7 +537,8 @@ function ParentRow({
   const [value, setValue] = useState(phone ? `0${phone.slice(3)}` : "");
   const [agreed, setAgreed] = useState(consent);
   const save = api.advisory.setParent.useMutation({ onSuccess: onSaved });
-  const changed = value !== (phone ? `0${phone.slice(3)}` : "") || agreed !== consent;
+  const changed =
+    value !== (phone ? `0${phone.slice(3)}` : "") || agreed !== consent;
   return (
     <div className="bg-canvas mt-2 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2">
       <input
@@ -421,18 +549,27 @@ function ParentRow({
         className="border-line bg-surface text-ink w-56 rounded-md border px-2 py-1 text-sm"
       />
       <label className="text-ink flex items-center gap-1.5 text-xs font-semibold">
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="size-4" />
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="size-4"
+        />
         Parent agreed to receive texts
       </label>
       <button
         type="button"
         disabled={!changed || save.isPending}
-        onClick={() => save.mutate({ studentId, phone: value, consent: agreed })}
+        onClick={() =>
+          save.mutate({ studentId, phone: value, consent: agreed })
+        }
         className="bg-navy rounded-md px-3 py-1 text-xs font-bold text-white disabled:opacity-40"
       >
         {save.isPending ? "Saving…" : "Save"}
       </button>
-      {save.error && <span className="text-xs text-rose-600">{save.error.message}</span>}
+      {save.error && (
+        <span className="text-xs text-rose-600">{save.error.message}</span>
+      )}
       <ParentCode studentId={studentId} />
     </div>
   );
@@ -446,10 +583,16 @@ function ParentCode({ studentId }: { studentId: string }) {
       {code.data ? (
         <>
           <span className="text-muted font-semibold">Parent portal code:</span>
-          <b className="bg-surface border-line rounded-md border px-2 py-0.5 font-mono text-sm tracking-widest">{code.data.code}</b>
+          <b className="bg-surface border-line rounded-md border px-2 py-0.5 font-mono text-sm tracking-widest">
+            {code.data.code}
+          </b>
           <button
             type="button"
-            onClick={() => confirm("Make a new code? The old one will stop working for parents who haven't joined yet.") && code.mutate({ studentId, renew: true })}
+            onClick={() =>
+              confirm(
+                "Make a new code? The old one will stop working for parents who haven't joined yet.",
+              ) && code.mutate({ studentId, renew: true })
+            }
             className="text-muted hover:text-ink font-semibold underline"
           >
             new code
@@ -465,7 +608,9 @@ function ParentCode({ studentId }: { studentId: string }) {
           {code.isPending ? "…" : "👪 Show parent portal code"}
         </button>
       )}
-      {code.error && <span className="text-rose-600">{code.error.message}</span>}
+      {code.error && (
+        <span className="text-rose-600">{code.error.message}</span>
+      )}
     </span>
   );
 }
@@ -493,7 +638,9 @@ function TextingCard() {
       void utils.advisory.gateway.invalidate();
     },
   });
-  const remove = api.advisory.removeGateway.useMutation({ onSuccess: () => void utils.advisory.gateway.invalidate() });
+  const remove = api.advisory.removeGateway.useMutation({
+    onSuccess: () => void utils.advisory.gateway.invalidate(),
+  });
   const test = api.advisory.testGateway.useMutation();
   const on = !!gw.data;
 
@@ -501,62 +648,132 @@ function TextingCard() {
     <section className="border-line bg-surface rounded-2xl border p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-ink font-extrabold">📱 Text parents</h2>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${on ? "bg-emerald-100 text-emerald-800" : "bg-canvas text-muted"}`}>
+        <span
+          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${on ? "bg-emerald-100 text-emerald-800" : "bg-canvas text-muted"}`}
+        >
           {on ? "On" : "Off"}
         </span>
       </div>
       <p className="text-muted mt-1 text-sm">
-        Your Android phone texts parents from your own number when a learner is scanned, and when you finish the day for those absent. Only parents who agreed get texts.
+        Your Android phone texts parents from your own number when a learner is
+        scanned, and when you finish the day for those absent. Only parents who
+        agreed get texts.
       </p>
-      <button type="button" onClick={() => setOpen((v) => !v)} className="text-brand mt-2 text-sm font-bold hover:underline">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="text-brand mt-2 text-sm font-bold hover:underline"
+      >
         {open ? "Close setup" : on ? "Settings" : "Set up my phone"}
       </button>
       {open && (
         <div className="mt-3 space-y-3 text-sm">
           {!on && (
             <ol className="text-muted list-decimal space-y-1 pl-5 text-xs leading-relaxed">
-              <li>On your Android phone, install <b>SMS Gateway for Android</b> from github.com/capcom6/android-sms-gateway/releases (allow &ldquo;install unknown apps&rdquo;).</li>
-              <li>Open it, turn on <b>Cloud Server</b>, tap <b>Start Service</b>, keep <b>Sign Up</b> and confirm. Allow SMS permission.</li>
-              <li>In the app&apos;s <b>Cloud Server</b> section, copy the <b>username</b> and <b>password</b> into the boxes below.</li>
+              <li>
+                On your Android phone, install <b>SMS Gateway for Android</b>{" "}
+                from github.com/capcom6/android-sms-gateway/releases (allow
+                &ldquo;install unknown apps&rdquo;).
+              </li>
+              <li>
+                Open it, turn on <b>Cloud Server</b>, tap <b>Start Service</b>,
+                keep <b>Sign Up</b> and confirm. Allow SMS permission.
+              </li>
+              <li>
+                In the app&apos;s <b>Cloud Server</b> section, copy the{" "}
+                <b>username</b> and <b>password</b> into the boxes below.
+              </li>
             </ol>
           )}
-          <input value={login} onChange={(e) => setLogin(e.target.value)} placeholder="Username from the app" className="border-line bg-canvas text-ink w-full rounded-lg border px-3 py-2" />
+          <input
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+            placeholder="Username from the app"
+            className="border-line bg-canvas text-ink w-full rounded-lg border px-3 py-2"
+          />
           <input
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             type="password"
-            placeholder={on ? "Password (leave blank to keep)" : "Password from the app"}
+            placeholder={
+              on ? "Password (leave blank to keep)" : "Password from the app"
+            }
             className="border-line bg-canvas text-ink w-full rounded-lg border px-3 py-2"
           />
           <label className="text-ink flex items-center gap-2 font-semibold">
-            <input type="checkbox" checked={arrival} onChange={(e) => setArrival(e.target.checked)} className="size-4" />
+            <input
+              type="checkbox"
+              checked={arrival}
+              onChange={(e) => setArrival(e.target.checked)}
+              className="size-4"
+            />
             Text when a learner arrives (or is late)
           </label>
           <label className="text-ink flex items-center gap-2 font-semibold">
-            <input type="checkbox" checked={absent} onChange={(e) => setAbsent(e.target.checked)} className="size-4" />
+            <input
+              type="checkbox"
+              checked={absent}
+              onChange={(e) => setAbsent(e.target.checked)}
+              className="size-4"
+            />
             Text when a learner is absent (Finish today)
           </label>
           <button
             type="button"
             disabled={save.isPending || !login.trim()}
-            onClick={() => save.mutate({ login, password: password || undefined, sendArrival: arrival, sendAbsent: absent })}
+            onClick={() =>
+              save.mutate({
+                login,
+                password: password || undefined,
+                sendArrival: arrival,
+                sendAbsent: absent,
+              })
+            }
             className="bg-navy w-full rounded-lg px-3 py-2 font-bold text-white disabled:opacity-40"
           >
             {save.isPending ? "Saving…" : "Save"}
           </button>
-          {save.error && <p className="text-xs text-rose-600">{save.error.message}</p>}
-          {save.isSuccess && <p className="text-xs font-semibold text-emerald-700">Saved.</p>}
+          {save.error && (
+            <p className="text-xs text-rose-600">{save.error.message}</p>
+          )}
+          {save.isSuccess && (
+            <p className="text-xs font-semibold text-emerald-700">Saved.</p>
+          )}
           {on && (
             <>
               <div className="flex gap-2">
-                <input value={testTo} onChange={(e) => setTestTo(e.target.value)} inputMode="tel" placeholder="Your other number, for a test" className="border-line bg-canvas text-ink min-w-0 flex-1 rounded-lg border px-3 py-2" />
-                <button type="button" disabled={test.isPending || !testTo.trim()} onClick={() => test.mutate({ phone: testTo })} className="border-line text-ink rounded-lg border px-3 py-2 font-bold disabled:opacity-40">
+                <input
+                  value={testTo}
+                  onChange={(e) => setTestTo(e.target.value)}
+                  inputMode="tel"
+                  placeholder="Your other number, for a test"
+                  className="border-line bg-canvas text-ink min-w-0 flex-1 rounded-lg border px-3 py-2"
+                />
+                <button
+                  type="button"
+                  disabled={test.isPending || !testTo.trim()}
+                  onClick={() => test.mutate({ phone: testTo })}
+                  className="border-line text-ink rounded-lg border px-3 py-2 font-bold disabled:opacity-40"
+                >
                   {test.isPending ? "Sending…" : "Send test"}
                 </button>
               </div>
-              {test.error && <p className="text-xs text-rose-600">{test.error.message}</p>}
-              {test.isSuccess && <p className="text-xs font-semibold text-emerald-700">Sent to your phone to text out. Check that it arrives.</p>}
-              <button type="button" onClick={() => confirm("Stop texting parents and remove this phone?") && remove.mutate()} className="text-xs font-bold text-rose-600 hover:underline">
+              {test.error && (
+                <p className="text-xs text-rose-600">{test.error.message}</p>
+              )}
+              {test.isSuccess && (
+                <p className="text-xs font-semibold text-emerald-700">
+                  Sent to your phone to text out. Check that it arrives.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  confirm("Stop texting parents and remove this phone?") &&
+                  remove.mutate()
+                }
+                className="text-xs font-bold text-rose-600 hover:underline"
+              >
                 Stop texting and remove this phone
               </button>
             </>

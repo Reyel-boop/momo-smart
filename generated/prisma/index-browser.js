@@ -982,6 +982,18 @@ exports.Prisma.EncodingWindowScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AnecdotalRecordScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  date: 'date',
+  place: 'place',
+  incident: 'incident',
+  interpretation: 'interpretation',
+  actionTaken: 'actionTaken',
+  recordedById: 'recordedById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1346,7 +1358,8 @@ exports.Prisma.ModelName = {
   ManualScore: 'ManualScore',
   ParentLink: 'ParentLink',
   ScoreOverride: 'ScoreOverride',
-  EncodingWindow: 'EncodingWindow'
+  EncodingWindow: 'EncodingWindow',
+  AnecdotalRecord: 'AnecdotalRecord'
 };
 
 /**

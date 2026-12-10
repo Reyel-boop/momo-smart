@@ -8,12 +8,26 @@ import { TRPCError } from "@trpc/server";
 import { after } from "next/server";
 import { z } from "zod";
 
-import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
+import {
+  createTRPCRouter,
+  studentProcedure,
+  teacherProcedure,
+} from "~/server/api/trpc";
 import { buildReportCard } from "~/server/api/routers/grading";
 import { learnerInfo, readInfo, recordName } from "~/lib/learner-info";
 import { newParentCode } from "~/server/lib/parent-code";
-import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
-import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
+import {
+  phMobile,
+  sealSecret,
+  sendThroughPhone,
+  textParents,
+} from "~/server/lib/parent-sms";
+import {
+  dateOf,
+  manilaDate,
+  readStudentQr,
+  studentQr,
+} from "~/server/lib/student-qr";
 import type { PrismaClient } from "../../../../generated/prisma";
 
 const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -51,11 +65,124 @@ async function learnersOf(db: PrismaClient, homeroomId: string) {
   });
   // Alphabetical by last name, as on DepEd forms.
   return rows
-    .map((r) => ({ ...r, formal: recordName(readInfo(r.info), r.user.name ?? r.studentNumber) }))
+    .map((r) => ({
+      ...r,
+      formal: recordName(readInfo(r.info), r.user.name ?? r.studentNumber),
+    }))
     .sort((a, b) => a.formal.sortKey.localeCompare(b.formal.sortKey));
 }
 
 export const advisoryRouter = createTRPCRouter({
+  /** A learner's anecdotal record (adviser only). */
+  anecdotes: teacherProcedure
+    .input(z.object({ studentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const l = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: {
+          id: true,
+          studentNumber: true,
+          sex: true,
+          info: true,
+          user: { select: { name: true } },
+        },
+      });
+      if (!l)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      const [school, adviser, entries] = await Promise.all([
+        ctx.db.school.findUnique({
+          where: { id: room.schoolId },
+          select: { name: true, depedId: true, address: true },
+        }),
+        ctx.db.user.findUnique({
+          where: { id: ctx.session.user.id },
+          select: { name: true, title: true },
+        }),
+        ctx.db.anecdotalRecord.findMany({
+          where: { studentId: l.id },
+          orderBy: { date: "asc" },
+        }),
+      ]);
+      return {
+        room,
+        school,
+        adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
+        learner: {
+          id: l.id,
+          lrn: l.studentNumber,
+          sex: l.sex,
+          name: recordName(readInfo(l.info), l.user.name ?? l.studentNumber)
+            .name,
+        },
+        entries,
+      };
+    }),
+
+  /** Adds an entry to a learner's anecdotal record. */
+  addAnecdote: teacherProcedure
+    .input(
+      z.object({
+        studentId: z.string(),
+        date: z.coerce.date(),
+        place: z.string().trim().max(120).default(""),
+        incident: z.string().trim().min(1, "Write what happened.").max(3000),
+        interpretation: z.string().trim().max(2000).default(""),
+        actionTaken: z.string().trim().max(2000).default(""),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const l = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { id: true },
+      });
+      if (!l)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      await ctx.db.anecdotalRecord.create({
+        data: { ...input, recordedById: ctx.session.user.id },
+      });
+      return { ok: true };
+    }),
+
+  /** Removes an anecdotal entry. */
+  deleteAnecdote: teacherProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      await ctx.db.anecdotalRecord.deleteMany({
+        where: { id: input.id, student: { sectionId: room.id } },
+      });
+      return { ok: true };
+    }),
+
+  /** Advisees with how many anecdotal entries each has. */
+  anecdoteCounts: teacherProcedure.query(async ({ ctx }) => {
+    const room = await myHomeroom(ctx.db, ctx.session.user.id);
+    const learners = await learnersOf(ctx.db, room.id);
+    const counts = await ctx.db.anecdotalRecord.groupBy({
+      by: ["studentId"],
+      where: { studentId: { in: learners.map((l) => l.id) } },
+      _count: { _all: true },
+    });
+    const n = new Map(counts.map((c) => [c.studentId, c._count._all]));
+    return {
+      room,
+      learners: learners.map((l) => ({
+        id: l.id,
+        name: l.formal.name,
+        sex: l.sex,
+        count: n.get(l.id) ?? 0,
+      })),
+    };
+  }),
+
   /** The teacher's advisory section, and the school's sections to choose from. */
   mine: teacherProcedure.query(async ({ ctx }) => {
     const schoolId = ctx.session.user.schoolId;
@@ -87,14 +214,22 @@ export const advisoryRouter = createTRPCRouter({
     .input(z.object({ homeroomId: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const room = await ctx.db.homeroom.findFirst({
-        where: { id: input.homeroomId, schoolId: ctx.session.user.schoolId ?? "" },
+        where: {
+          id: input.homeroomId,
+          schoolId: ctx.session.user.schoolId ?? "",
+        },
         select: { id: true, adviserId: true },
       });
-      if (!room) throw new TRPCError({ code: "NOT_FOUND", message: "Section not found." });
+      if (!room)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Section not found.",
+        });
       if (room.adviserId && room.adviserId !== ctx.session.user.id) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "Another teacher is already the adviser of this section. Ask the school admin to change it.",
+          message:
+            "Another teacher is already the adviser of this section. Ask the school admin to change it.",
         });
       }
       await ctx.db.$transaction([
@@ -102,55 +237,78 @@ export const advisoryRouter = createTRPCRouter({
           where: { adviserId: ctx.session.user.id, id: { not: room.id } },
           data: { adviserId: null },
         }),
-        ctx.db.homeroom.update({ where: { id: room.id }, data: { adviserId: ctx.session.user.id } }),
+        ctx.db.homeroom.update({
+          where: { id: room.id },
+          data: { adviserId: ctx.session.user.id },
+        }),
       ]);
       return { ok: true };
     }),
 
   /** One day's list: every learner with their mark (null = not scanned yet). */
-  day: teacherProcedure.input(z.object({ date: ymd })).query(async ({ ctx, input }) => {
-    const room = await myHomeroom(ctx.db, ctx.session.user.id);
-    const date = dateOf(input.date);
-    const [learners, marks] = await Promise.all([
-      learnersOf(ctx.db, room.id),
-      ctx.db.dailyAttendance.findMany({
-        where: { homeroomId: room.id, date },
-        select: { studentId: true, status: true, scannedAt: true },
-      }),
-    ]);
-    const byStudent = new Map(marks.map((m) => [m.studentId, m]));
-    return {
-      room,
-      learners: learners.map((l) => ({
-        id: l.id,
-        name: l.user.name ?? l.studentNumber,
-        lrn: l.studentNumber,
-        sex: l.sex,
-        parentPhone: l.parentPhone,
-        parentConsent: l.parentSmsConsent,
-        photo: l.photoUrl ?? l.user.image,
-        status: byStudent.get(l.id)?.status ?? null,
-        scannedAt: byStudent.get(l.id)?.scannedAt ?? null,
-      })),
-    };
-  }),
+  day: teacherProcedure
+    .input(z.object({ date: ymd }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const date = dateOf(input.date);
+      const [learners, marks] = await Promise.all([
+        learnersOf(ctx.db, room.id),
+        ctx.db.dailyAttendance.findMany({
+          where: { homeroomId: room.id, date },
+          select: { studentId: true, status: true, scannedAt: true },
+        }),
+      ]);
+      const byStudent = new Map(marks.map((m) => [m.studentId, m]));
+      return {
+        room,
+        learners: learners.map((l) => ({
+          id: l.id,
+          name: l.user.name ?? l.studentNumber,
+          lrn: l.studentNumber,
+          sex: l.sex,
+          parentPhone: l.parentPhone,
+          parentConsent: l.parentSmsConsent,
+          photo: l.photoUrl ?? l.user.image,
+          status: byStudent.get(l.id)?.status ?? null,
+          scannedAt: byStudent.get(l.id)?.scannedAt ?? null,
+        })),
+      };
+    }),
 
   /** A scanned QR: marks the learner present (or late) for the day. */
   scan: teacherProcedure
-    .input(z.object({ code: z.string().max(200), date: ymd, late: z.boolean().default(false) }))
+    .input(
+      z.object({
+        code: z.string().max(200),
+        date: ymd,
+        late: z.boolean().default(false),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const studentId = readStudentQr(input.code);
       if (!studentId) {
-        return { ok: false as const, message: "Not a Momo QR. Ask the learner to open My QR in Momo." };
+        return {
+          ok: false as const,
+          message: "Not a Momo QR. Ask the learner to open My QR in Momo.",
+        };
       }
       const learner = await ctx.db.studentProfile.findUnique({
         where: { id: studentId },
-        select: { id: true, sectionId: true, studentNumber: true, user: { select: { name: true } } },
+        select: {
+          id: true,
+          sectionId: true,
+          studentNumber: true,
+          user: { select: { name: true } },
+        },
       });
-      const name = learner?.user.name ?? learner?.studentNumber ?? "This learner";
+      const name =
+        learner?.user.name ?? learner?.studentNumber ?? "This learner";
       if (learner?.sectionId !== room.id) {
-        return { ok: false as const, message: `${name} is not in ${room.name}.` };
+        return {
+          ok: false as const,
+          message: `${name} is not in ${room.name}.`,
+        };
       }
       const date = dateOf(input.date);
       const before = await ctx.db.dailyAttendance.findUnique({
@@ -160,8 +318,19 @@ export const advisoryRouter = createTRPCRouter({
       const status = input.late ? "TARDY" : "PRESENT";
       await ctx.db.dailyAttendance.upsert({
         where: { studentId_date: { studentId, date } },
-        create: { homeroomId: room.id, studentId, date, status, scannedAt: new Date(), markedById: ctx.session.user.id },
-        update: { status, scannedAt: new Date(), markedById: ctx.session.user.id },
+        create: {
+          homeroomId: room.id,
+          studentId,
+          date,
+          status,
+          scannedAt: new Date(),
+          markedById: ctx.session.user.id,
+        },
+        update: {
+          status,
+          scannedAt: new Date(),
+          markedById: ctx.session.user.id,
+        },
       });
       // Text the parent from the adviser's phone (today's scans only, once).
       if (input.date === manilaDate().toISOString().slice(0, 10)) {
@@ -169,26 +338,50 @@ export const advisoryRouter = createTRPCRouter({
         const adviser = ctx.session.user.id;
         after(() => textParents(db, adviser, "arrival", [studentId], date));
       }
-      return { ok: true as const, studentId, name, status, again: before?.status === status };
+      return {
+        ok: true as const,
+        studentId,
+        name,
+        status,
+        again: before?.status === status,
+      };
     }),
 
   /** Marks one learner by hand. */
   mark: teacherProcedure
-    .input(z.object({ studentId: z.string(), date: ymd, status: z.enum(statuses).nullable() }))
+    .input(
+      z.object({
+        studentId: z.string(),
+        date: ymd,
+        status: z.enum(statuses).nullable(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const learner = await ctx.db.studentProfile.findFirst({
         where: { id: input.studentId, sectionId: room.id },
         select: { id: true },
       });
-      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (!learner)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
       const date = dateOf(input.date);
       if (input.status === null) {
-        await ctx.db.dailyAttendance.deleteMany({ where: { studentId: input.studentId, date } });
+        await ctx.db.dailyAttendance.deleteMany({
+          where: { studentId: input.studentId, date },
+        });
       } else {
         await ctx.db.dailyAttendance.upsert({
           where: { studentId_date: { studentId: input.studentId, date } },
-          create: { homeroomId: room.id, studentId: input.studentId, date, status: input.status, markedById: ctx.session.user.id },
+          create: {
+            homeroomId: room.id,
+            studentId: input.studentId,
+            date,
+            status: input.status,
+            markedById: ctx.session.user.id,
+          },
           update: { status: input.status, markedById: ctx.session.user.id },
         });
       }
@@ -196,51 +389,71 @@ export const advisoryRouter = createTRPCRouter({
     }),
 
   /** Ends the day: every learner not scanned or marked is absent. */
-  finishDay: teacherProcedure.input(z.object({ date: ymd })).mutation(async ({ ctx, input }) => {
-    const room = await myHomeroom(ctx.db, ctx.session.user.id);
-    const date = dateOf(input.date);
-    const learners = await learnersOf(ctx.db, room.id);
-    const marked = new Set(
-      (
-        await ctx.db.dailyAttendance.findMany({
-          where: { homeroomId: room.id, date },
-          select: { studentId: true },
-        })
-      ).map((m) => m.studentId),
-    );
-    const newlyAbsent = learners.filter((l) => !marked.has(l.id)).map((l) => l.id);
-    const result = await ctx.db.dailyAttendance.createMany({
-      data: learners.map((l) => ({
-        homeroomId: room.id,
-        studentId: l.id,
-        date,
-        status: "ABSENT" as const,
-        markedById: ctx.session.user.id,
-      })),
-      skipDuplicates: true,
-    });
-    if (input.date === manilaDate().toISOString().slice(0, 10)) {
-      const db = ctx.db;
-      const adviser = ctx.session.user.id;
-      after(() => textParents(db, adviser, "absent", newlyAbsent, date));
-    }
-    return { absent: result.count };
-  }),
+  finishDay: teacherProcedure
+    .input(z.object({ date: ymd }))
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const date = dateOf(input.date);
+      const learners = await learnersOf(ctx.db, room.id);
+      const marked = new Set(
+        (
+          await ctx.db.dailyAttendance.findMany({
+            where: { homeroomId: room.id, date },
+            select: { studentId: true },
+          })
+        ).map((m) => m.studentId),
+      );
+      const newlyAbsent = learners
+        .filter((l) => !marked.has(l.id))
+        .map((l) => l.id);
+      const result = await ctx.db.dailyAttendance.createMany({
+        data: learners.map((l) => ({
+          homeroomId: room.id,
+          studentId: l.id,
+          date,
+          status: "ABSENT" as const,
+          markedById: ctx.session.user.id,
+        })),
+        skipDuplicates: true,
+      });
+      if (input.date === manilaDate().toISOString().slice(0, 10)) {
+        const db = ctx.db;
+        const adviser = ctx.session.user.id;
+        after(() => textParents(db, adviser, "absent", newlyAbsent, date));
+      }
+      return { absent: result.count };
+    }),
 
   /** A parent's mobile number and whether they agreed to attendance texts. */
   setParent: teacherProcedure
-    .input(z.object({ studentId: z.string(), phone: z.string().max(30), consent: z.boolean() }))
+    .input(
+      z.object({
+        studentId: z.string(),
+        phone: z.string().max(30),
+        consent: z.boolean(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const phone = input.phone.trim() ? phMobile(input.phone) : null;
       if (input.phone.trim() && !phone) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Use a Philippine mobile number, e.g. 0917 123 4567." });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Use a Philippine mobile number, e.g. 0917 123 4567.",
+        });
       }
       const updated = await ctx.db.studentProfile.updateMany({
         where: { id: input.studentId, sectionId: room.id },
-        data: { parentPhone: phone, parentSmsConsent: phone ? input.consent : false },
+        data: {
+          parentPhone: phone,
+          parentSmsConsent: phone ? input.consent : false,
+        },
       });
-      if (!updated.count) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (!updated.count)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
       return { phone };
     }),
 
@@ -248,7 +461,12 @@ export const advisoryRouter = createTRPCRouter({
   gateway: teacherProcedure.query(async ({ ctx }) => {
     const gw = await ctx.db.smsGateway.findUnique({
       where: { userId: ctx.session.user.id },
-      select: { login: true, sendArrival: true, sendAbsent: true, updatedAt: true },
+      select: {
+        login: true,
+        sendArrival: true,
+        sendAbsent: true,
+        updatedAt: true,
+      },
     });
     return gw;
   }),
@@ -264,9 +482,15 @@ export const advisoryRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const existing = await ctx.db.smsGateway.findUnique({ where: { userId: ctx.session.user.id }, select: { id: true } });
+      const existing = await ctx.db.smsGateway.findUnique({
+        where: { userId: ctx.session.user.id },
+        select: { id: true },
+      });
       if (!existing && !input.password) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Enter the password shown in the app." });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Enter the password shown in the app.",
+        });
       }
       const data = {
         login: input.login,
@@ -276,7 +500,13 @@ export const advisoryRouter = createTRPCRouter({
       };
       await ctx.db.smsGateway.upsert({
         where: { userId: ctx.session.user.id },
-        create: { userId: ctx.session.user.id, login: input.login, secret: sealSecret(input.password!), sendArrival: input.sendArrival, sendAbsent: input.sendAbsent },
+        create: {
+          userId: ctx.session.user.id,
+          login: input.login,
+          secret: sealSecret(input.password!),
+          sendArrival: input.sendArrival,
+          sendAbsent: input.sendAbsent,
+        },
         update: data,
       });
       return { ok: true };
@@ -284,7 +514,9 @@ export const advisoryRouter = createTRPCRouter({
 
   /** Stops texting and forgets the phone's password. */
   removeGateway: teacherProcedure.mutation(async ({ ctx }) => {
-    await ctx.db.smsGateway.deleteMany({ where: { userId: ctx.session.user.id } });
+    await ctx.db.smsGateway.deleteMany({
+      where: { userId: ctx.session.user.id },
+    });
     return { ok: true };
   }),
 
@@ -293,13 +525,30 @@ export const advisoryRouter = createTRPCRouter({
     .input(z.object({ phone: z.string().max(30) }))
     .mutation(async ({ ctx, input }) => {
       const phone = phMobile(input.phone);
-      if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "Use a Philippine mobile number, e.g. 0917 123 4567." });
-      const gw = await ctx.db.smsGateway.findUnique({ where: { userId: ctx.session.user.id } });
-      if (!gw) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Save your phone's username and password first." });
+      if (!phone)
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Use a Philippine mobile number, e.g. 0917 123 4567.",
+        });
+      const gw = await ctx.db.smsGateway.findUnique({
+        where: { userId: ctx.session.user.id },
+      });
+      if (!gw)
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "Save your phone's username and password first.",
+        });
       try {
-        await sendThroughPhone(gw, phone, "Momo Smart: this is a test. Attendance texts to parents are working.");
+        await sendThroughPhone(
+          gw,
+          phone,
+          "Momo Smart: this is a test. Attendance texts to parents are working.",
+        );
       } catch (error) {
-        throw new TRPCError({ code: "BAD_GATEWAY", message: error instanceof Error ? error.message : "Not sent." });
+        throw new TRPCError({
+          code: "BAD_GATEWAY",
+          message: error instanceof Error ? error.message : "Not sent.",
+        });
       }
       return { ok: true };
     }),
@@ -313,7 +562,11 @@ export const advisoryRouter = createTRPCRouter({
         where: { id: input.studentId, sectionId: room.id },
         data: { sex: input.sex },
       });
-      if (!updated.count) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (!updated.count)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
       return { ok: true };
     }),
 
@@ -326,21 +579,33 @@ export const advisoryRouter = createTRPCRouter({
       const from = new Date(Date.UTC(y, m - 1, 1));
       const to = new Date(Date.UTC(y, m, 1));
       const [school, learners, marks, adviser] = await Promise.all([
-        ctx.db.school.findUnique({ where: { id: room.schoolId }, select: { name: true, depedId: true, address: true } }),
+        ctx.db.school.findUnique({
+          where: { id: room.schoolId },
+          select: { name: true, depedId: true, address: true },
+        }),
         learnersOf(ctx.db, room.id),
         ctx.db.dailyAttendance.findMany({
           where: { homeroomId: room.id, date: { gte: from, lt: to } },
           select: { studentId: true, date: true, status: true },
         }),
-        ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
+        ctx.db.user.findUnique({
+          where: { id: ctx.session.user.id },
+          select: { name: true, title: true },
+        }),
       ]);
       // Weekdays of the month; a day "had class" if any attendance was taken.
       const weekdays: string[] = [];
-      for (let d = new Date(from); d < to; d = new Date(d.getTime() + 86_400_000)) {
+      for (
+        let d = new Date(from);
+        d < to;
+        d = new Date(d.getTime() + 86_400_000)
+      ) {
         const dow = d.getUTCDay();
         if (dow !== 0 && dow !== 6) weekdays.push(d.toISOString().slice(0, 10));
       }
-      const schoolDays = [...new Set(marks.map((x) => x.date.toISOString().slice(0, 10)))].sort();
+      const schoolDays = [
+        ...new Set(marks.map((x) => x.date.toISOString().slice(0, 10))),
+      ].sort();
       const byStudent = new Map<string, Record<string, string>>();
       for (const x of marks) {
         const row = byStudent.get(x.studentId) ?? {};
@@ -371,12 +636,25 @@ export const advisoryRouter = createTRPCRouter({
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const learner = await ctx.db.studentProfile.findFirst({
         where: { id: input.studentId, sectionId: room.id },
-        select: { id: true, studentNumber: true, sex: true, parentPhone: true, user: { select: { name: true } } },
+        select: {
+          id: true,
+          studentNumber: true,
+          sex: true,
+          parentPhone: true,
+          user: { select: { name: true } },
+        },
       });
-      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (!learner)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
       // School year: June to May.
       const today = manilaDate();
-      const y = today.getUTCMonth() >= 5 ? today.getUTCFullYear() : today.getUTCFullYear() - 1;
+      const y =
+        today.getUTCMonth() >= 5
+          ? today.getUTCFullYear()
+          : today.getUTCFullYear() - 1;
       const from = new Date(Date.UTC(y, 5, 1));
       const to = new Date(Date.UTC(y + 1, 5, 1));
       const [marks, schoolDays] = await Promise.all([
@@ -391,10 +669,25 @@ export const advisoryRouter = createTRPCRouter({
           select: { date: true },
         }),
       ]);
-      const months = new Map<string, { days: number; PRESENT: number; TARDY: number; ABSENT: number; EXCUSED: number }>();
+      const months = new Map<
+        string,
+        {
+          days: number;
+          PRESENT: number;
+          TARDY: number;
+          ABSENT: number;
+          EXCUSED: number;
+        }
+      >();
       for (const d of schoolDays) {
         const k = d.date.toISOString().slice(0, 7);
-        const m = months.get(k) ?? { days: 0, PRESENT: 0, TARDY: 0, ABSENT: 0, EXCUSED: 0 };
+        const m = months.get(k) ?? {
+          days: 0,
+          PRESENT: 0,
+          TARDY: 0,
+          ABSENT: 0,
+          EXCUSED: 0,
+        };
         m.days++;
         months.set(k, m);
       }
@@ -404,12 +697,23 @@ export const advisoryRouter = createTRPCRouter({
       }
       return {
         room,
-        learner: { id: learner.id, name: learner.user.name ?? learner.studentNumber, lrn: learner.studentNumber, sex: learner.sex },
+        learner: {
+          id: learner.id,
+          name: learner.user.name ?? learner.studentNumber,
+          lrn: learner.studentNumber,
+          sex: learner.sex,
+        },
         schoolYear: `${y}–${y + 1}`,
-        months: [...months.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, m]) => ({ month, ...m })),
+        months: [...months.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([month, m]) => ({ month, ...m })),
         notPresent: marks
           .filter((x) => x.status !== "PRESENT")
-          .map((x) => ({ date: x.date.toISOString().slice(0, 10), status: x.status, at: x.scannedAt })),
+          .map((x) => ({
+            date: x.date.toISOString().slice(0, 10),
+            status: x.status,
+            at: x.scannedAt,
+          })),
       };
     }),
 
@@ -420,11 +724,19 @@ export const advisoryRouter = createTRPCRouter({
   summarySheet: teacherProcedure.query(async ({ ctx }) => {
     const room = await myHomeroom(ctx.db, ctx.session.user.id);
     const learners = await learnersOf(ctx.db, room.id);
-    const cards: Array<{ l: (typeof learners)[number]; card: Awaited<ReturnType<typeof buildReportCard>> | null }> = [];
+    const cards: Array<{
+      l: (typeof learners)[number];
+      card: Awaited<ReturnType<typeof buildReportCard>> | null;
+    }> = [];
     for (let i = 0; i < learners.length; i += 5) {
       cards.push(
         ...(await Promise.all(
-          learners.slice(i, i + 5).map(async (l) => ({ l, card: await buildReportCard(ctx.db, l.id).catch(() => null) })),
+          learners
+            .slice(i, i + 5)
+            .map(async (l) => ({
+              l,
+              card: await buildReportCard(ctx.db, l.id).catch(() => null),
+            })),
         )),
       );
     }
@@ -432,13 +744,30 @@ export const advisoryRouter = createTRPCRouter({
     const columns: Array<{ key: string; name: string }> = [];
     for (const { card } of cards)
       for (const r of card?.rows ?? [])
-        if (r.inMomo && !columns.some((c) => c.key === r.key)) columns.push({ key: r.key, name: r.name });
+        if (r.inMomo && !columns.some((c) => c.key === r.key))
+          columns.push({ key: r.key, name: r.name });
     const short = (key: string, name: string) =>
-      ({ FIL: "FIL", ENG: "ENG", MATH: "MATH", SCI: "SCI", AP: "AP", ESP: "VE", TLE: "TLE", MAPEH: "MAPEH" })[key] ??
-      name.replace(/\(.*?\)/g, "").trim().slice(0, 14);
+      ({
+        FIL: "FIL",
+        ENG: "ENG",
+        MATH: "MATH",
+        SCI: "SCI",
+        AP: "AP",
+        ESP: "VE",
+        TLE: "TLE",
+        MAPEH: "MAPEH",
+      })[key] ??
+      name
+        .replace(/\(.*?\)/g, "")
+        .trim()
+        .slice(0, 14);
     return {
       room,
-      columns: columns.map((c) => ({ key: c.key, name: c.name, short: short(c.key, c.name) })),
+      columns: columns.map((c) => ({
+        key: c.key,
+        name: c.name,
+        short: short(c.key, c.name),
+      })),
       learners: cards.map(({ l, card }) => ({
         id: l.id,
         name: l.formal.name,
@@ -446,7 +775,10 @@ export const advisoryRouter = createTRPCRouter({
         subjects: Object.fromEntries(
           (card?.rows ?? [])
             .filter((r) => r.inMomo)
-            .map((r) => [r.key, { terms: r.terms, final: r.final, singleTerm: r.singleTerm }]),
+            .map((r) => [
+              r.key,
+              { terms: r.terms, final: r.final, singleTerm: r.singleTerm },
+            ]),
         ),
       })),
     };
@@ -463,27 +795,51 @@ export const advisoryRouter = createTRPCRouter({
     const room = await myHomeroom(ctx.db, ctx.session.user.id);
     const [learners, school, adviser] = await Promise.all([
       learnersOf(ctx.db, room.id),
-      ctx.db.school.findUnique({ where: { id: room.schoolId }, select: { name: true, depedId: true } }),
-      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
+      ctx.db.school.findUnique({
+        where: { id: room.schoolId },
+        select: { name: true, depedId: true },
+      }),
+      ctx.db.user.findUnique({
+        where: { id: ctx.session.user.id },
+        select: { name: true, title: true },
+      }),
     ]);
     // A few report cards at a time, so the database isn't flooded.
-    const cards: Array<{ l: (typeof learners)[number]; card: Awaited<ReturnType<typeof buildReportCard>> | null }> = [];
+    const cards: Array<{
+      l: (typeof learners)[number];
+      card: Awaited<ReturnType<typeof buildReportCard>> | null;
+    }> = [];
     for (let i = 0; i < learners.length; i += 5) {
       cards.push(
         ...(await Promise.all(
-          learners.slice(i, i + 5).map(async (l) => ({ l, card: await buildReportCard(ctx.db, l.id).catch(() => null) })),
+          learners
+            .slice(i, i + 5)
+            .map(async (l) => ({
+              l,
+              card: await buildReportCard(ctx.db, l.id).catch(() => null),
+            })),
         )),
       );
     }
     const rows = cards.map(({ l, card }) => {
-      const subjects = (card?.rows ?? []).filter((r) => r.final !== null).map((r) => ({ key: r.key, name: r.name, final: r.final! }));
+      const subjects = (card?.rows ?? [])
+        .filter((r) => r.final !== null)
+        .map((r) => ({ key: r.key, name: r.name, final: r.final! }));
       const allRows = card?.rows.length ?? 0;
       const finals = subjects.map((x) => x.final);
-      const ga = finals.length ? Math.round(finals.reduce((a, b) => a + b, 0) / finals.length) : null;
+      const ga = finals.length
+        ? Math.round(finals.reduce((a, b) => a + b, 0) / finals.length)
+        : null;
       const failed = subjects.filter((x) => x.final < 75);
       const lowest = finals.length ? Math.min(...finals) : null;
       const action =
-        ga === null ? null : failed.length === 0 ? "Promoted" : failed.length <= 2 ? "Summer Remedial Class" : "Retained";
+        ga === null
+          ? null
+          : failed.length === 0
+            ? "Promoted"
+            : failed.length <= 2
+              ? "Summer Remedial Class"
+              : "Retained";
       return {
         id: l.id,
         name: l.formal.name,
@@ -496,27 +852,35 @@ export const advisoryRouter = createTRPCRouter({
         lowest,
         failed: failed.map((x) => x.name),
         action,
-        academicExcellence: ga !== null && ga >= 90 && lowest !== null && lowest >= 80,
+        academicExcellence:
+          ga !== null && ga >= 90 && lowest !== null && lowest >= 80,
       };
     });
     // Highest final grade per learning area in the section (≥ 90).
-    const areas = new Map<string, { name: string; top: number; names: string[] }>();
+    const areas = new Map<
+      string,
+      { name: string; top: number; names: string[] }
+    >();
     for (const r of rows) {
       for (const x of r.subjects) {
         if (x.final < 90) continue;
         const a = areas.get(x.key);
-        if (!a || x.final > a.top) areas.set(x.key, { name: x.name, top: x.final, names: [r.name] });
+        if (!a || x.final > a.top)
+          areas.set(x.key, { name: x.name, top: x.final, names: [r.name] });
         else if (x.final === a.top) a.names.push(r.name);
       }
     }
-    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+    const byName = (a: { name: string }, b: { name: string }) =>
+      a.name.localeCompare(b.name);
     return {
       room,
       school,
       adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
       rows, // already A–Z by last name
       excellence: rows.filter((r) => r.academicExcellence),
-      areaAwards: [...areas.values()].map((a) => ({ ...a, names: a.names.sort() })).sort(byName),
+      areaAwards: [...areas.values()]
+        .map((a) => ({ ...a, names: a.names.sort() }))
+        .sort(byName),
     };
   }),
 
@@ -530,21 +894,41 @@ export const advisoryRouter = createTRPCRouter({
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const learner = await ctx.db.studentProfile.findFirst({
         where: { id: input.studentId, sectionId: room.id },
-        select: { id: true, gradeLevel: true, enrollments: { where: { status: "ACTIVE" }, select: { sectionId: true } } },
+        select: {
+          id: true,
+          gradeLevel: true,
+          enrollments: {
+            where: { status: "ACTIVE" },
+            select: { sectionId: true },
+          },
+        },
       });
-      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
-      const term = await ctx.db.term.findFirst({ where: { isCurrent: true }, select: { id: true } });
+      if (!learner)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      const term = await ctx.db.term.findFirst({
+        where: { isCurrent: true },
+        select: { id: true },
+      });
       const classes = await ctx.db.section.findMany({
-        where: { schoolId: room.schoolId, ...(term ? { termId: term.id } : {}) },
+        where: {
+          schoolId: room.schoolId,
+          ...(term ? { termId: term.id } : {}),
+        },
         select: {
           id: true,
           code: true,
           course: { select: { code: true, name: true } },
-          teacher: { select: { user: { select: { name: true, title: true } } } },
+          teacher: {
+            select: { user: { select: { name: true, title: true } } },
+          },
         },
       });
       const mine = new Set(learner.enrollments.map((e) => e.sectionId));
-      const gradeOf = (code: string) => Number(/(\d{1,2})/.exec(code)?.[1] ?? 0);
+      const gradeOf = (code: string) =>
+        Number(/(\d{1,2})/.exec(code)?.[1] ?? 0);
       return {
         gradeLevel: learner.gradeLevel,
         classes: classes
@@ -553,12 +937,15 @@ export const advisoryRouter = createTRPCRouter({
             subject: c.course.name,
             section: c.code,
             grade: gradeOf(c.course.code),
-            teacher: [c.teacher.user.title, c.teacher.user.name].filter(Boolean).join(" "),
+            teacher: [c.teacher.user.title, c.teacher.user.name]
+              .filter(Boolean)
+              .join(" "),
             enrolled: mine.has(c.id),
           }))
           .sort(
             (a, b) =>
-              Number(b.grade === learner.gradeLevel) - Number(a.grade === learner.gradeLevel) ||
+              Number(b.grade === learner.gradeLevel) -
+                Number(a.grade === learner.gradeLevel) ||
               a.grade - b.grade ||
               a.subject.localeCompare(b.subject) ||
               a.section.localeCompare(b.section),
@@ -568,17 +955,35 @@ export const advisoryRouter = createTRPCRouter({
 
   /** Puts an advisee in a subject class, or takes them out (kept as dropped). */
   setLearnerClass: teacherProcedure
-    .input(z.object({ studentId: z.string(), sectionId: z.string(), enrolled: z.boolean() }))
+    .input(
+      z.object({
+        studentId: z.string(),
+        sectionId: z.string(),
+        enrolled: z.boolean(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const [learner, cls] = await Promise.all([
-        ctx.db.studentProfile.findFirst({ where: { id: input.studentId, sectionId: room.id }, select: { id: true } }),
-        ctx.db.section.findFirst({ where: { id: input.sectionId, schoolId: room.schoolId }, select: { id: true } }),
+        ctx.db.studentProfile.findFirst({
+          where: { id: input.studentId, sectionId: room.id },
+          select: { id: true },
+        }),
+        ctx.db.section.findFirst({
+          where: { id: input.sectionId, schoolId: room.schoolId },
+          select: { id: true },
+        }),
       ]);
-      if (!learner || !cls) throw new TRPCError({ code: "NOT_FOUND", message: "Learner or class not found." });
+      if (!learner || !cls)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner or class not found.",
+        });
       if (input.enrolled) {
         await ctx.db.enrollment.upsert({
-          where: { sectionId_studentId: { sectionId: cls.id, studentId: learner.id } },
+          where: {
+            sectionId_studentId: { sectionId: cls.id, studentId: learner.id },
+          },
           create: { sectionId: cls.id, studentId: learner.id },
           update: { status: "ACTIVE", droppedAt: null },
         });
@@ -592,15 +997,21 @@ export const advisoryRouter = createTRPCRouter({
     }),
 
   /** An advisee's SF1/SF10 details. */
-  learnerInfo: teacherProcedure.input(z.object({ studentId: z.string() })).query(async ({ ctx, input }) => {
-    const room = await myHomeroom(ctx.db, ctx.session.user.id);
-    const l = await ctx.db.studentProfile.findFirst({
-      where: { id: input.studentId, sectionId: room.id },
-      select: { info: true },
-    });
-    if (!l) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
-    return readInfo(l.info);
-  }),
+  learnerInfo: teacherProcedure
+    .input(z.object({ studentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const l = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { info: true },
+      });
+      if (!l)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      return readInfo(l.info);
+    }),
 
   /** Saves an advisee's SF1/SF10 details. */
   saveLearnerInfo: teacherProcedure
@@ -616,7 +1027,11 @@ export const advisoryRouter = createTRPCRouter({
         where: { id: input.studentId, sectionId: room.id },
         data: { info: clean },
       });
-      if (!updated.count) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
+      if (!updated.count)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
       return { ok: true };
     }),
 
@@ -626,15 +1041,33 @@ export const advisoryRouter = createTRPCRouter({
     const [school, learners, adviser, term] = await Promise.all([
       ctx.db.school.findUnique({
         where: { id: room.schoolId },
-        select: { name: true, depedId: true, region: true, division: true, district: true },
+        select: {
+          name: true,
+          depedId: true,
+          region: true,
+          division: true,
+          district: true,
+        },
       }),
       ctx.db.studentProfile.findMany({
         where: { sectionId: room.id, user: { isActive: true } },
         orderBy: { user: { name: "asc" } },
-        select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
+        select: {
+          id: true,
+          studentNumber: true,
+          sex: true,
+          info: true,
+          user: { select: { name: true } },
+        },
       }),
-      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
-      ctx.db.term.findFirst({ where: { isCurrent: true }, select: { schoolYear: true } }),
+      ctx.db.user.findUnique({
+        where: { id: ctx.session.user.id },
+        select: { name: true, title: true },
+      }),
+      ctx.db.term.findFirst({
+        where: { isCurrent: true },
+        select: { schoolYear: true },
+      }),
     ]);
     return {
       room,
@@ -643,59 +1076,110 @@ export const advisoryRouter = createTRPCRouter({
       adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
       learners: learners
         .map((l) => {
-          const f = recordName(readInfo(l.info), l.user.name ?? l.studentNumber);
-          return { id: l.id, lrn: l.studentNumber, name: f.name, key: f.sortKey, sex: l.sex, info: readInfo(l.info) };
+          const f = recordName(
+            readInfo(l.info),
+            l.user.name ?? l.studentNumber,
+          );
+          return {
+            id: l.id,
+            lrn: l.studentNumber,
+            name: f.name,
+            key: f.sortKey,
+            sex: l.sex,
+            info: readInfo(l.info),
+          };
         })
         .sort((a, b) => a.key.localeCompare(b.key)),
     };
   }),
 
   /** School Form 10 (Learner's Permanent Academic Record) of an advisee. */
-  sf10: teacherProcedure.input(z.object({ studentId: z.string() })).query(async ({ ctx, input }) => {
-    const room = await myHomeroom(ctx.db, ctx.session.user.id);
-    const l = await ctx.db.studentProfile.findFirst({
-      where: { id: input.studentId, sectionId: room.id },
-      select: { id: true, studentNumber: true, sex: true, info: true, user: { select: { name: true } } },
-    });
-    if (!l) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
-    const [school, adviser, card] = await Promise.all([
-      ctx.db.school.findUnique({
-        where: { id: room.schoolId },
-        select: { name: true, depedId: true, region: true, division: true, district: true, address: true },
-      }),
-      ctx.db.user.findUnique({ where: { id: ctx.session.user.id }, select: { name: true, title: true } }),
-      buildReportCard(ctx.db, l.id).catch(() => null),
-    ]);
-    return {
-      room,
-      school,
-      adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
-      learner: { id: l.id, lrn: l.studentNumber, name: l.user.name ?? l.studentNumber, sex: l.sex, info: readInfo(l.info) },
-      card,
-    };
-  }),
+  sf10: teacherProcedure
+    .input(z.object({ studentId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const l = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: {
+          id: true,
+          studentNumber: true,
+          sex: true,
+          info: true,
+          user: { select: { name: true } },
+        },
+      });
+      if (!l)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      const [school, adviser, card] = await Promise.all([
+        ctx.db.school.findUnique({
+          where: { id: room.schoolId },
+          select: {
+            name: true,
+            depedId: true,
+            region: true,
+            division: true,
+            district: true,
+            address: true,
+          },
+        }),
+        ctx.db.user.findUnique({
+          where: { id: ctx.session.user.id },
+          select: { name: true, title: true },
+        }),
+        buildReportCard(ctx.db, l.id).catch(() => null),
+      ]);
+      return {
+        room,
+        school,
+        adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
+        learner: {
+          id: l.id,
+          lrn: l.studentNumber,
+          name: l.user.name ?? l.studentNumber,
+          sex: l.sex,
+          info: readInfo(l.info),
+        },
+        card,
+      };
+    }),
 
   /** A learner's parent-portal code (made on first ask; "new" replaces it). */
   parentCode: teacherProcedure
-    .input(z.object({ studentId: z.string(), renew: z.boolean().default(false) }))
+    .input(
+      z.object({ studentId: z.string(), renew: z.boolean().default(false) }),
+    )
     .mutation(async ({ ctx, input }) => {
       const room = await myHomeroom(ctx.db, ctx.session.user.id);
       const learner = await ctx.db.studentProfile.findFirst({
         where: { id: input.studentId, sectionId: room.id },
         select: { id: true, parentCode: true },
       });
-      if (!learner) throw new TRPCError({ code: "NOT_FOUND", message: "Learner not in your section." });
-      if (learner.parentCode && !input.renew) return { code: learner.parentCode };
+      if (!learner)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      if (learner.parentCode && !input.renew)
+        return { code: learner.parentCode };
       for (let i = 0; i < 5; i++) {
         const code = newParentCode();
         try {
-          await ctx.db.studentProfile.update({ where: { id: learner.id }, data: { parentCode: code } });
+          await ctx.db.studentProfile.update({
+            where: { id: learner.id },
+            data: { parentCode: code },
+          });
           return { code };
         } catch {
           // rare clash with another learner's code: try again
         }
       }
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Please try again." });
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Please try again.",
+      });
     }),
 
   /** Every learner's attendance QR in the adviser's section, for printing. */
@@ -718,13 +1202,19 @@ export const advisoryRouter = createTRPCRouter({
   myQr: studentProcedure.query(async ({ ctx }) => {
     const me = await ctx.db.studentProfile.findUnique({
       where: { id: ctx.studentId },
-      select: { studentNumber: true, user: { select: { name: true } }, section: { select: { name: true, gradeLevel: true } } },
+      select: {
+        studentNumber: true,
+        user: { select: { name: true } },
+        section: { select: { name: true, gradeLevel: true } },
+      },
     });
     return {
       code: studentQr(ctx.studentId),
       name: me?.user.name ?? "",
       lrn: me?.studentNumber ?? "",
-      section: me?.section ? `Grade ${me.section.gradeLevel} – ${me.section.name}` : null,
+      section: me?.section
+        ? `Grade ${me.section.gradeLevel} – ${me.section.name}`
+        : null,
     };
   }),
 });

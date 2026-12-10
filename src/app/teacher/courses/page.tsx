@@ -148,6 +148,12 @@ export default async function CoursesPage({
         action={
           <div className="flex flex-wrap gap-2">
             <Link
+              href="/teacher/assignments"
+              className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
+            >
+              📋 Assignments
+            </Link>
+            <Link
               href="/teacher/live"
               className="bg-navy hover:bg-navy-deep inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition"
             >
