@@ -190,6 +190,53 @@ async function assertStudentsOf(
 }
 
 export const adminRouter = createTRPCRouter({
+  /** The school's grade encoding schedule (Terms 1–3). */
+  encodingWindows: adminProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db.encodingWindow.findMany({
+      where: { schoolId: schoolOf(ctx.session.user) },
+      orderBy: { term: "asc" },
+    });
+    return rows.map((r) => ({
+      term: r.term,
+      opensAt: r.opensAt,
+      closesAt: r.closesAt,
+    }));
+  }),
+
+  /** Opens grade encoding for a term between two dates. */
+  setEncodingWindow: adminProcedure
+    .input(
+      z.object({
+        term: z.number().int().min(1).max(3),
+        opensAt: z.coerce.date(),
+        closesAt: z.coerce.date(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (input.closesAt <= input.opensAt)
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "The closing date must be after the opening date.",
+        });
+      const schoolId = schoolOf(ctx.session.user);
+      await ctx.db.encodingWindow.upsert({
+        where: { schoolId_term: { schoolId, term: input.term } },
+        create: { schoolId, ...input },
+        update: { opensAt: input.opensAt, closesAt: input.closesAt },
+      });
+      return { ok: true };
+    }),
+
+  /** Removes a term's schedule. */
+  clearEncodingWindow: adminProcedure
+    .input(z.object({ term: z.number().int().min(1).max(3) }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.encodingWindow.deleteMany({
+        where: { schoolId: schoolOf(ctx.session.user), term: input.term },
+      });
+      return { ok: true };
+    }),
+
   /** The admin's school: name, DepEd ID and the sign-up code. */
   school: adminProcedure.query(({ ctx }) =>
     ctx.db.school.findUniqueOrThrow({

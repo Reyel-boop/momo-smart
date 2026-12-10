@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { canEncode } from "~/server/lib/encoding-window";
 import { api } from "~/trpc/server";
 
 import { FillClass } from "../class-record";
@@ -30,6 +31,23 @@ export async function ClassRecordPanel({
     }),
     sheet ? api.grading.gradeSheet({ sectionId }) : null,
   ]);
+  const enc = await api.grading.encodingStatus({ sectionId });
+  const openTerms = [1, 2, 3].map((t) => canEncode(enc, t));
+  const locked = !canEncode(enc, r.singleTerm ? null : r.term);
+  const fmt = (d: Date) =>
+    d.toLocaleString("en-PH", {
+      timeZone: "Asia/Manila",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  const openNow = enc.terms.filter((t) => t.open && t.closesAt);
+  const notice = !enc.scheduled
+    ? null
+    : openNow.length > 0
+      ? `✏️ Encoding open: ${openNow.map((t) => `Term ${t.term} until ${fmt(t.closesAt!)}`).join(", ")}`
+      : "🔒 Grade encoding is closed. Your school admin sets when it opens.";
   return (
     <section className="border-line bg-surface shadow-card space-y-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -104,13 +122,33 @@ export async function ClassRecordPanel({
         </div>
       </div>
 
+      {notice && (
+        <p
+          className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${openNow.length > 0 ? "bg-emerald-50 text-emerald-900" : "bg-slate-100 text-slate-700"}`}
+        >
+          {notice}
+          {!sheet && locked && openNow.length > 0 && (
+            <span className="block font-normal">
+              This term is closed, so you can view it but not type.
+            </span>
+          )}
+        </p>
+      )}
+
       {r.learners.length === 0 && <FillClass sectionId={sectionId} />}
 
       {gs ? (
-        <GradeSheet sectionId={sectionId} s={gs} />
+        <GradeSheet
+          sectionId={sectionId}
+          s={gs}
+          openTerms={openTerms}
+          scheduled={enc.scheduled}
+        />
       ) : (
         <div className="overflow-x-auto text-[13px] text-slate-900">
-          <RecordSheet sectionId={sectionId} r={r} />
+          <fieldset disabled={locked} className="min-w-0">
+            <RecordSheet sectionId={sectionId} r={r} />
+          </fieldset>
         </div>
       )}
     </section>

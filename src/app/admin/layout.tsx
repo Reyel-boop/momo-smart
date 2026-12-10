@@ -29,6 +29,7 @@ const ITEMS: NavItem[] = [
   { label: "People", href: "/admin/people" },
   { label: "Sections", href: "/admin/sections" },
   { label: "Classes", href: "/admin/classes" },
+  { label: "Grade encoding", href: "/admin/encoding" },
   { label: "Settings", href: "/admin/settings" },
 ];
 
@@ -37,6 +38,7 @@ const ICONS: Record<string, React.ReactNode> = {
   People: <UsersIcon className="size-[18px]" />,
   Sections: <ListIcon className="size-[18px]" />,
   Classes: <CapIcon className="size-[18px]" />,
+  "Grade encoding": <ListIcon className="size-[18px]" />,
   Settings: <SettingsIcon className="size-[18px]" />,
   Schools: <SwitchIcon className="size-[18px]" />,
   Sponsors: <MegaphoneIcon className="size-[18px]" />,

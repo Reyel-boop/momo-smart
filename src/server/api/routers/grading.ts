@@ -26,6 +26,7 @@ import {
 import { autoCheckWaitingSubmissions } from "~/server/lib/unit-activity";
 import { GAMES, type GameId } from "~/lib/games/catalog";
 import { classRecord } from "~/server/lib/class-record";
+import { assertCanEncode, encodingStatus } from "~/server/lib/encoding-window";
 import {
   gradedGames,
   loadTyped,
@@ -925,6 +926,14 @@ export const gradingRouter = createTRPCRouter({
       };
     }),
 
+  /** Which terms this class may type grades for now (the admin's schedule). */
+  encodingStatus: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      return encodingStatus(ctx.db, input.sectionId);
+    }),
+
   /** The printable DepEd class record for one class and term. */
   classRecord: teacherProcedure
     .input(
@@ -971,6 +980,7 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      await assertCanEncode(ctx.db, input.sectionId, input.term);
       // Summative Tests are made on their first score: never twice.
       if (/^summative test \d$/i.test(input.title)) {
         const same = await ctx.db.manualItem.findFirst({
@@ -1002,10 +1012,15 @@ export const gradingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const item = await ctx.db.manualItem.findUnique({
         where: { id: input.itemId },
-        select: { sectionId: true, scores: { select: { score: true } } },
+        select: {
+          sectionId: true,
+          term: true,
+          scores: { select: { score: true } },
+        },
       });
       if (!item) throw new TRPCError({ code: "NOT_FOUND" });
       await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      await assertCanEncode(ctx.db, item.sectionId, item.term);
       const top = Math.max(0, ...item.scores.map((x) => x.score));
       if (top > input.maxPoints) {
         throw new TRPCError({
@@ -1025,10 +1040,11 @@ export const gradingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const item = await ctx.db.manualItem.findUnique({
         where: { id: input.itemId },
-        select: { sectionId: true },
+        select: { sectionId: true, term: true },
       });
       if (!item) return { ok: true };
       await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      await assertCanEncode(ctx.db, item.sectionId, item.term);
       await ctx.db.manualItem.delete({ where: { id: input.itemId } });
       return { ok: true };
     }),
@@ -1113,6 +1129,12 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const gradeTerm = /^grade:([123])$/.exec(input.columnId)?.[1];
+      await assertCanEncode(
+        ctx.db,
+        input.sectionId,
+        gradeTerm ? Number(gradeTerm) : null,
+      );
       if (
         input.columnId.startsWith("grade:") &&
         input.score !== null &&
@@ -1166,7 +1188,7 @@ export const gradingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const item = await ctx.db.manualItem.findUnique({
         where: { id: input.itemId },
-        select: { sectionId: true, maxPoints: true },
+        select: { sectionId: true, maxPoints: true, term: true },
       });
       if (!item)
         throw new TRPCError({
@@ -1174,6 +1196,7 @@ export const gradingRouter = createTRPCRouter({
           message: "That column was removed.",
         });
       await assertTeachesSection(ctx.db, ctx.session.user, item.sectionId);
+      await assertCanEncode(ctx.db, item.sectionId, item.term);
       if (input.score !== null && input.score > item.maxPoints) {
         throw new TRPCError({
           code: "BAD_REQUEST",

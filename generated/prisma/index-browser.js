@@ -973,6 +973,15 @@ exports.Prisma.ScoreOverrideScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.EncodingWindowScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  term: 'term',
+  opensAt: 'opensAt',
+  closesAt: 'closesAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1336,7 +1345,8 @@ exports.Prisma.ModelName = {
   ManualItem: 'ManualItem',
   ManualScore: 'ManualScore',
   ParentLink: 'ParentLink',
-  ScoreOverride: 'ScoreOverride'
+  ScoreOverride: 'ScoreOverride',
+  EncodingWindow: 'EncodingWindow'
 };
 
 /**

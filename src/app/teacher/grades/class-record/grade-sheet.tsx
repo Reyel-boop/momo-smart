@@ -22,7 +22,18 @@ function finalOf(l: Learner) {
  * them from the class record; type over any grade (60–100) and it saves on
  * its own. Clear a box to go back to Momo's grade.
  */
-export function GradeSheet({ sectionId, s }: { sectionId: string; s: Sheet }) {
+export function GradeSheet({
+  sectionId,
+  s,
+  openTerms,
+  scheduled,
+}: {
+  sectionId: string;
+  s: Sheet;
+  /** Terms 1–3 the admin's schedule lets the teacher type now. */
+  openTerms: boolean[];
+  scheduled: boolean;
+}) {
   const router = useRouter();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(0);
@@ -49,6 +60,10 @@ export function GradeSheet({ sectionId, s }: { sectionId: string; s: Sheet }) {
     ? Math.round((inNow.reduce((a, b) => a + b, 0) / inNow.length) * 10) / 10
     : null;
   const failing = inNow.filter((g) => g < 75).length;
+
+  // One-term subjects (TLE) are open while any term is open.
+  const open = (t: number) =>
+    s.singleTerm ? openTerms.some(Boolean) : (openTerms[t - 1] ?? true);
 
   const commit = (l: Learner, t: number) => {
     const key = `${l.id}:${t}`;
@@ -104,6 +119,7 @@ export function GradeSheet({ sectionId, s }: { sectionId: string; s: Sheet }) {
               <td key={t} className={`${cell} text-center`}>
                 <input
                   inputMode="numeric"
+                  disabled={!open(t)}
                   value={value}
                   data-cell={key}
                   aria-label={`Term ${t} grade, ${l.name}`}
@@ -136,7 +152,7 @@ export function GradeSheet({ sectionId, s }: { sectionId: string; s: Sheet }) {
                     low
                       ? "border-rose-400 text-rose-700"
                       : "border-slate-300 text-emerald-700"
-                  } ${g?.typed ? "bg-amber-50" : "bg-white"}`}
+                  } ${g?.typed ? "bg-amber-50" : "bg-white"} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
                 />
               </td>
             );
@@ -240,10 +256,19 @@ export function GradeSheet({ sectionId, s }: { sectionId: string; s: Sheet }) {
               {terms.map((t) => (
                 <th key={t} className={`${cell} whitespace-nowrap`}>
                   {s.singleTerm ? "Grade" : `Term ${t}`}
-                  {!s.singleTerm && t === now && (
-                    <span className="ml-1 rounded bg-emerald-100 px-1.5 text-[10px] text-emerald-800">
-                      Now
+                  {scheduled ? (
+                    <span
+                      className={`ml-1 rounded px-1.5 text-[10px] ${open(t) ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}
+                    >
+                      {open(t) ? "Open" : "Closed"}
                     </span>
+                  ) : (
+                    !s.singleTerm &&
+                    t === now && (
+                      <span className="ml-1 rounded bg-emerald-100 px-1.5 text-[10px] text-emerald-800">
+                        Now
+                      </span>
+                    )
                   )}
                 </th>
               ))}

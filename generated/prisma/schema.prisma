@@ -198,11 +198,12 @@ model School {
   joinCode  String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
   createdAt DateTime @default(now())
 
-  users          User[]
-  homerooms      Homeroom[]
-  sections       Section[]
-  announcements  Announcement[]
-  calendarEvents CalendarEvent[]
+  users           User[]
+  homerooms       Homeroom[]
+  sections        Section[]
+  announcements   Announcement[]
+  calendarEvents  CalendarEvent[]
+  encodingWindows EncodingWindow[]
 }
 
 /// A section (homeroom) students belong to, as on School Form 1 — e.g.
@@ -1853,4 +1854,20 @@ model ScoreOverride {
 
   @@unique([sectionId, studentId, columnId])
   @@index([studentId])
+}
+
+/// When teachers may type grades for a term, set by the school admin. With
+/// no window set for the school, teachers may type grades anytime.
+model EncodingWindow {
+  id        String   @id @default(cuid())
+  schoolId  String
+  /// Term 1–3.
+  term      Int
+  opensAt   DateTime
+  closesAt  DateTime
+  updatedAt DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, term])
 }

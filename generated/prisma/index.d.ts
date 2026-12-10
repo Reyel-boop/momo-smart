@@ -434,6 +434,12 @@ export type ParentLink = $Result.DefaultSelection<Prisma.$ParentLinkPayload>
  * Momo's back.
  */
 export type ScoreOverride = $Result.DefaultSelection<Prisma.$ScoreOverridePayload>
+/**
+ * Model EncodingWindow
+ * When teachers may type grades for a term, set by the school admin. With
+ * no window set for the school, teachers may type grades anytime.
+ */
+export type EncodingWindow = $Result.DefaultSelection<Prisma.$EncodingWindowPayload>
 
 /**
  * Enums
@@ -1846,6 +1852,16 @@ export class PrismaClient<
     * ```
     */
   get scoreOverride(): Prisma.ScoreOverrideDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.encodingWindow`: Exposes CRUD operations for the **EncodingWindow** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EncodingWindows
+    * const encodingWindows = await prisma.encodingWindow.findMany()
+    * ```
+    */
+  get encodingWindow(): Prisma.EncodingWindowDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2366,7 +2382,8 @@ export namespace Prisma {
     ManualItem: 'ManualItem',
     ManualScore: 'ManualScore',
     ParentLink: 'ParentLink',
-    ScoreOverride: 'ScoreOverride'
+    ScoreOverride: 'ScoreOverride',
+    EncodingWindow: 'EncodingWindow'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2385,7 +2402,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "account" | "session" | "verificationToken" | "studentProfile" | "school" | "homeroom" | "teacherProfile" | "guardian" | "guardianLink" | "accommodation" | "department" | "term" | "course" | "section" | "sectionMeeting" | "enrollment" | "gradeSnapshot" | "unit" | "lesson" | "lessonSection" | "lessonMarker" | "lessonResource" | "sectionPacing" | "lessonProgress" | "lessonNote" | "fileObject" | "gradeCategory" | "assignment" | "rubric" | "rubricCriterion" | "rubricLevel" | "submission" | "submissionAttachment" | "grade" | "rubricScore" | "assessment" | "question" | "questionOption" | "assessmentAttempt" | "questionResponse" | "responseAttachment" | "proctorEvent" | "attendanceSession" | "attendanceRecord" | "alert" | "interventionAction" | "peerTutorAssignment" | "announcement" | "announcementRead" | "conversation" | "conversationParticipant" | "message" | "notification" | "calendarEvent" | "officeHour" | "officeHourBooking" | "waitlistEntry" | "liveGame" | "livePlayer" | "liveAnswer" | "gameProgress" | "raceTeam" | "raceMember" | "raceSession" | "questAnswer" | "natTest" | "natQuestion" | "natOption" | "natAttempt" | "natResponse" | "sponsorCard" | "sponsorStat" | "sponsorSetting" | "dailyAttendance" | "smsGateway" | "manualItem" | "manualScore" | "parentLink" | "scoreOverride"
+      modelProps: "user" | "account" | "session" | "verificationToken" | "studentProfile" | "school" | "homeroom" | "teacherProfile" | "guardian" | "guardianLink" | "accommodation" | "department" | "term" | "course" | "section" | "sectionMeeting" | "enrollment" | "gradeSnapshot" | "unit" | "lesson" | "lessonSection" | "lessonMarker" | "lessonResource" | "sectionPacing" | "lessonProgress" | "lessonNote" | "fileObject" | "gradeCategory" | "assignment" | "rubric" | "rubricCriterion" | "rubricLevel" | "submission" | "submissionAttachment" | "grade" | "rubricScore" | "assessment" | "question" | "questionOption" | "assessmentAttempt" | "questionResponse" | "responseAttachment" | "proctorEvent" | "attendanceSession" | "attendanceRecord" | "alert" | "interventionAction" | "peerTutorAssignment" | "announcement" | "announcementRead" | "conversation" | "conversationParticipant" | "message" | "notification" | "calendarEvent" | "officeHour" | "officeHourBooking" | "waitlistEntry" | "liveGame" | "livePlayer" | "liveAnswer" | "gameProgress" | "raceTeam" | "raceMember" | "raceSession" | "questAnswer" | "natTest" | "natQuestion" | "natOption" | "natAttempt" | "natResponse" | "sponsorCard" | "sponsorStat" | "sponsorSetting" | "dailyAttendance" | "smsGateway" | "manualItem" | "manualScore" | "parentLink" | "scoreOverride" | "encodingWindow"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8309,6 +8326,80 @@ export namespace Prisma {
           }
         }
       }
+      EncodingWindow: {
+        payload: Prisma.$EncodingWindowPayload<ExtArgs>
+        fields: Prisma.EncodingWindowFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EncodingWindowFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EncodingWindowFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          findFirst: {
+            args: Prisma.EncodingWindowFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EncodingWindowFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          findMany: {
+            args: Prisma.EncodingWindowFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>[]
+          }
+          create: {
+            args: Prisma.EncodingWindowCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          createMany: {
+            args: Prisma.EncodingWindowCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EncodingWindowCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>[]
+          }
+          delete: {
+            args: Prisma.EncodingWindowDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          update: {
+            args: Prisma.EncodingWindowUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          deleteMany: {
+            args: Prisma.EncodingWindowDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EncodingWindowUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EncodingWindowUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>[]
+          }
+          upsert: {
+            args: Prisma.EncodingWindowUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EncodingWindowPayload>
+          }
+          aggregate: {
+            args: Prisma.EncodingWindowAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEncodingWindow>
+          }
+          groupBy: {
+            args: Prisma.EncodingWindowGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EncodingWindowGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EncodingWindowCountArgs<ExtArgs>
+            result: $Utils.Optional<EncodingWindowCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8485,6 +8576,7 @@ export namespace Prisma {
     manualScore?: ManualScoreOmit
     parentLink?: ParentLinkOmit
     scoreOverride?: ScoreOverrideOmit
+    encodingWindow?: EncodingWindowOmit
   }
 
   /* Types for Logging */
@@ -8938,6 +9030,7 @@ export namespace Prisma {
     sections: number
     announcements: number
     calendarEvents: number
+    encodingWindows: number
   }
 
   export type SchoolCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8946,6 +9039,7 @@ export namespace Prisma {
     sections?: boolean | SchoolCountOutputTypeCountSectionsArgs
     announcements?: boolean | SchoolCountOutputTypeCountAnnouncementsArgs
     calendarEvents?: boolean | SchoolCountOutputTypeCountCalendarEventsArgs
+    encodingWindows?: boolean | SchoolCountOutputTypeCountEncodingWindowsArgs
   }
 
   // Custom InputTypes
@@ -8992,6 +9086,13 @@ export namespace Prisma {
    */
   export type SchoolCountOutputTypeCountCalendarEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CalendarEventWhereInput
+  }
+
+  /**
+   * SchoolCountOutputType without action
+   */
+  export type SchoolCountOutputTypeCountEncodingWindowsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EncodingWindowWhereInput
   }
 
 
@@ -17483,6 +17584,7 @@ export namespace Prisma {
     sections?: boolean | School$sectionsArgs<ExtArgs>
     announcements?: boolean | School$announcementsArgs<ExtArgs>
     calendarEvents?: boolean | School$calendarEventsArgs<ExtArgs>
+    encodingWindows?: boolean | School$encodingWindowsArgs<ExtArgs>
     _count?: boolean | SchoolCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["school"]>
 
@@ -17529,6 +17631,7 @@ export namespace Prisma {
     sections?: boolean | School$sectionsArgs<ExtArgs>
     announcements?: boolean | School$announcementsArgs<ExtArgs>
     calendarEvents?: boolean | School$calendarEventsArgs<ExtArgs>
+    encodingWindows?: boolean | School$encodingWindowsArgs<ExtArgs>
     _count?: boolean | SchoolCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type SchoolIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -17542,6 +17645,7 @@ export namespace Prisma {
       sections: Prisma.$SectionPayload<ExtArgs>[]
       announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
       calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
+      encodingWindows: Prisma.$EncodingWindowPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17961,6 +18065,7 @@ export namespace Prisma {
     sections<T extends School$sectionsArgs<ExtArgs> = {}>(args?: Subset<T, School$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     announcements<T extends School$announcementsArgs<ExtArgs> = {}>(args?: Subset<T, School$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     calendarEvents<T extends School$calendarEventsArgs<ExtArgs> = {}>(args?: Subset<T, School$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    encodingWindows<T extends School$encodingWindowsArgs<ExtArgs> = {}>(args?: Subset<T, School$encodingWindowsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -18504,6 +18609,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CalendarEventScalarFieldEnum | CalendarEventScalarFieldEnum[]
+  }
+
+  /**
+   * School.encodingWindows
+   */
+  export type School$encodingWindowsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    where?: EncodingWindowWhereInput
+    orderBy?: EncodingWindowOrderByWithRelationInput | EncodingWindowOrderByWithRelationInput[]
+    cursor?: EncodingWindowWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EncodingWindowScalarFieldEnum | EncodingWindowScalarFieldEnum[]
   }
 
   /**
@@ -103826,6 +103955,1114 @@ export namespace Prisma {
 
 
   /**
+   * Model EncodingWindow
+   */
+
+  export type AggregateEncodingWindow = {
+    _count: EncodingWindowCountAggregateOutputType | null
+    _avg: EncodingWindowAvgAggregateOutputType | null
+    _sum: EncodingWindowSumAggregateOutputType | null
+    _min: EncodingWindowMinAggregateOutputType | null
+    _max: EncodingWindowMaxAggregateOutputType | null
+  }
+
+  export type EncodingWindowAvgAggregateOutputType = {
+    term: number | null
+  }
+
+  export type EncodingWindowSumAggregateOutputType = {
+    term: number | null
+  }
+
+  export type EncodingWindowMinAggregateOutputType = {
+    id: string | null
+    schoolId: string | null
+    term: number | null
+    opensAt: Date | null
+    closesAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EncodingWindowMaxAggregateOutputType = {
+    id: string | null
+    schoolId: string | null
+    term: number | null
+    opensAt: Date | null
+    closesAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EncodingWindowCountAggregateOutputType = {
+    id: number
+    schoolId: number
+    term: number
+    opensAt: number
+    closesAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EncodingWindowAvgAggregateInputType = {
+    term?: true
+  }
+
+  export type EncodingWindowSumAggregateInputType = {
+    term?: true
+  }
+
+  export type EncodingWindowMinAggregateInputType = {
+    id?: true
+    schoolId?: true
+    term?: true
+    opensAt?: true
+    closesAt?: true
+    updatedAt?: true
+  }
+
+  export type EncodingWindowMaxAggregateInputType = {
+    id?: true
+    schoolId?: true
+    term?: true
+    opensAt?: true
+    closesAt?: true
+    updatedAt?: true
+  }
+
+  export type EncodingWindowCountAggregateInputType = {
+    id?: true
+    schoolId?: true
+    term?: true
+    opensAt?: true
+    closesAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EncodingWindowAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EncodingWindow to aggregate.
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EncodingWindows to fetch.
+     */
+    orderBy?: EncodingWindowOrderByWithRelationInput | EncodingWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EncodingWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EncodingWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EncodingWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EncodingWindows
+    **/
+    _count?: true | EncodingWindowCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EncodingWindowAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EncodingWindowSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EncodingWindowMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EncodingWindowMaxAggregateInputType
+  }
+
+  export type GetEncodingWindowAggregateType<T extends EncodingWindowAggregateArgs> = {
+        [P in keyof T & keyof AggregateEncodingWindow]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEncodingWindow[P]>
+      : GetScalarType<T[P], AggregateEncodingWindow[P]>
+  }
+
+
+
+
+  export type EncodingWindowGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EncodingWindowWhereInput
+    orderBy?: EncodingWindowOrderByWithAggregationInput | EncodingWindowOrderByWithAggregationInput[]
+    by: EncodingWindowScalarFieldEnum[] | EncodingWindowScalarFieldEnum
+    having?: EncodingWindowScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EncodingWindowCountAggregateInputType | true
+    _avg?: EncodingWindowAvgAggregateInputType
+    _sum?: EncodingWindowSumAggregateInputType
+    _min?: EncodingWindowMinAggregateInputType
+    _max?: EncodingWindowMaxAggregateInputType
+  }
+
+  export type EncodingWindowGroupByOutputType = {
+    id: string
+    schoolId: string
+    term: number
+    opensAt: Date
+    closesAt: Date
+    updatedAt: Date
+    _count: EncodingWindowCountAggregateOutputType | null
+    _avg: EncodingWindowAvgAggregateOutputType | null
+    _sum: EncodingWindowSumAggregateOutputType | null
+    _min: EncodingWindowMinAggregateOutputType | null
+    _max: EncodingWindowMaxAggregateOutputType | null
+  }
+
+  type GetEncodingWindowGroupByPayload<T extends EncodingWindowGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EncodingWindowGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EncodingWindowGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EncodingWindowGroupByOutputType[P]>
+            : GetScalarType<T[P], EncodingWindowGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EncodingWindowSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    schoolId?: boolean
+    term?: boolean
+    opensAt?: boolean
+    closesAt?: boolean
+    updatedAt?: boolean
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["encodingWindow"]>
+
+  export type EncodingWindowSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    schoolId?: boolean
+    term?: boolean
+    opensAt?: boolean
+    closesAt?: boolean
+    updatedAt?: boolean
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["encodingWindow"]>
+
+  export type EncodingWindowSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    schoolId?: boolean
+    term?: boolean
+    opensAt?: boolean
+    closesAt?: boolean
+    updatedAt?: boolean
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["encodingWindow"]>
+
+  export type EncodingWindowSelectScalar = {
+    id?: boolean
+    schoolId?: boolean
+    term?: boolean
+    opensAt?: boolean
+    closesAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EncodingWindowOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "schoolId" | "term" | "opensAt" | "closesAt" | "updatedAt", ExtArgs["result"]["encodingWindow"]>
+  export type EncodingWindowInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }
+  export type EncodingWindowIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }
+  export type EncodingWindowIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    school?: boolean | SchoolDefaultArgs<ExtArgs>
+  }
+
+  export type $EncodingWindowPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EncodingWindow"
+    objects: {
+      school: Prisma.$SchoolPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      schoolId: string
+      /**
+       * Term 1–3.
+       */
+      term: number
+      opensAt: Date
+      closesAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["encodingWindow"]>
+    composites: {}
+  }
+
+  type EncodingWindowGetPayload<S extends boolean | null | undefined | EncodingWindowDefaultArgs> = $Result.GetResult<Prisma.$EncodingWindowPayload, S>
+
+  type EncodingWindowCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EncodingWindowFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EncodingWindowCountAggregateInputType | true
+    }
+
+  export interface EncodingWindowDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EncodingWindow'], meta: { name: 'EncodingWindow' } }
+    /**
+     * Find zero or one EncodingWindow that matches the filter.
+     * @param {EncodingWindowFindUniqueArgs} args - Arguments to find a EncodingWindow
+     * @example
+     * // Get one EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EncodingWindowFindUniqueArgs>(args: SelectSubset<T, EncodingWindowFindUniqueArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EncodingWindow that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EncodingWindowFindUniqueOrThrowArgs} args - Arguments to find a EncodingWindow
+     * @example
+     * // Get one EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EncodingWindowFindUniqueOrThrowArgs>(args: SelectSubset<T, EncodingWindowFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EncodingWindow that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowFindFirstArgs} args - Arguments to find a EncodingWindow
+     * @example
+     * // Get one EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EncodingWindowFindFirstArgs>(args?: SelectSubset<T, EncodingWindowFindFirstArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EncodingWindow that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowFindFirstOrThrowArgs} args - Arguments to find a EncodingWindow
+     * @example
+     * // Get one EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EncodingWindowFindFirstOrThrowArgs>(args?: SelectSubset<T, EncodingWindowFindFirstOrThrowArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EncodingWindows that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EncodingWindows
+     * const encodingWindows = await prisma.encodingWindow.findMany()
+     * 
+     * // Get first 10 EncodingWindows
+     * const encodingWindows = await prisma.encodingWindow.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const encodingWindowWithIdOnly = await prisma.encodingWindow.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EncodingWindowFindManyArgs>(args?: SelectSubset<T, EncodingWindowFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EncodingWindow.
+     * @param {EncodingWindowCreateArgs} args - Arguments to create a EncodingWindow.
+     * @example
+     * // Create one EncodingWindow
+     * const EncodingWindow = await prisma.encodingWindow.create({
+     *   data: {
+     *     // ... data to create a EncodingWindow
+     *   }
+     * })
+     * 
+     */
+    create<T extends EncodingWindowCreateArgs>(args: SelectSubset<T, EncodingWindowCreateArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EncodingWindows.
+     * @param {EncodingWindowCreateManyArgs} args - Arguments to create many EncodingWindows.
+     * @example
+     * // Create many EncodingWindows
+     * const encodingWindow = await prisma.encodingWindow.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EncodingWindowCreateManyArgs>(args?: SelectSubset<T, EncodingWindowCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EncodingWindows and returns the data saved in the database.
+     * @param {EncodingWindowCreateManyAndReturnArgs} args - Arguments to create many EncodingWindows.
+     * @example
+     * // Create many EncodingWindows
+     * const encodingWindow = await prisma.encodingWindow.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EncodingWindows and only return the `id`
+     * const encodingWindowWithIdOnly = await prisma.encodingWindow.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EncodingWindowCreateManyAndReturnArgs>(args?: SelectSubset<T, EncodingWindowCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EncodingWindow.
+     * @param {EncodingWindowDeleteArgs} args - Arguments to delete one EncodingWindow.
+     * @example
+     * // Delete one EncodingWindow
+     * const EncodingWindow = await prisma.encodingWindow.delete({
+     *   where: {
+     *     // ... filter to delete one EncodingWindow
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EncodingWindowDeleteArgs>(args: SelectSubset<T, EncodingWindowDeleteArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EncodingWindow.
+     * @param {EncodingWindowUpdateArgs} args - Arguments to update one EncodingWindow.
+     * @example
+     * // Update one EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EncodingWindowUpdateArgs>(args: SelectSubset<T, EncodingWindowUpdateArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EncodingWindows.
+     * @param {EncodingWindowDeleteManyArgs} args - Arguments to filter EncodingWindows to delete.
+     * @example
+     * // Delete a few EncodingWindows
+     * const { count } = await prisma.encodingWindow.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EncodingWindowDeleteManyArgs>(args?: SelectSubset<T, EncodingWindowDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EncodingWindows.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EncodingWindows
+     * const encodingWindow = await prisma.encodingWindow.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EncodingWindowUpdateManyArgs>(args: SelectSubset<T, EncodingWindowUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EncodingWindows and returns the data updated in the database.
+     * @param {EncodingWindowUpdateManyAndReturnArgs} args - Arguments to update many EncodingWindows.
+     * @example
+     * // Update many EncodingWindows
+     * const encodingWindow = await prisma.encodingWindow.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EncodingWindows and only return the `id`
+     * const encodingWindowWithIdOnly = await prisma.encodingWindow.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EncodingWindowUpdateManyAndReturnArgs>(args: SelectSubset<T, EncodingWindowUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EncodingWindow.
+     * @param {EncodingWindowUpsertArgs} args - Arguments to update or create a EncodingWindow.
+     * @example
+     * // Update or create a EncodingWindow
+     * const encodingWindow = await prisma.encodingWindow.upsert({
+     *   create: {
+     *     // ... data to create a EncodingWindow
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EncodingWindow we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EncodingWindowUpsertArgs>(args: SelectSubset<T, EncodingWindowUpsertArgs<ExtArgs>>): Prisma__EncodingWindowClient<$Result.GetResult<Prisma.$EncodingWindowPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EncodingWindows.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowCountArgs} args - Arguments to filter EncodingWindows to count.
+     * @example
+     * // Count the number of EncodingWindows
+     * const count = await prisma.encodingWindow.count({
+     *   where: {
+     *     // ... the filter for the EncodingWindows we want to count
+     *   }
+     * })
+    **/
+    count<T extends EncodingWindowCountArgs>(
+      args?: Subset<T, EncodingWindowCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EncodingWindowCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EncodingWindow.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EncodingWindowAggregateArgs>(args: Subset<T, EncodingWindowAggregateArgs>): Prisma.PrismaPromise<GetEncodingWindowAggregateType<T>>
+
+    /**
+     * Group by EncodingWindow.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EncodingWindowGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EncodingWindowGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EncodingWindowGroupByArgs['orderBy'] }
+        : { orderBy?: EncodingWindowGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EncodingWindowGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEncodingWindowGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EncodingWindow model
+   */
+  readonly fields: EncodingWindowFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EncodingWindow.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EncodingWindowClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    school<T extends SchoolDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SchoolDefaultArgs<ExtArgs>>): Prisma__SchoolClient<$Result.GetResult<Prisma.$SchoolPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EncodingWindow model
+   */
+  interface EncodingWindowFieldRefs {
+    readonly id: FieldRef<"EncodingWindow", 'String'>
+    readonly schoolId: FieldRef<"EncodingWindow", 'String'>
+    readonly term: FieldRef<"EncodingWindow", 'Int'>
+    readonly opensAt: FieldRef<"EncodingWindow", 'DateTime'>
+    readonly closesAt: FieldRef<"EncodingWindow", 'DateTime'>
+    readonly updatedAt: FieldRef<"EncodingWindow", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EncodingWindow findUnique
+   */
+  export type EncodingWindowFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter, which EncodingWindow to fetch.
+     */
+    where: EncodingWindowWhereUniqueInput
+  }
+
+  /**
+   * EncodingWindow findUniqueOrThrow
+   */
+  export type EncodingWindowFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter, which EncodingWindow to fetch.
+     */
+    where: EncodingWindowWhereUniqueInput
+  }
+
+  /**
+   * EncodingWindow findFirst
+   */
+  export type EncodingWindowFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter, which EncodingWindow to fetch.
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EncodingWindows to fetch.
+     */
+    orderBy?: EncodingWindowOrderByWithRelationInput | EncodingWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EncodingWindows.
+     */
+    cursor?: EncodingWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EncodingWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EncodingWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EncodingWindows.
+     */
+    distinct?: EncodingWindowScalarFieldEnum | EncodingWindowScalarFieldEnum[]
+  }
+
+  /**
+   * EncodingWindow findFirstOrThrow
+   */
+  export type EncodingWindowFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter, which EncodingWindow to fetch.
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EncodingWindows to fetch.
+     */
+    orderBy?: EncodingWindowOrderByWithRelationInput | EncodingWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EncodingWindows.
+     */
+    cursor?: EncodingWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EncodingWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EncodingWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EncodingWindows.
+     */
+    distinct?: EncodingWindowScalarFieldEnum | EncodingWindowScalarFieldEnum[]
+  }
+
+  /**
+   * EncodingWindow findMany
+   */
+  export type EncodingWindowFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter, which EncodingWindows to fetch.
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EncodingWindows to fetch.
+     */
+    orderBy?: EncodingWindowOrderByWithRelationInput | EncodingWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EncodingWindows.
+     */
+    cursor?: EncodingWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EncodingWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EncodingWindows.
+     */
+    skip?: number
+    distinct?: EncodingWindowScalarFieldEnum | EncodingWindowScalarFieldEnum[]
+  }
+
+  /**
+   * EncodingWindow create
+   */
+  export type EncodingWindowCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EncodingWindow.
+     */
+    data: XOR<EncodingWindowCreateInput, EncodingWindowUncheckedCreateInput>
+  }
+
+  /**
+   * EncodingWindow createMany
+   */
+  export type EncodingWindowCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EncodingWindows.
+     */
+    data: EncodingWindowCreateManyInput | EncodingWindowCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EncodingWindow createManyAndReturn
+   */
+  export type EncodingWindowCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * The data used to create many EncodingWindows.
+     */
+    data: EncodingWindowCreateManyInput | EncodingWindowCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EncodingWindow update
+   */
+  export type EncodingWindowUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EncodingWindow.
+     */
+    data: XOR<EncodingWindowUpdateInput, EncodingWindowUncheckedUpdateInput>
+    /**
+     * Choose, which EncodingWindow to update.
+     */
+    where: EncodingWindowWhereUniqueInput
+  }
+
+  /**
+   * EncodingWindow updateMany
+   */
+  export type EncodingWindowUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EncodingWindows.
+     */
+    data: XOR<EncodingWindowUpdateManyMutationInput, EncodingWindowUncheckedUpdateManyInput>
+    /**
+     * Filter which EncodingWindows to update
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * Limit how many EncodingWindows to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EncodingWindow updateManyAndReturn
+   */
+  export type EncodingWindowUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * The data used to update EncodingWindows.
+     */
+    data: XOR<EncodingWindowUpdateManyMutationInput, EncodingWindowUncheckedUpdateManyInput>
+    /**
+     * Filter which EncodingWindows to update
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * Limit how many EncodingWindows to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EncodingWindow upsert
+   */
+  export type EncodingWindowUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EncodingWindow to update in case it exists.
+     */
+    where: EncodingWindowWhereUniqueInput
+    /**
+     * In case the EncodingWindow found by the `where` argument doesn't exist, create a new EncodingWindow with this data.
+     */
+    create: XOR<EncodingWindowCreateInput, EncodingWindowUncheckedCreateInput>
+    /**
+     * In case the EncodingWindow was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EncodingWindowUpdateInput, EncodingWindowUncheckedUpdateInput>
+  }
+
+  /**
+   * EncodingWindow delete
+   */
+  export type EncodingWindowDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+    /**
+     * Filter which EncodingWindow to delete.
+     */
+    where: EncodingWindowWhereUniqueInput
+  }
+
+  /**
+   * EncodingWindow deleteMany
+   */
+  export type EncodingWindowDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EncodingWindows to delete
+     */
+    where?: EncodingWindowWhereInput
+    /**
+     * Limit how many EncodingWindows to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EncodingWindow without action
+   */
+  export type EncodingWindowDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EncodingWindow
+     */
+    select?: EncodingWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EncodingWindow
+     */
+    omit?: EncodingWindowOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EncodingWindowInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -104929,6 +106166,18 @@ export namespace Prisma {
   };
 
   export type ScoreOverrideScalarFieldEnum = (typeof ScoreOverrideScalarFieldEnum)[keyof typeof ScoreOverrideScalarFieldEnum]
+
+
+  export const EncodingWindowScalarFieldEnum: {
+    id: 'id',
+    schoolId: 'schoolId',
+    term: 'term',
+    opensAt: 'opensAt',
+    closesAt: 'closesAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EncodingWindowScalarFieldEnum = (typeof EncodingWindowScalarFieldEnum)[keyof typeof EncodingWindowScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -106065,6 +107314,7 @@ export namespace Prisma {
     sections?: SectionListRelationFilter
     announcements?: AnnouncementListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
+    encodingWindows?: EncodingWindowListRelationFilter
   }
 
   export type SchoolOrderByWithRelationInput = {
@@ -106082,6 +107332,7 @@ export namespace Prisma {
     sections?: SectionOrderByRelationAggregateInput
     announcements?: AnnouncementOrderByRelationAggregateInput
     calendarEvents?: CalendarEventOrderByRelationAggregateInput
+    encodingWindows?: EncodingWindowOrderByRelationAggregateInput
   }
 
   export type SchoolWhereUniqueInput = Prisma.AtLeast<{
@@ -106102,6 +107353,7 @@ export namespace Prisma {
     sections?: SectionListRelationFilter
     announcements?: AnnouncementListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
+    encodingWindows?: EncodingWindowListRelationFilter
   }, "id" | "name" | "joinCode">
 
   export type SchoolOrderByWithAggregationInput = {
@@ -111613,6 +112865,69 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"ScoreOverride"> | Date | string
   }
 
+  export type EncodingWindowWhereInput = {
+    AND?: EncodingWindowWhereInput | EncodingWindowWhereInput[]
+    OR?: EncodingWindowWhereInput[]
+    NOT?: EncodingWindowWhereInput | EncodingWindowWhereInput[]
+    id?: StringFilter<"EncodingWindow"> | string
+    schoolId?: StringFilter<"EncodingWindow"> | string
+    term?: IntFilter<"EncodingWindow"> | number
+    opensAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    closesAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    updatedAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    school?: XOR<SchoolScalarRelationFilter, SchoolWhereInput>
+  }
+
+  export type EncodingWindowOrderByWithRelationInput = {
+    id?: SortOrder
+    schoolId?: SortOrder
+    term?: SortOrder
+    opensAt?: SortOrder
+    closesAt?: SortOrder
+    updatedAt?: SortOrder
+    school?: SchoolOrderByWithRelationInput
+  }
+
+  export type EncodingWindowWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    schoolId_term?: EncodingWindowSchoolIdTermCompoundUniqueInput
+    AND?: EncodingWindowWhereInput | EncodingWindowWhereInput[]
+    OR?: EncodingWindowWhereInput[]
+    NOT?: EncodingWindowWhereInput | EncodingWindowWhereInput[]
+    schoolId?: StringFilter<"EncodingWindow"> | string
+    term?: IntFilter<"EncodingWindow"> | number
+    opensAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    closesAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    updatedAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    school?: XOR<SchoolScalarRelationFilter, SchoolWhereInput>
+  }, "id" | "schoolId_term">
+
+  export type EncodingWindowOrderByWithAggregationInput = {
+    id?: SortOrder
+    schoolId?: SortOrder
+    term?: SortOrder
+    opensAt?: SortOrder
+    closesAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EncodingWindowCountOrderByAggregateInput
+    _avg?: EncodingWindowAvgOrderByAggregateInput
+    _max?: EncodingWindowMaxOrderByAggregateInput
+    _min?: EncodingWindowMinOrderByAggregateInput
+    _sum?: EncodingWindowSumOrderByAggregateInput
+  }
+
+  export type EncodingWindowScalarWhereWithAggregatesInput = {
+    AND?: EncodingWindowScalarWhereWithAggregatesInput | EncodingWindowScalarWhereWithAggregatesInput[]
+    OR?: EncodingWindowScalarWhereWithAggregatesInput[]
+    NOT?: EncodingWindowScalarWhereWithAggregatesInput | EncodingWindowScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EncodingWindow"> | string
+    schoolId?: StringWithAggregatesFilter<"EncodingWindow"> | string
+    term?: IntWithAggregatesFilter<"EncodingWindow"> | number
+    opensAt?: DateTimeWithAggregatesFilter<"EncodingWindow"> | Date | string
+    closesAt?: DateTimeWithAggregatesFilter<"EncodingWindow"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EncodingWindow"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     name?: string | null
@@ -112241,6 +113556,7 @@ export namespace Prisma {
     sections?: SectionCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateInput = {
@@ -112258,6 +113574,7 @@ export namespace Prisma {
     sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUpdateInput = {
@@ -112275,6 +113592,7 @@ export namespace Prisma {
     sections?: SectionUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateInput = {
@@ -112292,6 +113610,7 @@ export namespace Prisma {
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolCreateManyInput = {
@@ -117949,6 +119268,68 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EncodingWindowCreateInput = {
+    id?: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+    school: SchoolCreateNestedOneWithoutEncodingWindowsInput
+  }
+
+  export type EncodingWindowUncheckedCreateInput = {
+    id?: string
+    schoolId: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EncodingWindowUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    school?: SchoolUpdateOneRequiredWithoutEncodingWindowsNestedInput
+  }
+
+  export type EncodingWindowUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    schoolId?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EncodingWindowCreateManyInput = {
+    id?: string
+    schoolId: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EncodingWindowUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EncodingWindowUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    schoolId?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -118832,11 +120213,21 @@ export namespace Prisma {
     none?: SectionWhereInput
   }
 
+  export type EncodingWindowListRelationFilter = {
+    every?: EncodingWindowWhereInput
+    some?: EncodingWindowWhereInput
+    none?: EncodingWindowWhereInput
+  }
+
   export type UserOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type SectionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EncodingWindowOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -122946,6 +124337,46 @@ export namespace Prisma {
     score?: SortOrder
   }
 
+  export type EncodingWindowSchoolIdTermCompoundUniqueInput = {
+    schoolId: string
+    term: number
+  }
+
+  export type EncodingWindowCountOrderByAggregateInput = {
+    id?: SortOrder
+    schoolId?: SortOrder
+    term?: SortOrder
+    opensAt?: SortOrder
+    closesAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EncodingWindowAvgOrderByAggregateInput = {
+    term?: SortOrder
+  }
+
+  export type EncodingWindowMaxOrderByAggregateInput = {
+    id?: SortOrder
+    schoolId?: SortOrder
+    term?: SortOrder
+    opensAt?: SortOrder
+    closesAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EncodingWindowMinOrderByAggregateInput = {
+    id?: SortOrder
+    schoolId?: SortOrder
+    term?: SortOrder
+    opensAt?: SortOrder
+    closesAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EncodingWindowSumOrderByAggregateInput = {
+    term?: SortOrder
+  }
+
   export type SchoolCreateNestedOneWithoutUsersInput = {
     create?: XOR<SchoolCreateWithoutUsersInput, SchoolUncheckedCreateWithoutUsersInput>
     connectOrCreate?: SchoolCreateOrConnectWithoutUsersInput
@@ -124711,6 +126142,13 @@ export namespace Prisma {
     connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
   }
 
+  export type EncodingWindowCreateNestedManyWithoutSchoolInput = {
+    create?: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput> | EncodingWindowCreateWithoutSchoolInput[] | EncodingWindowUncheckedCreateWithoutSchoolInput[]
+    connectOrCreate?: EncodingWindowCreateOrConnectWithoutSchoolInput | EncodingWindowCreateOrConnectWithoutSchoolInput[]
+    createMany?: EncodingWindowCreateManySchoolInputEnvelope
+    connect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutSchoolInput = {
     create?: XOR<UserCreateWithoutSchoolInput, UserUncheckedCreateWithoutSchoolInput> | UserCreateWithoutSchoolInput[] | UserUncheckedCreateWithoutSchoolInput[]
     connectOrCreate?: UserCreateOrConnectWithoutSchoolInput | UserCreateOrConnectWithoutSchoolInput[]
@@ -124744,6 +126182,13 @@ export namespace Prisma {
     connectOrCreate?: CalendarEventCreateOrConnectWithoutSchoolInput | CalendarEventCreateOrConnectWithoutSchoolInput[]
     createMany?: CalendarEventCreateManySchoolInputEnvelope
     connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+  }
+
+  export type EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput = {
+    create?: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput> | EncodingWindowCreateWithoutSchoolInput[] | EncodingWindowUncheckedCreateWithoutSchoolInput[]
+    connectOrCreate?: EncodingWindowCreateOrConnectWithoutSchoolInput | EncodingWindowCreateOrConnectWithoutSchoolInput[]
+    createMany?: EncodingWindowCreateManySchoolInputEnvelope
+    connect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
   }
 
   export type UserUpdateManyWithoutSchoolNestedInput = {
@@ -124816,6 +126261,20 @@ export namespace Prisma {
     deleteMany?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
   }
 
+  export type EncodingWindowUpdateManyWithoutSchoolNestedInput = {
+    create?: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput> | EncodingWindowCreateWithoutSchoolInput[] | EncodingWindowUncheckedCreateWithoutSchoolInput[]
+    connectOrCreate?: EncodingWindowCreateOrConnectWithoutSchoolInput | EncodingWindowCreateOrConnectWithoutSchoolInput[]
+    upsert?: EncodingWindowUpsertWithWhereUniqueWithoutSchoolInput | EncodingWindowUpsertWithWhereUniqueWithoutSchoolInput[]
+    createMany?: EncodingWindowCreateManySchoolInputEnvelope
+    set?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    disconnect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    delete?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    connect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    update?: EncodingWindowUpdateWithWhereUniqueWithoutSchoolInput | EncodingWindowUpdateWithWhereUniqueWithoutSchoolInput[]
+    updateMany?: EncodingWindowUpdateManyWithWhereWithoutSchoolInput | EncodingWindowUpdateManyWithWhereWithoutSchoolInput[]
+    deleteMany?: EncodingWindowScalarWhereInput | EncodingWindowScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutSchoolNestedInput = {
     create?: XOR<UserCreateWithoutSchoolInput, UserUncheckedCreateWithoutSchoolInput> | UserCreateWithoutSchoolInput[] | UserUncheckedCreateWithoutSchoolInput[]
     connectOrCreate?: UserCreateOrConnectWithoutSchoolInput | UserCreateOrConnectWithoutSchoolInput[]
@@ -124884,6 +126343,20 @@ export namespace Prisma {
     update?: CalendarEventUpdateWithWhereUniqueWithoutSchoolInput | CalendarEventUpdateWithWhereUniqueWithoutSchoolInput[]
     updateMany?: CalendarEventUpdateManyWithWhereWithoutSchoolInput | CalendarEventUpdateManyWithWhereWithoutSchoolInput[]
     deleteMany?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
+  }
+
+  export type EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput = {
+    create?: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput> | EncodingWindowCreateWithoutSchoolInput[] | EncodingWindowUncheckedCreateWithoutSchoolInput[]
+    connectOrCreate?: EncodingWindowCreateOrConnectWithoutSchoolInput | EncodingWindowCreateOrConnectWithoutSchoolInput[]
+    upsert?: EncodingWindowUpsertWithWhereUniqueWithoutSchoolInput | EncodingWindowUpsertWithWhereUniqueWithoutSchoolInput[]
+    createMany?: EncodingWindowCreateManySchoolInputEnvelope
+    set?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    disconnect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    delete?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    connect?: EncodingWindowWhereUniqueInput | EncodingWindowWhereUniqueInput[]
+    update?: EncodingWindowUpdateWithWhereUniqueWithoutSchoolInput | EncodingWindowUpdateWithWhereUniqueWithoutSchoolInput[]
+    updateMany?: EncodingWindowUpdateManyWithWhereWithoutSchoolInput | EncodingWindowUpdateManyWithWhereWithoutSchoolInput[]
+    deleteMany?: EncodingWindowScalarWhereInput | EncodingWindowScalarWhereInput[]
   }
 
   export type SchoolCreateNestedOneWithoutHomeroomsInput = {
@@ -130084,6 +131557,20 @@ export namespace Prisma {
     update?: XOR<XOR<StudentProfileUpdateToOneWithWhereWithoutScoreOverridesInput, StudentProfileUpdateWithoutScoreOverridesInput>, StudentProfileUncheckedUpdateWithoutScoreOverridesInput>
   }
 
+  export type SchoolCreateNestedOneWithoutEncodingWindowsInput = {
+    create?: XOR<SchoolCreateWithoutEncodingWindowsInput, SchoolUncheckedCreateWithoutEncodingWindowsInput>
+    connectOrCreate?: SchoolCreateOrConnectWithoutEncodingWindowsInput
+    connect?: SchoolWhereUniqueInput
+  }
+
+  export type SchoolUpdateOneRequiredWithoutEncodingWindowsNestedInput = {
+    create?: XOR<SchoolCreateWithoutEncodingWindowsInput, SchoolUncheckedCreateWithoutEncodingWindowsInput>
+    connectOrCreate?: SchoolCreateOrConnectWithoutEncodingWindowsInput
+    upsert?: SchoolUpsertWithoutEncodingWindowsInput
+    connect?: SchoolWhereUniqueInput
+    update?: XOR<XOR<SchoolUpdateToOneWithWhereWithoutEncodingWindowsInput, SchoolUpdateWithoutEncodingWindowsInput>, SchoolUncheckedUpdateWithoutEncodingWindowsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -130928,6 +132415,7 @@ export namespace Prisma {
     sections?: SectionCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateWithoutUsersInput = {
@@ -130944,6 +132432,7 @@ export namespace Prisma {
     sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolCreateOrConnectWithoutUsersInput = {
@@ -131565,6 +133054,7 @@ export namespace Prisma {
     sections?: SectionUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateWithoutUsersInput = {
@@ -131581,6 +133071,7 @@ export namespace Prisma {
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
@@ -134177,6 +135668,32 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EncodingWindowCreateWithoutSchoolInput = {
+    id?: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EncodingWindowUncheckedCreateWithoutSchoolInput = {
+    id?: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EncodingWindowCreateOrConnectWithoutSchoolInput = {
+    where: EncodingWindowWhereUniqueInput
+    create: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput>
+  }
+
+  export type EncodingWindowCreateManySchoolInputEnvelope = {
+    data: EncodingWindowCreateManySchoolInput | EncodingWindowCreateManySchoolInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutSchoolInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutSchoolInput, UserUncheckedUpdateWithoutSchoolInput>
@@ -134297,6 +135814,34 @@ export namespace Prisma {
     data: XOR<CalendarEventUpdateManyMutationInput, CalendarEventUncheckedUpdateManyWithoutSchoolInput>
   }
 
+  export type EncodingWindowUpsertWithWhereUniqueWithoutSchoolInput = {
+    where: EncodingWindowWhereUniqueInput
+    update: XOR<EncodingWindowUpdateWithoutSchoolInput, EncodingWindowUncheckedUpdateWithoutSchoolInput>
+    create: XOR<EncodingWindowCreateWithoutSchoolInput, EncodingWindowUncheckedCreateWithoutSchoolInput>
+  }
+
+  export type EncodingWindowUpdateWithWhereUniqueWithoutSchoolInput = {
+    where: EncodingWindowWhereUniqueInput
+    data: XOR<EncodingWindowUpdateWithoutSchoolInput, EncodingWindowUncheckedUpdateWithoutSchoolInput>
+  }
+
+  export type EncodingWindowUpdateManyWithWhereWithoutSchoolInput = {
+    where: EncodingWindowScalarWhereInput
+    data: XOR<EncodingWindowUpdateManyMutationInput, EncodingWindowUncheckedUpdateManyWithoutSchoolInput>
+  }
+
+  export type EncodingWindowScalarWhereInput = {
+    AND?: EncodingWindowScalarWhereInput | EncodingWindowScalarWhereInput[]
+    OR?: EncodingWindowScalarWhereInput[]
+    NOT?: EncodingWindowScalarWhereInput | EncodingWindowScalarWhereInput[]
+    id?: StringFilter<"EncodingWindow"> | string
+    schoolId?: StringFilter<"EncodingWindow"> | string
+    term?: IntFilter<"EncodingWindow"> | number
+    opensAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    closesAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+    updatedAt?: DateTimeFilter<"EncodingWindow"> | Date | string
+  }
+
   export type SchoolCreateWithoutHomeroomsInput = {
     id?: string
     name: string
@@ -134311,6 +135856,7 @@ export namespace Prisma {
     sections?: SectionCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateWithoutHomeroomsInput = {
@@ -134327,6 +135873,7 @@ export namespace Prisma {
     sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolCreateOrConnectWithoutHomeroomsInput = {
@@ -134554,6 +136101,7 @@ export namespace Prisma {
     sections?: SectionUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateWithoutHomeroomsInput = {
@@ -134570,6 +136118,7 @@ export namespace Prisma {
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type UserUpsertWithoutAdvisoryInput = {
@@ -135986,6 +137535,7 @@ export namespace Prisma {
     homerooms?: HomeroomCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateWithoutSectionsInput = {
@@ -136002,6 +137552,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolCreateOrConnectWithoutSectionsInput = {
@@ -136667,6 +138218,7 @@ export namespace Prisma {
     homerooms?: HomeroomUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateWithoutSectionsInput = {
@@ -136683,6 +138235,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type CourseUpsertWithoutSectionsInput = {
@@ -145981,6 +147534,7 @@ export namespace Prisma {
     homerooms?: HomeroomCreateNestedManyWithoutSchoolInput
     sections?: SectionCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateWithoutAnnouncementsInput = {
@@ -145997,6 +147551,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedCreateNestedManyWithoutSchoolInput
     sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolCreateOrConnectWithoutAnnouncementsInput = {
@@ -146205,6 +147760,7 @@ export namespace Prisma {
     homerooms?: HomeroomUpdateManyWithoutSchoolNestedInput
     sections?: SectionUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateWithoutAnnouncementsInput = {
@@ -146221,6 +147777,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedUpdateManyWithoutSchoolNestedInput
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type AnnouncementReadUpsertWithWhereUniqueWithoutAnnouncementInput = {
@@ -147200,6 +148757,7 @@ export namespace Prisma {
     homerooms?: HomeroomCreateNestedManyWithoutSchoolInput
     sections?: SectionCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolUncheckedCreateWithoutCalendarEventsInput = {
@@ -147216,6 +148774,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedCreateNestedManyWithoutSchoolInput
     sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
     announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
+    encodingWindows?: EncodingWindowUncheckedCreateNestedManyWithoutSchoolInput
   }
 
   export type SchoolCreateOrConnectWithoutCalendarEventsInput = {
@@ -147396,6 +148955,7 @@ export namespace Prisma {
     homerooms?: HomeroomUpdateManyWithoutSchoolNestedInput
     sections?: SectionUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUpdateManyWithoutSchoolNestedInput
   }
 
   export type SchoolUncheckedUpdateWithoutCalendarEventsInput = {
@@ -147412,6 +148972,7 @@ export namespace Prisma {
     homerooms?: HomeroomUncheckedUpdateManyWithoutSchoolNestedInput
     sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
     announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
+    encodingWindows?: EncodingWindowUncheckedUpdateManyWithoutSchoolNestedInput
   }
 
   export type UserUpsertWithoutCalendarEventsInput = {
@@ -151903,6 +153464,90 @@ export namespace Prisma {
     questAnswers?: QuestAnswerUncheckedUpdateManyWithoutStudentNestedInput
   }
 
+  export type SchoolCreateWithoutEncodingWindowsInput = {
+    id?: string
+    name: string
+    depedId?: string | null
+    address?: string | null
+    region?: string | null
+    division?: string | null
+    district?: string | null
+    joinCode?: string
+    createdAt?: Date | string
+    users?: UserCreateNestedManyWithoutSchoolInput
+    homerooms?: HomeroomCreateNestedManyWithoutSchoolInput
+    sections?: SectionCreateNestedManyWithoutSchoolInput
+    announcements?: AnnouncementCreateNestedManyWithoutSchoolInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutSchoolInput
+  }
+
+  export type SchoolUncheckedCreateWithoutEncodingWindowsInput = {
+    id?: string
+    name: string
+    depedId?: string | null
+    address?: string | null
+    region?: string | null
+    division?: string | null
+    district?: string | null
+    joinCode?: string
+    createdAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSchoolInput
+    homerooms?: HomeroomUncheckedCreateNestedManyWithoutSchoolInput
+    sections?: SectionUncheckedCreateNestedManyWithoutSchoolInput
+    announcements?: AnnouncementUncheckedCreateNestedManyWithoutSchoolInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutSchoolInput
+  }
+
+  export type SchoolCreateOrConnectWithoutEncodingWindowsInput = {
+    where: SchoolWhereUniqueInput
+    create: XOR<SchoolCreateWithoutEncodingWindowsInput, SchoolUncheckedCreateWithoutEncodingWindowsInput>
+  }
+
+  export type SchoolUpsertWithoutEncodingWindowsInput = {
+    update: XOR<SchoolUpdateWithoutEncodingWindowsInput, SchoolUncheckedUpdateWithoutEncodingWindowsInput>
+    create: XOR<SchoolCreateWithoutEncodingWindowsInput, SchoolUncheckedCreateWithoutEncodingWindowsInput>
+    where?: SchoolWhereInput
+  }
+
+  export type SchoolUpdateToOneWithWhereWithoutEncodingWindowsInput = {
+    where?: SchoolWhereInput
+    data: XOR<SchoolUpdateWithoutEncodingWindowsInput, SchoolUncheckedUpdateWithoutEncodingWindowsInput>
+  }
+
+  export type SchoolUpdateWithoutEncodingWindowsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    depedId?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    district?: NullableStringFieldUpdateOperationsInput | string | null
+    joinCode?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSchoolNestedInput
+    homerooms?: HomeroomUpdateManyWithoutSchoolNestedInput
+    sections?: SectionUpdateManyWithoutSchoolNestedInput
+    announcements?: AnnouncementUpdateManyWithoutSchoolNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutSchoolNestedInput
+  }
+
+  export type SchoolUncheckedUpdateWithoutEncodingWindowsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    depedId?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    district?: NullableStringFieldUpdateOperationsInput | string | null
+    joinCode?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
+    homerooms?: HomeroomUncheckedUpdateManyWithoutSchoolNestedInput
+    sections?: SectionUncheckedUpdateManyWithoutSchoolNestedInput
+    announcements?: AnnouncementUncheckedUpdateManyWithoutSchoolNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutSchoolNestedInput
+  }
+
   export type AccountCreateManyUserInput = {
     id?: string
     type: string
@@ -153390,6 +155035,14 @@ export namespace Prisma {
     createdById?: string | null
   }
 
+  export type EncodingWindowCreateManySchoolInput = {
+    id?: string
+    term: number
+    opensAt: Date | string
+    closesAt: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutSchoolInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
@@ -153657,6 +155310,30 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     sectionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type EncodingWindowUpdateWithoutSchoolInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EncodingWindowUncheckedUpdateWithoutSchoolInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EncodingWindowUncheckedUpdateManyWithoutSchoolInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    term?: IntFieldUpdateOperationsInput | number
+    opensAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closesAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StudentProfileCreateManySectionInput = {
