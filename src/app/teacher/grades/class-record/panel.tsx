@@ -3,6 +3,7 @@ import Link from "next/link";
 import { api } from "~/trpc/server";
 
 import { FillClass } from "../class-record";
+import { GradeSheet } from "./grade-sheet";
 import { RecordSheet } from "./record-sheet";
 import { SourceToggle } from "./source-toggle";
 
@@ -16,14 +17,19 @@ export async function ClassRecordPanel({
   termHref,
 }: {
   sectionId: string;
+  /** 1–3, or 0 for the grade sheet (all terms). */
   term: number;
   /** Link to this page showing another term. */
   termHref: (term: number) => string;
 }) {
-  const r = await api.grading.classRecord({
-    sectionId,
-    term: Math.min(3, Math.max(1, term)),
-  });
+  const sheet = term === 0;
+  const [r, gs] = await Promise.all([
+    api.grading.classRecord({
+      sectionId,
+      term: Math.min(3, Math.max(1, term)),
+    }),
+    sheet ? api.grading.gradeSheet({ sectionId }) : null,
+  ]);
   return (
     <section className="border-line bg-surface shadow-card space-y-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -41,11 +47,27 @@ export async function ClassRecordPanel({
                 key={x}
                 href={termHref(x)}
                 scroll={false}
-                className={`rounded-lg px-3 py-1.5 ${x === r.term ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+                className={`rounded-lg px-3 py-1.5 ${!sheet && x === r.term ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
               >
                 Term {x}
               </Link>
             ))}
+          {r.singleTerm && (
+            <Link
+              href={termHref(1)}
+              scroll={false}
+              className={`rounded-lg px-3 py-1.5 ${!sheet ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+            >
+              Scores
+            </Link>
+          )}
+          <Link
+            href={termHref(0)}
+            scroll={false}
+            className={`rounded-lg px-3 py-1.5 ${sheet ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+          >
+            📊 Grade sheet
+          </Link>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <Link
@@ -84,9 +106,13 @@ export async function ClassRecordPanel({
 
       {r.learners.length === 0 && <FillClass sectionId={sectionId} />}
 
-      <div className="overflow-x-auto text-[13px] text-slate-900">
-        <RecordSheet sectionId={sectionId} r={r} />
-      </div>
+      {gs ? (
+        <GradeSheet sectionId={sectionId} s={gs} />
+      ) : (
+        <div className="overflow-x-auto text-[13px] text-slate-900">
+          <RecordSheet sectionId={sectionId} r={r} />
+        </div>
+      )}
     </section>
   );
 }

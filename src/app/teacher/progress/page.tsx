@@ -144,7 +144,7 @@ export default async function ProgressPage({
 
       <ClassRecordPanel
         sectionId={section.id}
-        term={Number(termParam) || 1}
+        term={termParam === "0" ? 0 : Number(termParam) || 1}
         termHref={(t) => `?section=${section.id}&term=${t}`}
       />
 

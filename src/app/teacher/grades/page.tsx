@@ -153,7 +153,7 @@ export default async function GradesPage({
 
       <ClassRecordPanel
         sectionId={active.id}
-        term={Number(termParam) || 1}
+        term={termParam === "0" ? 0 : Number(termParam) || 1}
         termHref={(t) => `?section=${active.id}&term=${t}`}
       />
 

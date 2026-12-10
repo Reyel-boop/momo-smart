@@ -596,6 +596,8 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     area,
     singleTerm,
     term: t,
+    /** The school term today falls in. */
+    currentTerm: termOf(new Date(), section.term.startDate, section.term.endDate),
     source: manualOnly ? ("MANUAL" as const) : ("ONLINE" as const),
     weights: WEIGHTS[area ?? "ENG"],
     columns,

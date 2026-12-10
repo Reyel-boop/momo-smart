@@ -888,6 +888,43 @@ export const gradingRouter = createTRPCRouter({
       return { title: set.title, takers: latest.length, questions };
     }),
 
+  /**
+   * The grade sheet of a class: every learner's grade in each term side by
+   * side (typed grades win), grouped Male / Female on the page.
+   */
+  gradeSheet: teacherProcedure
+    .input(z.object({ sectionId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      const first = await classRecord(ctx.db, input.sectionId, 1);
+      const rest = first.singleTerm
+        ? []
+        : await Promise.all(
+            ([2, 3] as const).map((t) =>
+              classRecord(ctx.db, input.sectionId, t),
+            ),
+          );
+      const records = [first, ...rest];
+      return {
+        singleTerm: first.singleTerm,
+        currentTerm: first.currentTerm,
+        course: first.course,
+        section: first.section,
+        learners: first.learners.map((l) => ({
+          id: l.id,
+          name: l.name,
+          sex: l.sex,
+          grades: records.map((r) => {
+            const x = r.learners.find((y) => y.id === l.id);
+            return {
+              grade: x?.grade ?? null,
+              typed: Boolean(x?.gradeTyped),
+            };
+          }),
+        })),
+      };
+    }),
+
   /** The printable DepEd class record for one class and term. */
   classRecord: teacherProcedure
     .input(

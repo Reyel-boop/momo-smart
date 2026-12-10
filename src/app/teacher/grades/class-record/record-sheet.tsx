@@ -325,9 +325,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
         {failing.length > 0 && (
           <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">
             <b>🔴 Failing ({failing.length}):</b>{" "}
-            {failing
-              .map((l) => `${l.name} (${show(l.grade)})`)
-              .join(", ")}
+            {failing.map((l) => `${l.name} (${show(l.grade)})`).join(", ")}
           </p>
         )}
 
