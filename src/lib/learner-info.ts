@@ -81,32 +81,57 @@ export function ageOn(birthDate: string | undefined, on: Date): number | null {
 
 const SURNAME_PREFIX = /^(de|del|dela|delos|de los|san|sta|sto|santa|santo|van|von|la|las|los)$/i;
 
+const SUFFIX = /^(jr|sr|ii|iii|iv|v|vi)\.?$/i;
+
+/** Pulls "Jr.", "Sr.", "III"… out of a name part. */
+function takeSuffix(text: string): { rest: string; ext: string } {
+  const words = text.split(" ").filter(Boolean);
+  const ext = words.filter((w) => SUFFIX.test(w.replace(/,$/, "")));
+  const rest = words.filter((w) => !SUFFIX.test(w.replace(/,$/, "")));
+  return {
+    rest: rest.join(" ").replace(/,$/, ""),
+    ext: ext
+      .map((w) => w.replace(/,$/, ""))
+      .map((w) => (/^(jr|sr)$/i.test(w) ? `${w}.` : w))
+      .map((w) => (/^(jr|sr)\.$/i.test(w) ? w[0]!.toUpperCase() + w.slice(1).toLowerCase() : w.toUpperCase()))
+      .join(" "),
+  };
+}
+
 /**
- * "LastName, FirstName, M." for class records. Uses the SF1 name parts when
- * saved; otherwise splits the account name (last word = last name).
+ * "LastName, FirstName, M., Jr." for class records. Uses the SF1 name parts
+ * when saved; otherwise splits the account name (last word = last name).
  */
 export function recordName(info: LearnerInfo, fallback: string): { name: string; sortKey: string } {
   let last = info.lastName?.trim() ?? "";
-  let first = [info.firstName, info.extName].filter(Boolean).join(" ").trim();
+  let first = info.firstName?.trim() ?? "";
   let middle = info.middleName?.trim() ?? "";
+  const exts: string[] = [info.extName?.trim() ?? ""];
   if (!last) {
     const raw = fallback.trim().replace(/\s+/g, " ");
+    middle = "";
     if (raw.includes(",")) {
       const [l, ...rest] = raw.split(",").map((x) => x.trim());
       last = l ?? "";
       first = rest.filter(Boolean).join(" ");
-      middle = "";
     } else {
-      const words = raw.split(" ");
+      const { rest, ext } = takeSuffix(raw);
+      exts.push(ext);
+      const words = rest.split(" ");
       let i = words.length - 1;
       while (i > 1 && SURNAME_PREFIX.test(words[i - 1]!)) i--;
       last = words.slice(i).join(" ");
       first = words.slice(0, i).join(" ");
-      middle = "";
     }
   }
-  if (!first) return { name: last, sortKey: last.toLowerCase() };
+  for (const part of ["last", "first"] as const) {
+    const { rest, ext } = takeSuffix(part === "last" ? last : first);
+    if (part === "last") last = rest;
+    else first = rest;
+    exts.push(ext);
+  }
+  const ext = [...new Set(exts.filter(Boolean))].join(" ");
   const mi = middle ? `${middle[0]!.toUpperCase()}.` : "";
-  const name = [last, first, mi].filter(Boolean).join(", ");
+  const name = [last, first, mi, ext].filter(Boolean).join(", ");
   return { name, sortKey: `${last} ${first} ${middle}`.toLowerCase() };
 }
