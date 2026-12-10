@@ -15,8 +15,6 @@ const PRINT_CSS = `@media print {
   @page { size: legal landscape; margin: 6mm; }
 }`;
 
-const fullName = (i: { lastName?: string; firstName?: string; middleName?: string; extName?: string }, fallback: string) =>
-  i.lastName ? `${i.lastName.toUpperCase()}, ${[i.firstName, i.extName].filter(Boolean).join(" ")}${i.middleName ? `, ${i.middleName}` : ""}` : fallback;
 
 const mdY = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}` : "");
 
@@ -37,7 +35,7 @@ export default async function Sf1Page() {
     return (
       <tr key={l.id}>
         <td className={`${cell} text-center`}>{l.lrn}</td>
-        <td className={`${cell} whitespace-nowrap`}>{fullName(i, l.name)}</td>
+        <td className={`${cell} whitespace-nowrap`}>{l.name}</td>
         <td className={`${cell} text-center`}>{l.sex ?? ""}</td>
         <td className={`${cell} text-center`}>{mdY(i.birthDate)}</td>
         <td className={`${cell} text-center`}>{ageOn(i.birthDate, ageDate) ?? ""}</td>

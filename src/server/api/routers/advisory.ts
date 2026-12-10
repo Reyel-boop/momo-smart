@@ -602,13 +602,12 @@ export const advisoryRouter = createTRPCRouter({
       school,
       schoolYear: term?.schoolYear ?? null,
       adviser: [adviser?.title, adviser?.name].filter(Boolean).join(" "),
-      learners: learners.map((l) => ({
-        id: l.id,
-        lrn: l.studentNumber,
-        name: l.user.name ?? l.studentNumber,
-        sex: l.sex,
-        info: readInfo(l.info),
-      })),
+      learners: learners
+        .map((l) => {
+          const f = recordName(readInfo(l.info), l.user.name ?? l.studentNumber);
+          return { id: l.id, lrn: l.studentNumber, name: f.name, key: f.sortKey, sex: l.sex, info: readInfo(l.info) };
+        })
+        .sort((a, b) => a.key.localeCompare(b.key)),
     };
   }),
 
