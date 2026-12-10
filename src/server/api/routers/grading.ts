@@ -905,9 +905,13 @@ export const gradingRouter = createTRPCRouter({
               classRecord(ctx.db, input.sectionId, t),
             ),
           );
-      const records = [first, ...rest];
+      // A one-term class: its grades go under its own term.
+      const records = first.singleTerm
+        ? [1, 2, 3].map((n) => (n === first.term ? first : null))
+        : [first, ...rest];
       return {
         singleTerm: first.singleTerm,
+        classTerm: first.term,
         currentTerm: first.currentTerm,
         course: first.course,
         section: first.section,
@@ -916,7 +920,7 @@ export const gradingRouter = createTRPCRouter({
           name: l.name,
           sex: l.sex,
           grades: records.map((r) => {
-            const x = r.learners.find((y) => y.id === l.id);
+            const x = r?.learners.find((y) => y.id === l.id);
             return {
               grade: x?.grade ?? null,
               typed: Boolean(x?.gradeTyped),
@@ -1580,6 +1584,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
             select: {
               id: true,
               gradeSource: true,
+              gradingTerm: true,
               course: {
                 select: {
                   code: true,
@@ -1657,6 +1662,8 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     // A term grade typed in the class record ("grade:1"…) replaces the computed one.
     const typedHere = await loadTyped(db, section.id, [studentId]);
     for (const n of [1, 2, 3] as const) {
+      // A one-term class only has a grade in its own term.
+      if (section.gradingTerm && n !== section.gradingTerm) continue;
       const g = typedHere(studentId, `grade:${n}`);
       if (g !== undefined) subject.typedGrade[n] = g;
     }
@@ -1664,7 +1671,10 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
     // TLE: Unit Questions + Reviewer, game stars and the Exam (not
     // assignments), so unfinished work lowers the grade.
     if (area === "TLE") {
-      for (const n of [1, 2, 3] as const) {
+      const tleTerms = section.gradingTerm
+        ? [section.gradingTerm as 1 | 2 | 3]
+        : ([1, 2, 3] as const);
+      for (const n of tleTerms) {
         const tle = (
           await tleGradesForSection(db, section.id, [studentId], n)
         ).rows.get(studentId);
@@ -1730,7 +1740,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         const mine = typed(studentId, "exam");
         if (best || !taking || mine !== undefined) {
           const when = best?.submittedAt ?? exam.publishedAt;
-          subject.items[termOf(when, term.startDate, term.endDate)].push({
+          const examTerm = (section.gradingTerm ??
+            termOf(when, term.startDate, term.endDate)) as 1 | 2 | 3;
+          subject.items[examTerm].push({
             component: "QA",
             score: mine ?? (best ? scoreOf(best) : 0),
             possible: exam.totalPoints,
@@ -1756,9 +1768,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       },
     });
     for (const m of manual) {
-      const termNo = (
-        isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term))
-      ) as 1 | 2 | 3;
+      const termNo = (section.gradingTerm ??
+        (isSingleTerm(area) ? 1 : Math.min(3, Math.max(1, m.item.term)))) as
+        1 | 2 | 3;
       // Summative Tests in a skipped term show but don't count.
       const madeIn = isSingleTerm(area)
         ? termOf(m.item.createdAt, term.startDate, term.endDate)
@@ -1787,9 +1799,11 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       }
       if (score === null || assignment.pointsPossible <= 0) continue;
       // A one-term subject (TLE) puts all its work toward one grade.
-      const termNo = isSingleTerm(area)
-        ? 1
-        : termOf(assignment.dueAt, term.startDate, term.endDate);
+      const termNo = (section.gradingTerm ??
+        (isSingleTerm(area)
+          ? 1
+          : termOf(assignment.dueAt, term.startDate, term.endDate))) as
+        1 | 2 | 3;
       subject.items[termNo].push({
         component: componentOf(assignment),
         score,

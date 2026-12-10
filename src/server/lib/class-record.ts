@@ -133,6 +133,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       id: true,
       code: true,
       gradeSource: true,
+      gradingTerm: true,
       course: {
         select: {
           code: true,
@@ -157,8 +158,10 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
   // Summative Tests: 25 items in junior high, 30 in senior high (Grade 11–12).
   const shs = /(?:^|[^0-9])(11|12)(?![0-9])/.test(section.course.code);
   const summativeItems = shs ? 30 : 25;
-  const singleTerm = isSingleTerm(area);
-  const t = singleTerm ? 1 : term;
+  // A class set to one term (teachers switch sections each term) has only
+  // that term; everything in it counts there.
+  const singleTerm = isSingleTerm(area) || section.gradingTerm !== null;
+  const t = (section.gradingTerm ?? (singleTerm ? 1 : term)) as 1 | 2 | 3;
 
   const enrollments = await db.enrollment.findMany({
     where: { sectionId, status: "ACTIVE" },
@@ -234,12 +237,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(
-          m.title,
-          singleTerm
-            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
-            : t,
-        ),
+        skip: !countsInGrade(m.title, t),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -258,7 +256,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     });
   } else if (area === "TLE") {
     // Same sources as the TLE grade (Momo's online work is in Term 1).
-    const online = t === 1;
+    const online = t === (section.gradingTerm ?? 1);
     const unitSets = await db.assessment.findMany({
       where: {
         sectionId: online ? sectionId : "-",
@@ -343,12 +341,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(
-          m.title,
-          singleTerm
-            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
-            : t,
-        ),
+        skip: !countsInGrade(m.title, t),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -398,7 +391,11 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
       },
     });
     for (const a of assignments) {
-      if (termOf(a.dueAt, startDate, endDate) !== t) continue;
+      if (
+        section.gradingTerm === null &&
+        termOf(a.dueAt, startDate, endDate) !== t
+      )
+        continue;
       columns[componentOf(a)].push({
         id: a.id,
         title: a.title,
@@ -445,7 +442,8 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
           const when =
             mine.find((a) => a.submittedAt)?.submittedAt ?? exam.publishedAt;
           if (
-            termOf(when, startDate, endDate) !== t ||
+            (section.gradingTerm === null &&
+              termOf(when, startDate, endDate) !== t) ||
             (best === null && taking)
           ) {
             values.set(id, null);
@@ -470,12 +468,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(
-          m.title,
-          singleTerm
-            ? termOf(m.createdAt, section.term.startDate, section.term.endDate)
-            : t,
-        ),
+        skip: !countsInGrade(m.title, t),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -518,12 +511,7 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
         possible: summativeItems,
         manual: true,
         placeholder: true,
-        skip: !countsInGrade(
-          title,
-          singleTerm
-            ? termOf(new Date(), section.term.startDate, section.term.endDate)
-            : t,
-        ),
+        skip: !countsInGrade(title, t),
       });
     }
   }
@@ -600,7 +588,11 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     singleTerm,
     term: t,
     /** The school term today falls in. */
-    currentTerm: termOf(new Date(), section.term.startDate, section.term.endDate),
+    currentTerm: termOf(
+      new Date(),
+      section.term.startDate,
+      section.term.endDate,
+    ),
     source: manualOnly ? ("MANUAL" as const) : ("ONLINE" as const),
     weights: WEIGHTS[area ?? "ENG"],
     columns,

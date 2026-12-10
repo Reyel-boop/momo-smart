@@ -123,14 +123,19 @@ export async function tleGradesForSection(
     select: {
       gameStarGoal: true,
       gradeSource: true,
+      gradingTerm: true,
       course: { select: { code: true } },
       term: { select: { startDate: true, endDate: true } },
     },
   });
   const goal = Math.max(1, section.gameStarGoal || DEFAULT_GAME_STAR_GOAL);
   // "Input grades manually": only the teacher's typed grades count.
-  // Terms 2 and 3: only the class record (Momo's online work is in Term 1).
-  const manualOnly = section.gradeSource === "MANUAL" || term !== 1;
+  // Momo's online work counts in the class's term (Term 1 unless the admin
+  // set the class to one term); other terms use only the class record.
+  const classTerm = section.gradingTerm;
+  const outside = classTerm !== null && term !== classTerm;
+  const manualOnly =
+    section.gradeSource === "MANUAL" || term !== (classTerm ?? 1);
   const hasExam = !manualOnly && examKindOf(section.course.code) !== null;
   const games = manualOnly ? [] : gradedGames(section.course.code);
   const reviewerId = examIdFor(sectionId, "reviewer");
@@ -194,7 +199,12 @@ export async function tleGradesForSection(
       : Promise.resolve([]),
     // The teacher's class record (hand-kept score columns).
     db.manualItem.findMany({
-      where: { sectionId, term },
+      // A one-term class: all its columns are in that term.
+      where: outside
+        ? { sectionId: "-" }
+        : classTerm !== null
+          ? { sectionId }
+          : { sectionId, term },
       select: {
         title: true,
         createdAt: true,

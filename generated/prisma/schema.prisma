@@ -360,6 +360,10 @@ model Section {
   termId    String
   teacherId String
 
+  /// The one term this class covers (1–3), when teachers switch sections
+  /// each term (TLE). Null: the class runs all three terms.
+  gradingTerm Int?
+
   /// Display label such as "Sec 1" or "Sec 4.2".
   code         String
   /// Class period the section meets in (1, 3, 5 ...).

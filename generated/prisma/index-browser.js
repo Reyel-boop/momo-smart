@@ -275,6 +275,7 @@ exports.Prisma.SectionScalarFieldEnum = {
   courseId: 'courseId',
   termId: 'termId',
   teacherId: 'teacherId',
+  gradingTerm: 'gradingTerm',
   code: 'code',
   period: 'period',
   room: 'room',

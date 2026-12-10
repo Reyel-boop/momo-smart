@@ -27781,12 +27781,14 @@ export namespace Prisma {
   }
 
   export type SectionAvgAggregateOutputType = {
+    gradingTerm: number | null
     period: number | null
     capacity: number | null
     gameStarGoal: number | null
   }
 
   export type SectionSumAggregateOutputType = {
+    gradingTerm: number | null
     period: number | null
     capacity: number | null
     gameStarGoal: number | null
@@ -27798,6 +27800,7 @@ export namespace Prisma {
     courseId: string | null
     termId: string | null
     teacherId: string | null
+    gradingTerm: number | null
     code: string | null
     period: number | null
     room: string | null
@@ -27813,6 +27816,7 @@ export namespace Prisma {
     courseId: string | null
     termId: string | null
     teacherId: string | null
+    gradingTerm: number | null
     code: string | null
     period: number | null
     room: string | null
@@ -27828,6 +27832,7 @@ export namespace Prisma {
     courseId: number
     termId: number
     teacherId: number
+    gradingTerm: number
     code: number
     period: number
     room: number
@@ -27840,12 +27845,14 @@ export namespace Prisma {
 
 
   export type SectionAvgAggregateInputType = {
+    gradingTerm?: true
     period?: true
     capacity?: true
     gameStarGoal?: true
   }
 
   export type SectionSumAggregateInputType = {
+    gradingTerm?: true
     period?: true
     capacity?: true
     gameStarGoal?: true
@@ -27857,6 +27864,7 @@ export namespace Prisma {
     courseId?: true
     termId?: true
     teacherId?: true
+    gradingTerm?: true
     code?: true
     period?: true
     room?: true
@@ -27872,6 +27880,7 @@ export namespace Prisma {
     courseId?: true
     termId?: true
     teacherId?: true
+    gradingTerm?: true
     code?: true
     period?: true
     room?: true
@@ -27887,6 +27896,7 @@ export namespace Prisma {
     courseId?: true
     termId?: true
     teacherId?: true
+    gradingTerm?: true
     code?: true
     period?: true
     room?: true
@@ -27989,6 +27999,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm: number | null
     code: string
     period: number
     room: string | null
@@ -28023,6 +28034,7 @@ export namespace Prisma {
     courseId?: boolean
     termId?: boolean
     teacherId?: boolean
+    gradingTerm?: boolean
     code?: boolean
     period?: boolean
     room?: boolean
@@ -28059,6 +28071,7 @@ export namespace Prisma {
     courseId?: boolean
     termId?: boolean
     teacherId?: boolean
+    gradingTerm?: boolean
     code?: boolean
     period?: boolean
     room?: boolean
@@ -28078,6 +28091,7 @@ export namespace Prisma {
     courseId?: boolean
     termId?: boolean
     teacherId?: boolean
+    gradingTerm?: boolean
     code?: boolean
     period?: boolean
     room?: boolean
@@ -28097,6 +28111,7 @@ export namespace Prisma {
     courseId?: boolean
     termId?: boolean
     teacherId?: boolean
+    gradingTerm?: boolean
     code?: boolean
     period?: boolean
     room?: boolean
@@ -28106,7 +28121,7 @@ export namespace Prisma {
     gradeSource?: boolean
   }
 
-  export type SectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "schoolId" | "courseId" | "termId" | "teacherId" | "code" | "period" | "room" | "capacity" | "joinCode" | "gameStarGoal" | "gradeSource", ExtArgs["result"]["section"]>
+  export type SectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "schoolId" | "courseId" | "termId" | "teacherId" | "gradingTerm" | "code" | "period" | "room" | "capacity" | "joinCode" | "gameStarGoal" | "gradeSource", ExtArgs["result"]["section"]>
   export type SectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     school?: boolean | SchoolDefaultArgs<ExtArgs>
     course?: boolean | CourseDefaultArgs<ExtArgs>
@@ -28173,6 +28188,11 @@ export namespace Prisma {
       courseId: string
       termId: string
       teacherId: string
+      /**
+       * The one term this class covers (1–3), when teachers switch sections
+       * each term (TLE). Null: the class runs all three terms.
+       */
+      gradingTerm: number | null
       /**
        * Display label such as "Sec 1" or "Sec 4.2".
        */
@@ -28645,6 +28665,7 @@ export namespace Prisma {
     readonly courseId: FieldRef<"Section", 'String'>
     readonly termId: FieldRef<"Section", 'String'>
     readonly teacherId: FieldRef<"Section", 'String'>
+    readonly gradingTerm: FieldRef<"Section", 'Int'>
     readonly code: FieldRef<"Section", 'String'>
     readonly period: FieldRef<"Section", 'Int'>
     readonly room: FieldRef<"Section", 'String'>
@@ -106511,6 +106532,7 @@ export namespace Prisma {
     courseId: 'courseId',
     termId: 'termId',
     teacherId: 'teacherId',
+    gradingTerm: 'gradingTerm',
     code: 'code',
     period: 'period',
     room: 'room',
@@ -109164,6 +109186,7 @@ export namespace Prisma {
     courseId?: StringFilter<"Section"> | string
     termId?: StringFilter<"Section"> | string
     teacherId?: StringFilter<"Section"> | string
+    gradingTerm?: IntNullableFilter<"Section"> | number | null
     code?: StringFilter<"Section"> | string
     period?: IntFilter<"Section"> | number
     room?: StringNullableFilter<"Section"> | string | null
@@ -109199,6 +109222,7 @@ export namespace Prisma {
     courseId?: SortOrder
     termId?: SortOrder
     teacherId?: SortOrder
+    gradingTerm?: SortOrderInput | SortOrder
     code?: SortOrder
     period?: SortOrder
     room?: SortOrderInput | SortOrder
@@ -109239,6 +109263,7 @@ export namespace Prisma {
     courseId?: StringFilter<"Section"> | string
     termId?: StringFilter<"Section"> | string
     teacherId?: StringFilter<"Section"> | string
+    gradingTerm?: IntNullableFilter<"Section"> | number | null
     code?: StringFilter<"Section"> | string
     period?: IntFilter<"Section"> | number
     room?: StringNullableFilter<"Section"> | string | null
@@ -109273,6 +109298,7 @@ export namespace Prisma {
     courseId?: SortOrder
     termId?: SortOrder
     teacherId?: SortOrder
+    gradingTerm?: SortOrderInput | SortOrder
     code?: SortOrder
     period?: SortOrder
     room?: SortOrderInput | SortOrder
@@ -109296,6 +109322,7 @@ export namespace Prisma {
     courseId?: StringWithAggregatesFilter<"Section"> | string
     termId?: StringWithAggregatesFilter<"Section"> | string
     teacherId?: StringWithAggregatesFilter<"Section"> | string
+    gradingTerm?: IntNullableWithAggregatesFilter<"Section"> | number | null
     code?: StringWithAggregatesFilter<"Section"> | string
     period?: IntWithAggregatesFilter<"Section"> | number
     room?: StringNullableWithAggregatesFilter<"Section"> | string | null
@@ -115513,6 +115540,7 @@ export namespace Prisma {
 
   export type SectionCreateInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -115548,6 +115576,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -115575,6 +115604,7 @@ export namespace Prisma {
 
   export type SectionUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115610,6 +115640,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115641,6 +115672,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -115652,6 +115684,7 @@ export namespace Prisma {
 
   export type SectionUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115667,6 +115700,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122222,6 +122256,7 @@ export namespace Prisma {
     courseId?: SortOrder
     termId?: SortOrder
     teacherId?: SortOrder
+    gradingTerm?: SortOrder
     code?: SortOrder
     period?: SortOrder
     room?: SortOrder
@@ -122232,6 +122267,7 @@ export namespace Prisma {
   }
 
   export type SectionAvgOrderByAggregateInput = {
+    gradingTerm?: SortOrder
     period?: SortOrder
     capacity?: SortOrder
     gameStarGoal?: SortOrder
@@ -122243,6 +122279,7 @@ export namespace Prisma {
     courseId?: SortOrder
     termId?: SortOrder
     teacherId?: SortOrder
+    gradingTerm?: SortOrder
     code?: SortOrder
     period?: SortOrder
     room?: SortOrder
@@ -122258,6 +122295,7 @@ export namespace Prisma {
     courseId?: SortOrder
     termId?: SortOrder
     teacherId?: SortOrder
+    gradingTerm?: SortOrder
     code?: SortOrder
     period?: SortOrder
     room?: SortOrder
@@ -122268,6 +122306,7 @@ export namespace Prisma {
   }
 
   export type SectionSumOrderByAggregateInput = {
+    gradingTerm?: SortOrder
     period?: SortOrder
     capacity?: SortOrder
     gameStarGoal?: SortOrder
@@ -137116,6 +137155,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutSchoolInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -137149,6 +137189,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -137361,6 +137402,7 @@ export namespace Prisma {
     courseId?: StringFilter<"Section"> | string
     termId?: StringFilter<"Section"> | string
     teacherId?: StringFilter<"Section"> | string
+    gradingTerm?: IntNullableFilter<"Section"> | number | null
     code?: StringFilter<"Section"> | string
     period?: IntFilter<"Section"> | number
     room?: StringNullableFilter<"Section"> | string | null
@@ -137945,6 +137987,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutTeacherInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -137978,6 +138021,7 @@ export namespace Prisma {
     schoolId: string
     courseId: string
     termId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -138841,6 +138885,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutTermInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -138874,6 +138919,7 @@ export namespace Prisma {
     schoolId: string
     courseId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -138946,6 +138992,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutCourseInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -138979,6 +139026,7 @@ export namespace Prisma {
     schoolId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -140313,6 +140361,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutMeetingsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -140347,6 +140396,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -140389,6 +140439,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutMeetingsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140423,6 +140474,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140449,6 +140501,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutEnrollmentsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -140483,6 +140536,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -140634,6 +140688,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutEnrollmentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140668,6 +140723,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142202,6 +142258,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutPacingInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -142236,6 +142293,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -142309,6 +142367,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutPacingInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142343,6 +142402,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143238,6 +143298,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutGradeCategoriesInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -143272,6 +143333,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -143370,6 +143432,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutGradeCategoriesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143404,6 +143467,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143446,6 +143510,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutAssignmentsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -143480,6 +143545,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -143737,6 +143803,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutAssignmentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143771,6 +143838,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145432,6 +145500,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutAssessmentsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -145466,6 +145535,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -145749,6 +145819,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutAssessmentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145783,6 +145854,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -147210,6 +147282,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutAttendanceSessionsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -147244,6 +147317,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -147391,6 +147465,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutAttendanceSessionsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -147425,6 +147500,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -147865,6 +147941,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutAlertsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -147899,6 +147976,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -148135,6 +148213,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutAlertsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -148169,6 +148248,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -148700,6 +148780,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutTutorAssignmentsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -148734,6 +148815,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -148954,6 +149036,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutTutorAssignmentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -148988,6 +149071,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -149091,6 +149175,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutAnnouncementsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -149125,6 +149210,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -149311,6 +149397,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutAnnouncementsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -149345,6 +149432,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150314,6 +150402,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutCalendarEventsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -150348,6 +150437,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -150506,6 +150596,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutCalendarEventsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150540,6 +150631,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151038,6 +151130,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutLiveGamesInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -151072,6 +151165,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -151254,6 +151348,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutLiveGamesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151288,6 +151383,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152056,6 +152152,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutRaceTeamsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -152090,6 +152187,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -152154,6 +152252,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutRaceTeamsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152188,6 +152287,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152450,6 +152550,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutRaceSessionsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -152484,6 +152585,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -152526,6 +152628,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutRaceSessionsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -152560,6 +152663,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154092,6 +154196,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutManualItemsInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -154126,6 +154231,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -154192,6 +154298,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutManualItemsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154226,6 +154333,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -154832,6 +154940,7 @@ export namespace Prisma {
 
   export type SectionCreateWithoutScoreOverridesInput = {
     id?: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -154866,6 +154975,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -154991,6 +155101,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutScoreOverridesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -155025,6 +155136,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -156891,6 +157003,7 @@ export namespace Prisma {
     courseId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -157053,6 +157166,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutSchoolInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157086,6 +157200,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157116,6 +157231,7 @@ export namespace Prisma {
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157387,6 +157503,7 @@ export namespace Prisma {
     schoolId: string
     courseId: string
     termId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -157424,6 +157541,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutTeacherInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157457,6 +157575,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157487,6 +157606,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     courseId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157691,6 +157811,7 @@ export namespace Prisma {
     schoolId: string
     courseId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -157702,6 +157823,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutTermInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157735,6 +157857,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     courseId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157765,6 +157888,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     courseId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157779,6 +157903,7 @@ export namespace Prisma {
     schoolId: string
     termId: string
     teacherId: string
+    gradingTerm?: number | null
     code: string
     period: number
     room?: string | null
@@ -157798,6 +157923,7 @@ export namespace Prisma {
 
   export type SectionUpdateWithoutCourseInput = {
     id?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157831,6 +157957,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null
@@ -157861,6 +157988,7 @@ export namespace Prisma {
     schoolId?: StringFieldUpdateOperationsInput | string
     termId?: StringFieldUpdateOperationsInput | string
     teacherId?: StringFieldUpdateOperationsInput | string
+    gradingTerm?: NullableIntFieldUpdateOperationsInput | number | null
     code?: StringFieldUpdateOperationsInput | string
     period?: IntFieldUpdateOperationsInput | number
     room?: NullableStringFieldUpdateOperationsInput | string | null

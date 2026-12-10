@@ -48,8 +48,8 @@ export function GradeSheet({
     onSuccess: () => setError(null),
   });
 
-  const terms = s.singleTerm ? [1] : [1, 2, 3];
-  const now = s.singleTerm ? 1 : s.currentTerm;
+  const terms = s.singleTerm ? [s.classTerm] : [1, 2, 3];
+  const now = s.singleTerm ? s.classTerm : s.currentTerm;
   const males = s.learners.filter((l) => l.sex === "M");
   const females = s.learners.filter((l) => l.sex === "F");
   const others = s.learners.filter((l) => l.sex !== "M" && l.sex !== "F");
@@ -61,9 +61,7 @@ export function GradeSheet({
     : null;
   const failing = inNow.filter((g) => g < 75).length;
 
-  // One-term subjects (TLE) are open while any term is open.
-  const open = (t: number) =>
-    s.singleTerm ? openTerms.some(Boolean) : (openTerms[t - 1] ?? true);
+  const open = (t: number) => openTerms[t - 1] ?? true;
 
   const commit = (l: Learner, t: number) => {
     const key = `${l.id}:${t}`;
@@ -166,7 +164,7 @@ export function GradeSheet({
           )}
           <td
             className={`${cell} text-center text-xs font-bold ${(() => {
-              const g = s.singleTerm ? l.grades[0]?.grade : fin;
+              const g = s.singleTerm ? l.grades[s.classTerm - 1]?.grade : fin;
               return g === null || g === undefined
                 ? ""
                 : g < 75
@@ -175,7 +173,7 @@ export function GradeSheet({
             })()}`}
           >
             {(() => {
-              const g = s.singleTerm ? l.grades[0]?.grade : fin;
+              const g = s.singleTerm ? l.grades[s.classTerm - 1]?.grade : fin;
               return g === null || g === undefined
                 ? ""
                 : g < 75
@@ -208,7 +206,7 @@ export function GradeSheet({
     {
       label: "Class average",
       value: average ?? "—",
-      sub: s.singleTerm ? "this class" : `Term ${now}`,
+      sub: `Term ${now}`,
     },
     {
       label: "Learners",
@@ -229,7 +227,7 @@ export function GradeSheet({
     {
       label: "Grades in",
       value: `${s.learners.length ? Math.round((entered / s.learners.length) * 100) : 0}%`,
-      sub: `${entered} of ${s.learners.length}${s.singleTerm ? "" : ` · Term ${now}`}`,
+      sub: `${entered} of ${s.learners.length} · Term ${now}`,
     },
   ];
 
@@ -255,7 +253,7 @@ export function GradeSheet({
               <th className={`${cell} text-left`}>Learner name</th>
               {terms.map((t) => (
                 <th key={t} className={`${cell} whitespace-nowrap`}>
-                  {s.singleTerm ? "Grade" : `Term ${t}`}
+                  {`Term ${t}`}
                   {scheduled ? (
                     <span
                       className={`ml-1 rounded px-1.5 text-[10px] ${open(t) ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}

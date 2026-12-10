@@ -16,19 +16,16 @@ const border = { top: thin, left: thin, bottom: thin, right: thin };
 
 /** One term's class record on its own sheet, DepEd layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
-  const ws = book.addWorksheet(
-    r.singleTerm ? "Class record" : `Term ${r.term}`,
-    {
-      pageSetup: {
-        orientation: "landscape",
-        paperSize: 5,
-        fitToPage: true,
-        fitToWidth: 1,
-        fitToHeight: 0,
-      },
-      views: [{ state: "frozen", xSplit: 2, ySplit: 7 }],
+  const ws = book.addWorksheet(`Term ${r.term}`, {
+    pageSetup: {
+      orientation: "landscape",
+      paperSize: 5,
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
     },
-  );
+    views: [{ state: "frozen", xSplit: 2, ySplit: 7 }],
+  });
   const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 2;
 
   ws.mergeCells(1, 1, 1, width);
@@ -65,7 +62,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     "",
     "",
     "",
-    r.singleTerm ? "One-term subject" : `Term ${r.term}`,
+    `Term ${r.term}`,
   ];
   [3, 4].forEach((n) => (ws.getRow(n).font = { size: 10, bold: true }));
 

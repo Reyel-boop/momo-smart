@@ -33,7 +33,7 @@ export async function ClassRecordPanel({
   ]);
   const enc = await api.grading.encodingStatus({ sectionId });
   const openTerms = [1, 2, 3].map((t) => canEncode(enc, t));
-  const locked = !canEncode(enc, r.singleTerm ? null : r.term);
+  const locked = !canEncode(enc, r.term);
   const fmt = (d: Date) =>
     d.toLocaleString("en-PH", {
       timeZone: "Asia/Manila",
@@ -72,11 +72,11 @@ export async function ClassRecordPanel({
             ))}
           {r.singleTerm && (
             <Link
-              href={termHref(1)}
+              href={termHref(r.term)}
               scroll={false}
               className={`rounded-lg px-3 py-1.5 ${!sheet ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
             >
-              Scores
+              Term {r.term}
             </Link>
           )}
           <Link

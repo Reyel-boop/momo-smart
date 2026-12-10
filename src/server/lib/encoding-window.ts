@@ -26,6 +26,8 @@ export type EncodingStatus = {
   }>;
   /** One-term subjects (TLE) may be typed while any term is open. */
   singleTerm: boolean;
+  /** The one term this class covers, when the admin set one. */
+  classTerm: number | null;
 };
 
 /** Which terms a class may type grades for right now. */
@@ -37,6 +39,7 @@ export async function encodingStatus(
     where: { id: sectionId },
     select: {
       schoolId: true,
+      gradingTerm: true,
       course: {
         select: { code: true, department: { select: { code: true } } },
       },
@@ -52,6 +55,7 @@ export async function encodingStatus(
   return {
     scheduled,
     singleTerm: isSingleTerm(learningAreaOf(section.course)),
+    classTerm: section.gradingTerm,
     terms: [1, 2, 3].map((term) => {
       const w = windows.find((x) => x.term === term);
       return {
@@ -69,6 +73,7 @@ export async function encodingStatus(
 /** True when grades for this term (or, for TLE, any term) may be typed now. */
 export function canEncode(s: EncodingStatus, term: number | null) {
   if (!s.scheduled) return true;
+  if (s.classTerm !== null) term = s.classTerm;
   if (s.singleTerm || term === null) return s.terms.some((t) => t.open);
   return s.terms.find((t) => t.term === term)?.open ?? false;
 }

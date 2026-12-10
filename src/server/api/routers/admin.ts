@@ -760,6 +760,7 @@ export const adminRouter = createTRPCRouter({
         period: true,
         room: true,
         capacity: true,
+        gradingTerm: true,
         course: { select: { id: true, code: true, name: true } },
         teacher: {
           select: { id: true, user: { select: { name: true, title: true } } },
@@ -821,6 +822,37 @@ export const adminRouter = createTRPCRouter({
         ...section,
         available: available.filter((s) => !enrolled.has(s.id)),
       };
+    }),
+
+  /** Changes who teaches a class and which term it covers. */
+  updateClass: adminProcedure
+    .input(
+      z.object({
+        sectionId: z.string(),
+        teacherId: z.string().optional(),
+        gradingTerm: z.number().int().min(1).max(3).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const schoolId = schoolOf(ctx.session.user);
+      await classOf(ctx.db, schoolId, input.sectionId);
+      if (input.teacherId) {
+        const teacher = await ctx.db.teacherProfile.findFirst({
+          where: { id: input.teacherId, user: { schoolId } },
+          select: { id: true },
+        });
+        if (!teacher) throw notInSchool("That teacher");
+      }
+      await ctx.db.section.update({
+        where: { id: input.sectionId },
+        data: {
+          ...(input.teacherId ? { teacherId: input.teacherId } : {}),
+          ...(input.gradingTerm !== undefined
+            ? { gradingTerm: input.gradingTerm }
+            : {}),
+        },
+      });
+      return { ok: true };
     }),
 
   /** Creates a class this term, with its own copy of the Unit Questions. */

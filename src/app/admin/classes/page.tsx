@@ -5,6 +5,7 @@ import { BookIcon, CapIcon } from "~/app/_components/icons";
 import { PageHeader } from "~/app/_components/page-header";
 import { Card, CardHeader, EmptyState } from "~/app/_components/ui";
 import { api } from "~/trpc/server";
+import { ClassAssign } from "./class-assign";
 import { NewClassButton } from "./class-forms";
 
 export const metadata: Metadata = { title: "Classes · Momo Smart" };
@@ -55,7 +56,7 @@ export default async function ClassesPage() {
                   <th className="px-5 py-2.5">Course</th>
                   <th className="px-4 py-2.5">Section</th>
                   <th className="px-4 py-2.5">Class code</th>
-                  <th className="px-4 py-2.5">Teacher</th>
+                  <th className="px-4 py-2.5">Teacher · Term</th>
                   <th className="px-4 py-2.5">Period / room</th>
                   <th className="px-5 py-2.5 text-right">Students</th>
                 </tr>
@@ -76,10 +77,18 @@ export default async function ClassesPage() {
                     <td className="text-ink px-4 py-3 font-mono font-bold tracking-wider">
                       {c.joinCode}
                     </td>
-                    <td className="text-muted px-4 py-3">
-                      {[c.teacher.user.title, c.teacher.user.name]
-                        .filter(Boolean)
-                        .join(" ")}
+                    <td className="px-4 py-3">
+                      <ClassAssign
+                        sectionId={c.id}
+                        teacherId={c.teacher.id}
+                        gradingTerm={c.gradingTerm}
+                        teachers={options.teachers.map((t) => ({
+                          id: t.id,
+                          label: [t.user.title, t.user.name]
+                            .filter(Boolean)
+                            .join(" "),
+                        }))}
+                      />
                     </td>
                     <td className="text-muted px-4 py-3">
                       Period {c.period}

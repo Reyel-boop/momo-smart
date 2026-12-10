@@ -111,7 +111,7 @@ export function ClassRecord({
             onSubmit={(e) => {
               e.preventDefault();
               if (title.trim() && maxN > 0) {
-                add.mutate({ sectionId, title, component: newKind, term: singleTerm ? 1 : term, maxPoints: maxN });
+                add.mutate({ sectionId, title, component: newKind, term, maxPoints: maxN });
               }
             }}
           >
