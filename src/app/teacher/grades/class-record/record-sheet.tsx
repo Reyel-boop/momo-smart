@@ -313,7 +313,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">
             <b>🔴 Failing ({failing.length}):</b>{" "}
             {failing
-              .map((l) => `${r.formalNames[l.id] ?? l.name} (${show(l.grade)})`)
+              .map((l) => `${l.name} (${show(l.grade)})`)
               .join(", ")}
           </p>
         )}

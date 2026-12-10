@@ -31,29 +31,42 @@ enum UserRole {
   STUDENT
   TEACHER
   ADMIN
+  /// A parent or guardian: sees only their linked children (parent portal).
+  PARENT
 }
 
 model User {
-  id                 String    @id @default(cuid())
-  name               String?
-  email              String?   @unique
-  emailVerified      DateTime?
-  image              String?
-  role               UserRole  @default(STUDENT)
+  id                  String    @id @default(cuid())
+  name                String?
+  email               String?   @unique
+  emailVerified       DateTime?
+  image               String?
+  role                UserRole  @default(STUDENT)
   /// bcrypt hash for email + password sign-in; null for SSO-only accounts.
-  passwordHash       String?
+  passwordHash        String?
   /// Honorific shown in the UI ("Dr.", "Ms.", "Mr.").
-  title              String?
-  isActive           Boolean   @default(true)
+  title               String?
+  isActive            Boolean   @default(true)
   /// Set for accounts created or reset by the registrar with a temporary
   /// password; the user must choose their own before using the app.
-  mustChangePassword Boolean   @default(false)
-  lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  mustChangePassword  Boolean   @default(false)
+  /// The school this person belongs to.
+  schoolId            String?
+  school              School?   @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  /// The Momo owner: creates schools and can open any school's admin pages.
+  isOwner             Boolean   @default(false)
+  /// The person asked for their account and data to be deleted (from the
+  /// app or the website); their school admin completes it.
+  deletionRequestedAt DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  accounts Account[]
-  sessions Session[]
+  accounts   Account[]
+  sessions   Session[]
+  advisory   Homeroom[]   @relation("HomeroomAdviser")
+  smsGateway SmsGateway?
+  children   ParentLink[]
 
   studentProfile StudentProfile?
   teacherProfile TeacherProfile?
@@ -71,6 +84,7 @@ model User {
   interventionActions InterventionAction[]
 
   @@index([role])
+  @@index([schoolId, role])
 }
 
 model Account {
@@ -117,24 +131,40 @@ model StudentProfile {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   /// Human-facing identifier printed on the dashboard, e.g. "OHS-28491".
-  studentNumber  String    @unique
-  gradeLevel     Int
-  graduationYear Int?
+  studentNumber    String    @unique
+  gradeLevel       Int
+  graduationYear   Int?
   /// Section name kept in step with `section`, for older screens.
-  homeroom       String?
+  homeroom         String?
   /// The student's section (homeroom), e.g. Grade 10 — Rizal.
-  sectionId      String?
-  section        Homeroom? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  sectionId        String?
+  section          Homeroom? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   /// Cached cumulative GPA; recomputed when grades are released.
-  cumulativeGpa  Float?
-  gpaPercentile  Float?
-  photoUrl       String?
+  cumulativeGpa    Float?
+  gpaPercentile    Float?
+  photoUrl         String?
+  /// "M" or "F", for the Male / Female lists of School Form 2.
+  sex              String?
+  /// Parent or guardian mobile number for attendance texts (+639XXXXXXXXX).
+  parentPhone      String?
+  /// The parent agreed to receive attendance texts (Data Privacy Act).
+  parentSmsConsent Boolean   @default(false)
+  /// Code a parent types to link their parent-portal account to this learner.
+  parentCode       String?   @unique
+  /// School Form 1 / 10 details (birth date, address, parents, eligibility…),
+  /// see src/lib/learner-info.ts.
+  info             Json?
 
   enrollments      Enrollment[]
+  dailyAttendance  DailyAttendance[]
+  manualScores     ManualScore[]
+  scoreOverrides   ScoreOverride[]
+  parentLinks      ParentLink[]
   submissions      Submission[]
   lessonProgress   LessonProgress[]
   lessonNotes      LessonNote[]
   attempts         AssessmentAttempt[]
+  natAttempts      NatAttempt[]
   attendance       AttendanceRecord[]
   alerts           Alert[]
   accommodations   Accommodation[]
@@ -151,17 +181,48 @@ model StudentProfile {
   @@index([sectionId])
 }
 
+/// A school using Momo. Its people, sections (homerooms), classes and
+/// school-wide announcements and events belong to it; the curriculum
+/// (courses, lessons, quizzes and games) is shared by every school.
+model School {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  /// DepEd School ID, e.g. "301234".
+  depedId   String?
+  address   String?
+  /// For DepEd school forms (SF1, SF10).
+  region    String?
+  division  String?
+  district  String?
+  /// Teachers (and students without a class code) sign up with this code.
+  joinCode  String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
+  createdAt DateTime @default(now())
+
+  users          User[]
+  homerooms      Homeroom[]
+  sections       Section[]
+  announcements  Announcement[]
+  calendarEvents CalendarEvent[]
+}
+
 /// A section (homeroom) students belong to, as on School Form 1 — e.g.
 /// Grade 10 "Rizal". Not to be confused with `Section`, which is a class.
 model Homeroom {
   id         String   @id @default(cuid())
+  schoolId   String
+  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   name       String
   gradeLevel Int
   createdAt  DateTime @default(now())
+  /// The class adviser (a teacher's user id): scans daily attendance and
+  /// makes the section's School Form 2.
+  adviserId  String?
+  adviser    User?    @relation("HomeroomAdviser", fields: [adviserId], references: [id], onDelete: SetNull)
 
-  students StudentProfile[]
+  students   StudentProfile[]
+  attendance DailyAttendance[]
 
-  @@unique([gradeLevel, name])
+  @@unique([schoolId, gradeLevel, name])
 }
 
 model TeacherProfile {
@@ -292,19 +353,27 @@ model Course {
 
 model Section {
   id        String @id @default(cuid())
+  schoolId  String
   courseId  String
   termId    String
   teacherId String
 
   /// Display label such as "Sec 1" or "Sec 4.2".
-  code     String
+  code         String
   /// Class period the section meets in (1, 3, 5 ...).
-  period   Int
-  room     String?
-  capacity Int     @default(30)
+  period       Int
+  room         String?
+  capacity     Int     @default(30)
   /// Code students enter to join the class ("Join a class" / sign-up).
-  joinCode String  @unique @default(dbgenerated("upper(substr(md5((random())::text || (clock_timestamp())::text), 1, 6))"))
+  joinCode     String  @unique @default(dbgenerated("upper(substr(md5((random())::text || (clock_timestamp())::text), 1, 6))"))
+  /// TLE grade: game stars that count as a full Performance Task score.
+  gameStarGoal Int     @default(60)
+  /// Where the class record's grades come from: "ONLINE" (Momo's online
+  /// course work plus the teacher's own columns) or "MANUAL" (only the
+  /// grades the teacher types in).
+  gradeSource  String  @default("ONLINE")
 
+  school  School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
   term    Term           @relation(fields: [termId], references: [id], onDelete: Cascade)
   teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Restrict)
@@ -315,6 +384,8 @@ model Section {
   assignments        Assignment[]
   assessments        Assessment[]
   attendanceSessions AttendanceSession[]
+  manualItems        ManualItem[]
+  scoreOverrides     ScoreOverride[]
   announcements      Announcement[]
   calendarEvents     CalendarEvent[]
   pacing             SectionPacing[]
@@ -324,7 +395,8 @@ model Section {
   raceTeams          RaceTeam[]
   raceSessions       RaceSession[]
 
-  @@unique([termId, courseId, code])
+  @@unique([schoolId, termId, courseId, code])
+  @@index([schoolId, termId])
   @@index([teacherId, termId])
   @@index([termId, period])
 }
@@ -946,6 +1018,9 @@ model AssessmentAttempt {
   expiresAt      DateTime?
   submittedAt    DateTime?
   lastAutosaveAt DateTime?
+  /// Unit Questions: when the next question may open — the answered
+  /// question's 2 minutes must be up first.
+  nextQuestionAt DateTime?
   /// Extra minutes granted by an accommodation on this attempt.
   extraMinutes   Int       @default(0)
 
@@ -1186,6 +1261,8 @@ model Announcement {
   scope       AnnouncementScope
   /// Set when scope is SECTION.
   sectionId   String?
+  /// The school, for announcements not tied to one class.
+  schoolId    String?
   title       String
   body        String
   isPinned    Boolean           @default(false)
@@ -1194,9 +1271,11 @@ model Announcement {
 
   author  User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
   section Section?           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  school  School?            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   reads   AnnouncementRead[]
 
   @@index([scope, publishedAt])
+  @@index([schoolId, publishedAt])
   @@index([sectionId, publishedAt])
 }
 
@@ -1300,12 +1379,16 @@ model CalendarEvent {
   allDay      Boolean           @default(false)
   location    String?
   sectionId   String?
+  /// The school, for events not tied to one class.
+  schoolId    String?
   createdById String?
 
   section   Section? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  school    School?  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([startAt])
+  @@index([schoolId, startAt])
   @@index([sectionId, startAt])
 }
 
@@ -1455,7 +1538,7 @@ model LiveAnswer {
 model GameProgress {
   id          String   @id @default(cuid())
   studentId   String
-  /// "code" or "call".
+  /// "code", "bug", "sprint", "call", "ticket", "quest" or "boss".
   game        String
   /// The level's id in the game's content, e.g. "cp-3-2".
   levelId     String
@@ -1528,4 +1611,246 @@ model QuestAnswer {
 
   @@unique([studentId, questionId])
   @@index([questionId])
+}
+
+// --- CB-NAT Review (Grade 10) -------------------------------------------------
+
+enum NatSubject {
+  ENGLISH
+  FILIPINO
+  MATH
+  SCIENCE
+  AP
+  MIXED
+}
+
+/// A CB-NAT practice test: questions given by the owner, shared by every
+/// school, answered one at a time against a 2-minute clock.
+model NatTest {
+  id          String     @id @default(cuid())
+  subject     NatSubject
+  title       String
+  description String?
+  maxAttempts Int        @default(3)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  questions NatQuestion[]
+  attempts  NatAttempt[]
+
+  @@unique([subject, title])
+}
+
+model NatQuestion {
+  id          String  @id @default(cuid())
+  testId      String
+  order       Int
+  prompt      String
+  explanation String?
+
+  test      NatTest       @relation(fields: [testId], references: [id], onDelete: Cascade)
+  options   NatOption[]
+  responses NatResponse[]
+
+  @@unique([testId, order])
+}
+
+model NatOption {
+  id         String  @id @default(cuid())
+  questionId String
+  order      Int
+  label      String
+  text       String
+  isCorrect  Boolean @default(false)
+
+  question NatQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model NatAttempt {
+  id             String        @id @default(cuid())
+  testId         String
+  studentId      String
+  attempt        Int           @default(1)
+  status         AttemptStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now())
+  submittedAt    DateTime?
+  /// When the open question was shown; null between questions.
+  openedAt       DateTime?
+  /// When the next question may open: the answered question's 2 minutes.
+  nextQuestionAt DateTime?
+  score          Float?
+  focusLosses    Int           @default(0)
+
+  test      NatTest        @relation(fields: [testId], references: [id], onDelete: Cascade)
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  responses NatResponse[]
+
+  @@unique([testId, studentId, attempt])
+  @@index([studentId, status])
+}
+
+model NatResponse {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  optionId   String?
+  isCorrect  Boolean  @default(false)
+  answeredAt DateTime @default(now())
+
+  attempt  NatAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question NatQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+}
+
+/// A short educational sponsor message shown to students on the results
+/// screen after they finish Unit Questions (never during questions). Every
+/// card is labeled "Sponsored" and names the sponsor. Managed by the owner.
+model SponsorCard {
+  id        String    @id @default(cuid())
+  /// null = every school
+  schoolId  String?
+  sponsor   String
+  icon      String    @default("💡")
+  heading   String
+  message   String
+  linkUrl   String?
+  linkLabel String?
+  color     String    @default("#f97316")
+  startsOn  DateTime?
+  endsOn    DateTime?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  stats SponsorStat[]
+
+  @@index([active])
+}
+
+/// Views and clicks of a sponsor card per month ("2026-12"), for reports.
+model SponsorStat {
+  id     String @id @default(cuid())
+  cardId String
+  month  String
+  views  Int    @default(0)
+  clicks Int    @default(0)
+
+  card SponsorCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, month])
+}
+
+/// The owner's switch: sponsor cards show only while this is on.
+model SponsorSetting {
+  id        String   @id @default("main")
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+/// One learner's attendance for one school day in their advisory section
+/// (School Form 2). Made by the adviser scanning the learner's Momo QR, or
+/// by hand; "Finish today" marks everyone not scanned as absent.
+model DailyAttendance {
+  id         String           @id @default(cuid())
+  homeroomId String
+  studentId  String
+  date       DateTime         @db.Date
+  status     AttendanceStatus @default(PRESENT)
+  scannedAt  DateTime?
+  markedById String?
+  /// When the parent was texted that the learner arrived (no repeats).
+  smsSentAt  DateTime?
+  updatedAt  DateTime         @updatedAt
+
+  homeroom Homeroom       @relation(fields: [homeroomId], references: [id], onDelete: Cascade)
+  student  StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@index([homeroomId, date])
+}
+
+/// A teacher's own Android phone, running SMS Gateway for Android (cloud
+/// mode), which sends attendance texts to parents from the teacher's number.
+model SmsGateway {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  /// The username shown in the app's Cloud Server section.
+  login       String
+  /// The password from the app, encrypted (AES-256-GCM).
+  secret      String
+  sendArrival Boolean  @default(true)
+  sendAbsent  Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A score column the teacher keeps by hand (a paper quiz, a project, a
+/// recitation…), counted with Momo's automatic work in the DepEd grade.
+model ManualItem {
+  id          String   @id @default(cuid())
+  sectionId   String
+  title       String
+  /// "WW" (Written Works), "PT" (Performance Tasks) or "QA" (Exams).
+  component   String
+  /// Term 1–3 (TLE, a one-term subject, always 1).
+  term        Int      @default(1)
+  maxPoints   Float
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  section Section       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  scores  ManualScore[]
+
+  @@index([sectionId])
+}
+
+/// One learner's score in a hand-kept column. No row = not entered yet.
+model ManualScore {
+  id        String   @id @default(cuid())
+  itemId    String
+  studentId String
+  score     Float
+  updatedAt DateTime @updatedAt
+
+  item    ManualItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, studentId])
+  @@index([studentId])
+}
+
+/// A parent-portal account (User with role PARENT) linked to one learner.
+model ParentLink {
+  id        String   @id @default(cuid())
+  parentId  String
+  studentId String
+  createdAt DateTime @default(now())
+
+  parent  User           @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+  @@index([studentId])
+}
+
+/// A score the teacher typed in the class record over one of Momo's own
+/// columns (a Unit Questions set, an assignment, "reviewer", "exam" or
+/// "stars"). It replaces Momo's score for that learner; deleting it brings
+/// Momo's back.
+model ScoreOverride {
+  id        String   @id @default(cuid())
+  sectionId String
+  studentId String
+  columnId  String
+  score     Float
+  updatedAt DateTime @updatedAt
+
+  section Section        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, studentId, columnId])
+  @@index([studentId])
 }

@@ -78,3 +78,35 @@ export function ageOn(birthDate: string | undefined, on: Date): number | null {
   if (on.getUTCMonth() + 1 < m || (on.getUTCMonth() + 1 === m && on.getUTCDate() < d)) age--;
   return age >= 0 && age < 100 ? age : null;
 }
+
+const SURNAME_PREFIX = /^(de|del|dela|delos|de los|san|sta|sto|santa|santo|van|von|la|las|los)$/i;
+
+/**
+ * "LastName, FirstName, M." for class records. Uses the SF1 name parts when
+ * saved; otherwise splits the account name (last word = last name).
+ */
+export function recordName(info: LearnerInfo, fallback: string): { name: string; sortKey: string } {
+  let last = info.lastName?.trim() ?? "";
+  let first = [info.firstName, info.extName].filter(Boolean).join(" ").trim();
+  let middle = info.middleName?.trim() ?? "";
+  if (!last) {
+    const raw = fallback.trim().replace(/\s+/g, " ");
+    if (raw.includes(",")) {
+      const [l, ...rest] = raw.split(",").map((x) => x.trim());
+      last = l ?? "";
+      first = rest.filter(Boolean).join(" ");
+      middle = "";
+    } else {
+      const words = raw.split(" ");
+      let i = words.length - 1;
+      while (i > 1 && SURNAME_PREFIX.test(words[i - 1]!)) i--;
+      last = words.slice(i).join(" ");
+      first = words.slice(0, i).join(" ");
+      middle = "";
+    }
+  }
+  if (!first) return { name: last, sortKey: last.toLowerCase() };
+  const mi = middle ? `${middle[0]!.toUpperCase()}.` : "";
+  const name = [last, first, mi].filter(Boolean).join(", ");
+  return { name, sortKey: `${last} ${first} ${middle}`.toLowerCase() };
+}

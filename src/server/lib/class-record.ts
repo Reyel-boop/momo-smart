@@ -9,7 +9,7 @@
  * like the report card (released assignments, the course Exam, class record).
  */
 import { examKindOf } from "~/lib/exam";
-import { readInfo } from "~/lib/learner-info";
+import { readInfo, recordName } from "~/lib/learner-info";
 import {
   componentOf,
   isSingleTerm,
@@ -531,6 +531,20 @@ export async function classRecord(db: Db, sectionId: string, term: 1 | 2 | 3) {
     return c.manual && i >= 0 ? i : 9;
   };
   columns.QA.sort((a, b) => rank(a) - rank(b));
+
+  // "LastName, Firstname, M." in alphabetical order by last name.
+  const named = new Map(
+    students.map((s) => [
+      s.id,
+      recordName(readInfo(s.info), s.user.name ?? s.studentNumber),
+    ]),
+  );
+  for (const l of learners) l.name = named.get(l.id)?.name ?? l.name;
+  learners.sort((a, b) =>
+    (named.get(a.id)?.sortKey ?? a.name).localeCompare(
+      named.get(b.id)?.sortKey ?? b.name,
+    ),
+  );
 
   const teacher = section.teacher.user;
   // "LAST, FIRST MIDDLE" for DepEd forms when the SF1 details are known.

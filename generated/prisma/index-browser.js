@@ -132,6 +132,9 @@ exports.Prisma.UserScalarFieldEnum = {
   title: 'title',
   isActive: 'isActive',
   mustChangePassword: 'mustChangePassword',
+  schoolId: 'schoolId',
+  isOwner: 'isOwner',
+  deletionRequestedAt: 'deletionRequestedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -176,14 +179,33 @@ exports.Prisma.StudentProfileScalarFieldEnum = {
   sectionId: 'sectionId',
   cumulativeGpa: 'cumulativeGpa',
   gpaPercentile: 'gpaPercentile',
-  photoUrl: 'photoUrl'
+  photoUrl: 'photoUrl',
+  sex: 'sex',
+  parentPhone: 'parentPhone',
+  parentSmsConsent: 'parentSmsConsent',
+  parentCode: 'parentCode',
+  info: 'info'
+};
+
+exports.Prisma.SchoolScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  depedId: 'depedId',
+  address: 'address',
+  region: 'region',
+  division: 'division',
+  district: 'district',
+  joinCode: 'joinCode',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.HomeroomScalarFieldEnum = {
   id: 'id',
+  schoolId: 'schoolId',
   name: 'name',
   gradeLevel: 'gradeLevel',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  adviserId: 'adviserId'
 };
 
 exports.Prisma.TeacherProfileScalarFieldEnum = {
@@ -249,6 +271,7 @@ exports.Prisma.CourseScalarFieldEnum = {
 
 exports.Prisma.SectionScalarFieldEnum = {
   id: 'id',
+  schoolId: 'schoolId',
   courseId: 'courseId',
   termId: 'termId',
   teacherId: 'teacherId',
@@ -256,7 +279,9 @@ exports.Prisma.SectionScalarFieldEnum = {
   period: 'period',
   room: 'room',
   capacity: 'capacity',
-  joinCode: 'joinCode'
+  joinCode: 'joinCode',
+  gameStarGoal: 'gameStarGoal',
+  gradeSource: 'gradeSource'
 };
 
 exports.Prisma.SectionMeetingScalarFieldEnum = {
@@ -536,6 +561,7 @@ exports.Prisma.AssessmentAttemptScalarFieldEnum = {
   expiresAt: 'expiresAt',
   submittedAt: 'submittedAt',
   lastAutosaveAt: 'lastAutosaveAt',
+  nextQuestionAt: 'nextQuestionAt',
   extraMinutes: 'extraMinutes',
   autoScore: 'autoScore',
   manualScore: 'manualScore',
@@ -635,6 +661,7 @@ exports.Prisma.AnnouncementScalarFieldEnum = {
   authorId: 'authorId',
   scope: 'scope',
   sectionId: 'sectionId',
+  schoolId: 'schoolId',
   title: 'title',
   body: 'body',
   isPinned: 'isPinned',
@@ -692,6 +719,7 @@ exports.Prisma.CalendarEventScalarFieldEnum = {
   allDay: 'allDay',
   location: 'location',
   sectionId: 'sectionId',
+  schoolId: 'schoolId',
   createdById: 'createdById'
 };
 
@@ -806,6 +834,145 @@ exports.Prisma.QuestAnswerScalarFieldEnum = {
   answeredAt: 'answeredAt'
 };
 
+exports.Prisma.NatTestScalarFieldEnum = {
+  id: 'id',
+  subject: 'subject',
+  title: 'title',
+  description: 'description',
+  maxAttempts: 'maxAttempts',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.NatQuestionScalarFieldEnum = {
+  id: 'id',
+  testId: 'testId',
+  order: 'order',
+  prompt: 'prompt',
+  explanation: 'explanation'
+};
+
+exports.Prisma.NatOptionScalarFieldEnum = {
+  id: 'id',
+  questionId: 'questionId',
+  order: 'order',
+  label: 'label',
+  text: 'text',
+  isCorrect: 'isCorrect'
+};
+
+exports.Prisma.NatAttemptScalarFieldEnum = {
+  id: 'id',
+  testId: 'testId',
+  studentId: 'studentId',
+  attempt: 'attempt',
+  status: 'status',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  openedAt: 'openedAt',
+  nextQuestionAt: 'nextQuestionAt',
+  score: 'score',
+  focusLosses: 'focusLosses'
+};
+
+exports.Prisma.NatResponseScalarFieldEnum = {
+  id: 'id',
+  attemptId: 'attemptId',
+  questionId: 'questionId',
+  optionId: 'optionId',
+  isCorrect: 'isCorrect',
+  answeredAt: 'answeredAt'
+};
+
+exports.Prisma.SponsorCardScalarFieldEnum = {
+  id: 'id',
+  schoolId: 'schoolId',
+  sponsor: 'sponsor',
+  icon: 'icon',
+  heading: 'heading',
+  message: 'message',
+  linkUrl: 'linkUrl',
+  linkLabel: 'linkLabel',
+  color: 'color',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SponsorStatScalarFieldEnum = {
+  id: 'id',
+  cardId: 'cardId',
+  month: 'month',
+  views: 'views',
+  clicks: 'clicks'
+};
+
+exports.Prisma.SponsorSettingScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DailyAttendanceScalarFieldEnum = {
+  id: 'id',
+  homeroomId: 'homeroomId',
+  studentId: 'studentId',
+  date: 'date',
+  status: 'status',
+  scannedAt: 'scannedAt',
+  markedById: 'markedById',
+  smsSentAt: 'smsSentAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SmsGatewayScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  login: 'login',
+  secret: 'secret',
+  sendArrival: 'sendArrival',
+  sendAbsent: 'sendAbsent',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ManualItemScalarFieldEnum = {
+  id: 'id',
+  sectionId: 'sectionId',
+  title: 'title',
+  component: 'component',
+  term: 'term',
+  maxPoints: 'maxPoints',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ManualScoreScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  studentId: 'studentId',
+  score: 'score',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ParentLinkScalarFieldEnum = {
+  id: 'id',
+  parentId: 'parentId',
+  studentId: 'studentId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ScoreOverrideScalarFieldEnum = {
+  id: 'id',
+  sectionId: 'sectionId',
+  studentId: 'studentId',
+  columnId: 'columnId',
+  score: 'score',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -834,7 +1001,8 @@ exports.Prisma.JsonNullValueFilter = {
 exports.UserRole = exports.$Enums.UserRole = {
   STUDENT: 'STUDENT',
   TEACHER: 'TEACHER',
-  ADMIN: 'ADMIN'
+  ADMIN: 'ADMIN',
+  PARENT: 'PARENT'
 };
 
 exports.GuardianRelationship = exports.$Enums.GuardianRelationship = {
@@ -1079,12 +1247,22 @@ exports.LiveGameStatus = exports.$Enums.LiveGameStatus = {
   FINISHED: 'FINISHED'
 };
 
+exports.NatSubject = exports.$Enums.NatSubject = {
+  ENGLISH: 'ENGLISH',
+  FILIPINO: 'FILIPINO',
+  MATH: 'MATH',
+  SCIENCE: 'SCIENCE',
+  AP: 'AP',
+  MIXED: 'MIXED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
   StudentProfile: 'StudentProfile',
+  School: 'School',
   Homeroom: 'Homeroom',
   TeacherProfile: 'TeacherProfile',
   Guardian: 'Guardian',
@@ -1144,7 +1322,21 @@ exports.Prisma.ModelName = {
   RaceTeam: 'RaceTeam',
   RaceMember: 'RaceMember',
   RaceSession: 'RaceSession',
-  QuestAnswer: 'QuestAnswer'
+  QuestAnswer: 'QuestAnswer',
+  NatTest: 'NatTest',
+  NatQuestion: 'NatQuestion',
+  NatOption: 'NatOption',
+  NatAttempt: 'NatAttempt',
+  NatResponse: 'NatResponse',
+  SponsorCard: 'SponsorCard',
+  SponsorStat: 'SponsorStat',
+  SponsorSetting: 'SponsorSetting',
+  DailyAttendance: 'DailyAttendance',
+  SmsGateway: 'SmsGateway',
+  ManualItem: 'ManualItem',
+  ManualScore: 'ManualScore',
+  ParentLink: 'ParentLink',
+  ScoreOverride: 'ScoreOverride'
 };
 
 /**
