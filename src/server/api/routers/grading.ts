@@ -934,6 +934,17 @@ export const gradingRouter = createTRPCRouter({
     }),
 
   /** Which terms this class may type grades for now (the admin's schedule). */
+  /** The school's grade-encoding schedule, for the dashboard card. */
+  encodingSchedule: teacherProcedure.query(async ({ ctx }) => {
+    const schoolId = ctx.session.user.schoolId;
+    if (!schoolId) return [];
+    return ctx.db.encodingWindow.findMany({
+      where: { schoolId },
+      orderBy: { term: "asc" },
+      select: { term: true, opensAt: true, closesAt: true },
+    });
+  }),
+
   encodingStatus: teacherProcedure
     .input(z.object({ sectionId: z.string() }))
     .query(async ({ ctx, input }) => {

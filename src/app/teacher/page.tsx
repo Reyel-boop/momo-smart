@@ -3,6 +3,7 @@ import { DownloadIcon } from "~/app/_components/icons";
 import { api } from "~/trpc/server";
 import { AlertsPanel } from "./_components/alerts-panel";
 import { AnnouncementButton } from "./_components/announcement-button";
+import { EncodingCard } from "./_components/encoding-card";
 import { DailyRoster } from "./_components/daily-roster";
 import { GradingQueue } from "./_components/grading-queue";
 import { OfficeHours } from "./_components/office-hours";
@@ -29,6 +30,7 @@ export default async function TeacherDashboard() {
     pacing,
     officeHours,
     agenda,
+    encoding,
   ] = await Promise.all([
     api.user.me(),
     api.dashboard.teacherOverview(),
@@ -41,6 +43,7 @@ export default async function TeacherDashboard() {
     api.dashboard.pacingSummary(),
     api.dashboard.officeHoursToday(),
     api.calendar.agenda({ from: now, to: in14Days }),
+    api.grading.encodingSchedule(),
   ]);
 
   const tutors = await tutorsFor(alerts.items);
@@ -102,6 +105,8 @@ export default async function TeacherDashboard() {
           />
         </div>
       </div>
+
+      <EncodingCard windows={encoding} />
 
       <StatCards
         totalEnrolled={overview.totalEnrolled}
