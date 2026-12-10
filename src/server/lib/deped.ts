@@ -262,15 +262,19 @@ export function termGrade(
 }
 
 /**
- * Terms where Summative Tests show in the class record but don't count in
- * the grade. None: both Summative Tests and the Term Exam count every term.
+ * Sections kept on the old rule so their grades stay as first given
+ * (Grade 9 Christopher and Cornelius, Grade 10 Dorothy and Daria): Summative
+ * Tests show but don't count in Term 2, and no Term Exam column is added.
+ * Every other section counts both Summative Tests and the Term Exam.
  */
-export const SUMMATIVE_SKIPPED_TERMS: number[] = [];
+export const isFrozenSection = (code: string) =>
+  /\b(christopher|cornelius|dorothy|daria)\b/i.test(code);
+export const SUMMATIVE_SKIPPED_TERMS: number[] = [2];
 export const isSummative = (title: string) =>
   /^summative test \d+$/i.test(title.trim());
 /**
  * Whether a teacher's column counts in the grade. `term` is the column's
  * term; for a one-term subject (TLE), the school term it was made in.
  */
-export const countsInGrade = (title: string, term: number) =>
-  !(isSummative(title) && SUMMATIVE_SKIPPED_TERMS.includes(term));
+export const countsInGrade = (title: string, term: number, frozen: boolean) =>
+  !(frozen && isSummative(title) && SUMMATIVE_SKIPPED_TERMS.includes(term));

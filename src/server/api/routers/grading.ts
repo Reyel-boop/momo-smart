@@ -21,6 +21,7 @@ import {
   type LearningArea,
   type ScoredItem,
   countsInGrade,
+  isFrozenSection,
 } from "~/server/lib/deped";
 import {
   assertStudentAccess,
@@ -1608,6 +1609,7 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
           section: {
             select: {
               id: true,
+              code: true,
               gradeSource: true,
               gradingTerm: true,
               course: {
@@ -1822,7 +1824,8 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
       const madeIn = isSingleTerm(area)
         ? termOf(m.item.createdAt, term.startDate, term.endDate)
         : termNo;
-      if (!countsInGrade(m.item.title, madeIn)) continue;
+      if (!countsInGrade(m.item.title, madeIn, isFrozenSection(section.code)))
+        continue;
       // A MAPEH part's column counts toward that part's grade.
       if (area === "MAPEH" && isMapehPart(m.item.part)) {
         const slot = (subject.parts[m.item.part] ??= {

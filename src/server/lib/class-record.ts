@@ -22,6 +22,7 @@ import {
   type LearningArea,
   type ScoredItem,
   countsInGrade,
+  isFrozenSection,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import { loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
@@ -176,6 +177,8 @@ async function classRecordOf(
   // Summative Tests: 25 items in junior high, 30 in senior high (Grade 11–12).
   const shs = /(?:^|[^0-9])(11|12)(?![0-9])/.test(section.course.code);
   const summativeItems = shs ? 30 : 25;
+  // The 4 kept sections stay on the old Summative rule (see isFrozenSection).
+  const frozen = isFrozenSection(section.code);
   // A class set to one term (teachers switch sections each term) has only
   // that term; everything in it counts there.
   const singleTerm = isSingleTerm(area) || section.gradingTerm !== null;
@@ -257,7 +260,7 @@ async function classRecordOf(
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(m.title, t),
+        skip: !countsInGrade(m.title, t, frozen),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -361,7 +364,7 @@ async function classRecordOf(
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(m.title, t),
+        skip: !countsInGrade(m.title, t, frozen),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -488,7 +491,7 @@ async function classRecordOf(
         title: m.title,
         possible: m.maxPoints,
         manual: true,
-        skip: !countsInGrade(m.title, t),
+        skip: !countsInGrade(m.title, t, frozen),
       });
       for (const id of ids)
         put(id, m.id, m.scores.find((x) => x.studentId === id)?.score ?? null);
@@ -556,13 +559,13 @@ async function classRecordOf(
         possible: summativeItems,
         manual: true,
         placeholder: true,
-        skip: !countsInGrade(title, t),
+        skip: !countsInGrade(title, t, frozen),
       });
     }
   }
   const isExam = (title: string) =>
     /^(term |termly )?exam$/i.test(title.trim());
-  if (!columns.QA.some((c) => isExam(c.title)))
+  if (!frozen && !columns.QA.some((c) => isExam(c.title)))
     columns.QA.push({
       id: `new:${TERM_EXAM}`,
       title: TERM_EXAM,

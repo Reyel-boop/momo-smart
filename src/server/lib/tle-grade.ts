@@ -28,6 +28,7 @@ import {
   WEIGHTS,
   type ScoredItem,
   countsInGrade,
+  isFrozenSection,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
@@ -124,6 +125,7 @@ export async function tleGradesForSection(
       gameStarGoal: true,
       gradeSource: true,
       gradingTerm: true,
+      code: true,
       course: { select: { code: true } },
       term: { select: { startDate: true, endDate: true } },
     },
@@ -283,7 +285,8 @@ export async function tleGradesForSection(
       const c = item.component as keyof typeof manual;
       if (!mine || !manual[c]) continue;
       // Summative Tests in a skipped term show but don't count.
-      if (!countsInGrade(item.title, term)) continue;
+      if (!countsInGrade(item.title, term, isFrozenSection(section.code)))
+        continue;
       manual[c].score += mine.score;
       manual[c].possible += item.maxPoints;
     }
