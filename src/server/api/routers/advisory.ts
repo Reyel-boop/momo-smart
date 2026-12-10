@@ -4,6 +4,7 @@
  * (or marks by hand), then finishes the day: everyone not scanned is
  * absent. SF2 for a month is made from those days.
  */
+import { LEARNING_AREAS } from "~/server/lib/deped";
 import { TRPCError } from "@trpc/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -740,11 +741,15 @@ export const advisoryRouter = createTRPCRouter({
         )),
       );
     }
-    // Subjects in report-card order; skip ones nobody in the section has.
-    const columns: Array<{ key: string; name: string }> = [];
+    // Every subject in report-card order (Junior High: all learning areas,
+    // even ones with no grades in Momo yet).
+    const columns: Array<{ key: string; name: string }> =
+      room.gradeLevel <= 10
+        ? LEARNING_AREAS.map((a) => ({ key: a.id, name: a.name }))
+        : [];
     for (const { card } of cards)
       for (const r of card?.rows ?? [])
-        if (r.inMomo && !columns.some((c) => c.key === r.key))
+        if (!columns.some((c) => c.key === r.key))
           columns.push({ key: r.key, name: r.name });
     const short = (key: string, name: string) =>
       ({
@@ -774,7 +779,6 @@ export const advisoryRouter = createTRPCRouter({
         sex: l.sex,
         subjects: Object.fromEntries(
           (card?.rows ?? [])
-            .filter((r) => r.inMomo)
             .map((r) => [
               r.key,
               { terms: r.terms, final: r.final, singleTerm: r.singleTerm },
