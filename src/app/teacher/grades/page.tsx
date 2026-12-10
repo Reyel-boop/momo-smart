@@ -196,65 +196,88 @@ export default async function GradesPage({
                 </tr>
               </thead>
               <tbody className="divide-line divide-y">
-                {gradebook.rows.map((row) => (
-                  <tr
-                    key={row.enrollmentId}
-                    className="hover:bg-canvas/60 transition"
-                  >
-                    <th
-                      scope="row"
-                      className="bg-surface sticky left-0 z-10 px-5 py-3 text-left font-normal"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Avatar name={row.student.name} size="sm" />
-                        <div className="min-w-0">
-                          <Link
-                            href={`/teacher/grades/student/${row.student.id}?section=${active.id}`}
-                            className="text-ink hover:text-brand block truncate text-sm font-bold hover:underline"
-                          >
-                            {row.student.name}
-                          </Link>
-                          <p className="text-muted text-xs whitespace-nowrap">
-                            #{row.student.studentNumber} ·{" "}
-                            <Link
-                              href={`/teacher/grades/student/${row.student.id}?section=${active.id}`}
-                              className="text-brand font-semibold hover:underline"
-                            >
-                              Report card
-                            </Link>{" "}
-                            ·{" "}
-                            <Link
-                              href={`/teacher/students/${row.student.id}/record`}
-                              className="text-brand font-semibold hover:underline"
-                            >
-                              Record
-                            </Link>
-                          </p>
-                        </div>
-                      </div>
-                    </th>
-                    <td className="px-4 py-3">
-                      {row.currentPercent === null ? (
-                        <span className="text-muted text-xs">—</span>
-                      ) : (
-                        <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                          <span className="text-ink text-sm font-extrabold">
-                            {row.currentPercent}%
-                          </span>
-                          <Pill tone="slate">{row.currentLetter}</Pill>
-                        </span>
-                      )}
-                    </td>
-                    {gradebook.assignments.map((assignment) => (
-                      <td key={assignment.id} className="px-4 py-3">
-                        <Cell
-                          cell={row.cells[assignment.id]}
-                          pointsPossible={assignment.pointsPossible}
-                        />
+                {[
+                  { label: "MALE", sex: (x: string | null) => x === "M" },
+                  { label: "FEMALE", sex: (x: string | null) => x === "F" },
+                  {
+                    label: "SEX NOT SET",
+                    sex: (x: string | null) => x !== "M" && x !== "F",
+                  },
+                ].flatMap((g) => {
+                  const rows = gradebook.rows.filter((r) =>
+                    g.sex(r.student.sex),
+                  );
+                  if (rows.length === 0) return [];
+                  return [
+                    <tr key={g.label} className="bg-slate-100">
+                      <td
+                        colSpan={2 + gradebook.assignments.length}
+                        className="px-5 py-1.5 text-xs font-extrabold tracking-wider text-slate-700"
+                      >
+                        {g.label} ({rows.length})
                       </td>
-                    ))}
-                  </tr>
-                ))}
+                    </tr>,
+                    ...rows.map((row) => (
+                      <tr
+                        key={row.enrollmentId}
+                        className="hover:bg-canvas/60 transition"
+                      >
+                        <th
+                          scope="row"
+                          className="bg-surface sticky left-0 z-10 px-5 py-3 text-left font-normal"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Avatar name={row.student.name} size="sm" />
+                            <div className="min-w-0">
+                              <Link
+                                href={`/teacher/grades/student/${row.student.id}?section=${active.id}`}
+                                className="text-ink hover:text-brand block truncate text-sm font-bold hover:underline"
+                              >
+                                {row.student.name}
+                              </Link>
+                              <p className="text-muted text-xs whitespace-nowrap">
+                                #{row.student.studentNumber} ·{" "}
+                                <Link
+                                  href={`/teacher/grades/student/${row.student.id}?section=${active.id}`}
+                                  className="text-brand font-semibold hover:underline"
+                                >
+                                  Report card
+                                </Link>{" "}
+                                ·{" "}
+                                <Link
+                                  href={`/teacher/students/${row.student.id}/record`}
+                                  className="text-brand font-semibold hover:underline"
+                                >
+                                  Record
+                                </Link>
+                              </p>
+                            </div>
+                          </div>
+                        </th>
+                        <td className="px-4 py-3">
+                          {row.currentPercent === null ? (
+                            <span className="text-muted text-xs">—</span>
+                          ) : (
+                            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                              <span className="text-ink text-sm font-extrabold">
+                                {row.currentPercent}%
+                              </span>
+                              <Pill tone="slate">{row.currentLetter}</Pill>
+                            </span>
+                          )}
+                        </td>
+                        {gradebook.assignments.map((assignment) => (
+                          <td key={assignment.id} className="px-4 py-3">
+                            <Cell
+                              cell={row.cells[assignment.id]}
+                              pointsPossible={assignment.pointsPossible}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    )),
+                  ];
+                })}
               </tbody>
             </table>
           </div>

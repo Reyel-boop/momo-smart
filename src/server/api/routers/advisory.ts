@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { createTRPCRouter, studentProcedure, teacherProcedure } from "~/server/api/trpc";
 import { buildReportCard } from "~/server/api/routers/grading";
-import { learnerInfo, readInfo } from "~/lib/learner-info";
+import { learnerInfo, readInfo, recordName } from "~/lib/learner-info";
 import { newParentCode } from "~/server/lib/parent-code";
 import { phMobile, sealSecret, sendThroughPhone, textParents } from "~/server/lib/parent-sms";
 import { dateOf, manilaDate, readStudentQr, studentQr } from "~/server/lib/student-qr";
@@ -35,7 +35,7 @@ async function myHomeroom(db: PrismaClient, userId: string) {
 }
 
 async function learnersOf(db: PrismaClient, homeroomId: string) {
-  return db.studentProfile.findMany({
+  const rows = await db.studentProfile.findMany({
     where: { sectionId: homeroomId, user: { isActive: true } },
     select: {
       id: true,
@@ -44,10 +44,15 @@ async function learnersOf(db: PrismaClient, homeroomId: string) {
       photoUrl: true,
       parentPhone: true,
       parentSmsConsent: true,
+      info: true,
       user: { select: { name: true, image: true } },
     },
     orderBy: { user: { name: "asc" } },
   });
+  // Alphabetical by last name, as on DepEd forms.
+  return rows
+    .map((r) => ({ ...r, formal: recordName(readInfo(r.info), r.user.name ?? r.studentNumber) }))
+    .sort((a, b) => a.formal.sortKey.localeCompare(b.formal.sortKey));
 }
 
 export const advisoryRouter = createTRPCRouter({
@@ -351,7 +356,7 @@ export const advisoryRouter = createTRPCRouter({
         schoolDays,
         learners: learners.map((l) => ({
           id: l.id,
-          name: l.user.name ?? l.studentNumber,
+          name: l.formal.name,
           lrn: l.studentNumber,
           sex: l.sex,
           days: byStudent.get(l.id) ?? {},

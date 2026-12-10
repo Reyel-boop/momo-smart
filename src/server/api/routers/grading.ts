@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { readInfo, recordName } from "~/lib/learner-info";
 
 import { createTRPCRouter, teacherProcedure } from "~/server/api/trpc";
 import { EXAM_GRACE_SECONDS, EXAM_WHERE, examIdFor } from "~/server/lib/exam";
@@ -569,6 +570,8 @@ export const gradingRouter = createTRPCRouter({
               select: {
                 id: true,
                 studentNumber: true,
+                sex: true,
+                info: true,
                 user: { select: { name: true, image: true } },
                 submissions: {
                   where: { assignment: { sectionId: input.sectionId } },
@@ -587,6 +590,20 @@ export const gradingRouter = createTRPCRouter({
         }),
       ]);
 
+      // "LastName, Firstname, M.", alphabetical by last name.
+      const named = new Map(
+        enrollments.map((e) => [
+          e.id,
+          recordName(
+            readInfo(e.student.info),
+            e.student.user.name ?? e.student.studentNumber,
+          ),
+        ]),
+      );
+      enrollments.sort((a, b) =>
+        named.get(a.id)!.sortKey.localeCompare(named.get(b.id)!.sortKey),
+      );
+
       return {
         assignments,
         rows: enrollments.map((enrollment) => ({
@@ -594,7 +611,8 @@ export const gradingRouter = createTRPCRouter({
           student: {
             id: enrollment.student.id,
             studentNumber: enrollment.student.studentNumber,
-            name: enrollment.student.user.name,
+            name: named.get(enrollment.id)!.name,
+            sex: enrollment.student.sex,
             image: enrollment.student.user.image,
           },
           currentPercent: enrollment.currentPercent,
