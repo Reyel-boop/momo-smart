@@ -312,7 +312,12 @@ function TleGradeCard({
 }: {
   sectionId: string;
   tle: TleData;
-  students: Array<{ id: string; name: string | null; studentNumber: string }>;
+  students: Array<{
+    id: string;
+    name: string | null;
+    studentNumber: string;
+    sex: string | null;
+  }>;
 }) {
   const th = "px-3 py-3 whitespace-nowrap";
   const td = "px-3 py-3 whitespace-nowrap text-sm";
@@ -349,89 +354,111 @@ function TleGradeCard({
               </tr>
             </thead>
             <tbody className="divide-line divide-y">
-              {students.map((s) => {
-                const r = tle.rows[s.id];
-                if (!r) return null;
-                return (
-                  <tr key={s.id} className="hover:bg-canvas/60 transition">
-                    <th
-                      scope="row"
-                      className="bg-surface sticky left-0 z-10 py-3 pr-3 pl-5 text-left font-normal"
+              {[
+                { label: "MALE", has: (x: string | null) => x === "M" },
+                { label: "FEMALE", has: (x: string | null) => x === "F" },
+                {
+                  label: "SEX NOT SET",
+                  has: (x: string | null) => x !== "M" && x !== "F",
+                },
+              ].flatMap((g) => {
+                const list = students.filter(
+                  (s) => g.has(s.sex) && tle.rows[s.id],
+                );
+                if (list.length === 0) return [];
+                return [
+                  <tr key={g.label} className="bg-slate-100">
+                    <td
+                      colSpan={6}
+                      className="px-5 py-1.5 text-xs font-extrabold tracking-wider text-slate-700"
                     >
-                      <Link
-                        href={`/teacher/grades/student/${s.id}?section=${sectionId}`}
-                        className="text-ink hover:text-brand block max-w-[200px] truncate text-sm font-bold hover:underline"
-                      >
-                        {s.name}
-                      </Link>
-                      <span className="text-muted text-xs">
-                        #{s.studentNumber}
-                      </span>
-                    </th>
-                    <td className={td}>
-                      <span className="text-ink font-bold">
-                        {r.ww ? `${r.ww.percent}%` : "—"}
-                      </span>
-                      <span className={sub}>
-                        Unit Q {r.unitQuestions.done}/{r.unitQuestions.total}{" "}
-                        sets · {r.unitQuestions.score}/
-                        {r.unitQuestions.possible}
-                      </span>
-                      {r.reviewer && (
-                        <span className={sub}>
-                          Reviewer{" "}
-                          {r.reviewer.taken
-                            ? `${r.reviewer.score}/${r.reviewer.possible}`
-                            : "not taken"}
-                        </span>
-                      )}
+                      {g.label} ({list.length})
                     </td>
-                    <td className={td}>
-                      <span className="text-ink font-bold">
-                        {r.pt.percent}%
-                      </span>
-                      <span className={sub}>
-                        {r.pt.stars} / {r.pt.possible} stars
-                      </span>
-                    </td>
-                    <td className={td}>
-                      {r.qa ? (
-                        <>
+                  </tr>,
+                  ...list.map((s) => {
+                    const r = tle.rows[s.id]!;
+                    return (
+                      <tr key={s.id} className="hover:bg-canvas/60 transition">
+                        <th
+                          scope="row"
+                          className="bg-surface sticky left-0 z-10 py-3 pr-3 pl-5 text-left font-normal"
+                        >
+                          <Link
+                            href={`/teacher/grades/student/${s.id}?section=${sectionId}`}
+                            className="text-ink hover:text-brand block max-w-[200px] truncate text-sm font-bold hover:underline"
+                          >
+                            {s.name}
+                          </Link>
+                          <span className="text-muted text-xs">
+                            #{s.studentNumber}
+                          </span>
+                        </th>
+                        <td className={td}>
                           <span className="text-ink font-bold">
-                            {r.qa.percent}%
+                            {r.ww ? `${r.ww.percent}%` : "—"}
                           </span>
                           <span className={sub}>
-                            Exam{" "}
-                            {r.qa.taken
-                              ? `${r.qa.score}/${r.qa.possible}`
-                              : "not taken"}
+                            Unit Q {r.unitQuestions.done}/
+                            {r.unitQuestions.total} sets ·{" "}
+                            {r.unitQuestions.score}/{r.unitQuestions.possible}
                           </span>
-                        </>
-                      ) : (
-                        <span className="text-muted text-xs">
-                          {!tle.hasExam
-                            ? "—"
-                            : r.examInProgress
-                              ? "Taking the Exam (not submitted)"
-                              : "Exam not open yet"}
-                        </span>
-                      )}
-                    </td>
-                    <td className={td}>
-                      {r.initial === null ? "—" : `${r.initial}%`}
-                    </td>
-                    <td className={td}>
-                      <span
-                        className={`text-base font-extrabold ${tone(r.grade)}`}
-                      >
-                        {r.grade ?? "—"}
-                      </span>
-                      {r.descriptor && (
-                        <span className={sub}>{r.descriptor}</span>
-                      )}
-                    </td>
-                  </tr>
-                );
+                          {r.reviewer && (
+                            <span className={sub}>
+                              Reviewer{" "}
+                              {r.reviewer.taken
+                                ? `${r.reviewer.score}/${r.reviewer.possible}`
+                                : "not taken"}
+                            </span>
+                          )}
+                        </td>
+                        <td className={td}>
+                          <span className="text-ink font-bold">
+                            {r.pt.percent}%
+                          </span>
+                          <span className={sub}>
+                            {r.pt.stars} / {r.pt.possible} stars
+                          </span>
+                        </td>
+                        <td className={td}>
+                          {r.qa ? (
+                            <>
+                              <span className="text-ink font-bold">
+                                {r.qa.percent}%
+                              </span>
+                              <span className={sub}>
+                                Exam{" "}
+                                {r.qa.taken
+                                  ? `${r.qa.score}/${r.qa.possible}`
+                                  : "not taken"}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-muted text-xs">
+                              {!tle.hasExam
+                                ? "—"
+                                : r.examInProgress
+                                  ? "Taking the Exam (not submitted)"
+                                  : "Exam not open yet"}
+                            </span>
+                          )}
+                        </td>
+                        <td className={td}>
+                          {r.initial === null ? "—" : `${r.initial}%`}
+                        </td>
+                        <td className={td}>
+                          <span
+                            className={`text-base font-extrabold ${tone(r.grade)}`}
+                          >
+                            {r.grade ?? "—"}
+                          </span>
+                          {r.descriptor && (
+                            <span className={sub}>{r.descriptor}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  }),
+                ];
               })}
             </tbody>
           </table>
