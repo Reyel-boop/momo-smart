@@ -49,18 +49,22 @@ export async function ClassRecordPanel({
       minute: "2-digit",
     });
   const openNow = enc.terms.filter((t) => t.open && t.closesAt);
-  const notice = !enc.scheduled
-    ? null
-    : openNow.length > 0
-      ? `✏️ Encoding open: ${openNow.map((t) => `Term ${t.term} until ${fmt(t.closesAt!)}`).join(", ")}`
-      : "🔒 Grade encoding is closed. Your school admin sets when it opens.";
+  const notice = enc.frozen
+    ? "🔒 This class record is locked. Its grades are final and can't be edited."
+    : !enc.scheduled
+      ? null
+      : openNow.length > 0
+        ? `✏️ Encoding open: ${openNow.map((t) => `Term ${t.term} until ${fmt(t.closesAt!)}`).join(", ")}`
+        : "🔒 Grade encoding is closed. Your school admin sets when it opens.";
   return (
     <section className="border-line bg-surface shadow-card space-y-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-ink text-lg font-extrabold">📋 Class record</h2>
         </div>
-        <SourceToggle sectionId={sectionId} source={r.source} />
+        {!enc.frozen && (
+          <SourceToggle sectionId={sectionId} source={r.source} />
+        )}
       </div>
 
       {(r.mapehParts || part) && (

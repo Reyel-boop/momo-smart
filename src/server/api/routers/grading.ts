@@ -1092,6 +1092,7 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      await assertCanEncode(ctx.db, input.sectionId, null);
       const res = await ctx.db.enrollment.updateMany({
         where: { sectionId: input.sectionId, studentId: input.studentId },
         data: {
@@ -1140,6 +1141,7 @@ export const gradingRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertTeachesSection(ctx.db, ctx.session.user, input.sectionId);
+      await assertCanEncode(ctx.db, input.sectionId, null);
       await ctx.db.section.update({
         where: { id: input.sectionId },
         data: { gradeSource: input.source },

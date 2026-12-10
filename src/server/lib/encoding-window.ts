@@ -1,6 +1,10 @@
 import { TRPCError } from "@trpc/server";
 
-import { isSingleTerm, learningAreaOf } from "~/server/lib/deped";
+import {
+  isFrozenSection,
+  isSingleTerm,
+  learningAreaOf,
+} from "~/server/lib/deped";
 import type { PrismaClient } from "../../../generated/prisma";
 
 type Db = PrismaClient;
@@ -28,6 +32,8 @@ export type EncodingStatus = {
   singleTerm: boolean;
   /** The one term this class covers, when the admin set one. */
   classTerm: number | null;
+  /** One of the 4 kept sections: nobody may edit its class record. */
+  frozen: boolean;
 };
 
 /** Which terms a class may type grades for right now. */
@@ -40,6 +46,7 @@ export async function encodingStatus(
     select: {
       schoolId: true,
       gradingTerm: true,
+      code: true,
       course: {
         select: { code: true, department: { select: { code: true } } },
       },
@@ -56,6 +63,7 @@ export async function encodingStatus(
     scheduled,
     singleTerm: isSingleTerm(learningAreaOf(section.course)),
     classTerm: section.gradingTerm,
+    frozen: isFrozenSection(section.code),
     terms: [1, 2, 3].map((term) => {
       const w = windows.find((x) => x.term === term);
       return {
@@ -72,6 +80,7 @@ export async function encodingStatus(
 
 /** True when grades for this term (or, for TLE, any term) may be typed now. */
 export function canEncode(s: EncodingStatus, term: number | null) {
+  if (s.frozen) return false;
   if (!s.scheduled) return true;
   if (s.classTerm !== null) term = s.classTerm;
   if (s.singleTerm || term === null) return s.terms.some((t) => t.open);
@@ -85,6 +94,11 @@ export async function assertCanEncode(
   term: number | null,
 ) {
   const s = await encodingStatus(db, sectionId);
+  if (s.frozen)
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "This class record is locked. Its grades are final.",
+    });
   if (canEncode(s, term)) return;
   const t = s.singleTerm || term === null ? null : s.terms[term - 1];
   const next = (t ? [t] : s.terms)

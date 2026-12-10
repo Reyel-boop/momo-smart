@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { canEncode } from "~/server/lib/encoding-window";
 import { api } from "~/trpc/server";
 
 import { RecordSheet } from "./record-sheet";
@@ -36,6 +37,8 @@ export default async function ClassRecordPage({
   }
   const term = Math.min(3, Math.max(1, Number(t) || 1));
   const r = await api.grading.classRecord({ sectionId: section, term });
+  const enc = await api.grading.encodingStatus({ sectionId: section });
+  const locked = !canEncode(enc, r.term);
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-4">
@@ -60,7 +63,9 @@ export default async function ClassRecordPage({
             ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <SourceToggle sectionId={section} source={r.source} />
+          {!enc.frozen && (
+            <SourceToggle sectionId={section} source={r.source} />
+          )}
           <PrintButton />
         </div>
       </div>
@@ -103,7 +108,9 @@ export default async function ClassRecordPage({
           </p>
         </div>
 
-        <RecordSheet sectionId={section} r={r} />
+        <fieldset disabled={locked} className="min-w-0">
+          <RecordSheet sectionId={section} r={r} />
+        </fieldset>
         <p className="mt-2 text-[8px] text-slate-500">
           PS = total ÷ highest possible × 100. WS = PS × weight. Initial Grade =
           sum of WS; Term Grade from the Adjusted Transmutation Table for SY
