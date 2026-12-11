@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { classRecord } from "~/server/lib/class-record";
 import { retryDelay, retryNetwork } from "~/lib/retry";
+import { descriptor } from "~/server/lib/deped";
 import { api } from "~/trpc/react";
 
 type Data = Awaited<ReturnType<typeof classRecord>>;
@@ -23,17 +24,6 @@ const EXAM_COLS = [
   { id: "ST2", label: "WS ST2", max: 30 },
   { id: "TE", label: "WS TE", max: 40 },
 ] as const;
-/** DepEd descriptor for a term grade. */
-const descriptorOf = (g: number) =>
-  g >= 90
-    ? "Outstanding"
-    : g >= 85
-      ? "Very Satisfactory"
-      : g >= 80
-        ? "Satisfactory"
-        : g >= 75
-          ? "Fairly Satisfactory"
-          : "Did Not Meet Expectations";
 /** Short header for a column (ST1, ST2, TE, or its own title). */
 const shortTitle = (title: string) =>
   /^summative test 1$/i.test(title)
@@ -834,7 +824,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   <td
                     className={`${cell} font-bold whitespace-nowrap ${fail ? "text-rose-700" : "text-slate-800"}`}
                   >
-                    {l.grade === null ? "" : descriptorOf(l.grade)}
+                    {l.grade === null ? "" : descriptor(l.grade)}
                   </td>
                 </tr>
               );

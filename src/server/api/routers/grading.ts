@@ -920,6 +920,10 @@ export const gradingRouter = createTRPCRouter({
         currentTerm: first.currentTerm,
         course: first.course,
         section: first.section,
+        school: first.school,
+        schoolYear: first.schoolYear,
+        teacher: first.teacher,
+        gradeLevel: first.gradeLevel,
         learners: first.learners.map((l) => ({
           id: l.id,
           name: l.name,

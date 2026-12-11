@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { descriptor } from "~/server/lib/deped";
 import { api, type RouterOutputs } from "~/trpc/react";
 
 type Sheet = RouterOutputs["grading"]["gradeSheet"];
 type Learner = Sheet["learners"][number];
 
-const cell = "border border-slate-300 px-2 py-1.5";
+const cell = "border border-slate-500 px-2 py-1";
 
 /** Final grade: the average of the term grades, once all are in. */
 function finalOf(l: Learner) {
@@ -48,7 +49,7 @@ export function GradeSheet({
     onSuccess: () => setError(null),
   });
 
-  const terms = s.singleTerm ? [s.classTerm] : [1, 2, 3];
+  const terms = [1, 2, 3];
   const now = s.singleTerm ? s.classTerm : s.currentTerm;
   const males = s.learners.filter((l) => l.sex === "M");
   const females = s.learners.filter((l) => l.sex === "F");
@@ -61,7 +62,8 @@ export function GradeSheet({
     : null;
   const failing = inNow.filter((g) => g < 75).length;
 
-  const open = (t: number) => openTerms[t - 1] ?? true;
+  const open = (t: number) =>
+    (!s.singleTerm || t === s.classTerm) && (openTerms[t - 1] ?? true);
 
   const commit = (l: Learner, t: number) => {
     const key = `${l.id}:${t}`;
@@ -155,47 +157,43 @@ export function GradeSheet({
               </td>
             );
           })}
-          {!s.singleTerm && (
-            <td
-              className={`${cell} text-center font-extrabold ${fin !== null && fin < 75 ? "text-rose-700" : "text-slate-800"}`}
-            >
-              {fin ?? ""}
-            </td>
-          )}
-          <td
-            className={`${cell} text-center text-xs font-bold ${(() => {
-              const g = s.singleTerm ? l.grades[s.classTerm - 1]?.grade : fin;
-              return g === null || g === undefined
-                ? ""
-                : g < 75
-                  ? "text-rose-700"
-                  : "text-emerald-700";
-            })()}`}
-          >
-            {(() => {
-              const g = s.singleTerm ? l.grades[s.classTerm - 1]?.grade : fin;
-              return g === null || g === undefined
-                ? ""
-                : g < 75
-                  ? "Failed"
-                  : "Passed";
-            })()}
-          </td>
+          {(() => {
+            const g = s.singleTerm
+              ? (l.grades[s.classTerm - 1]?.grade ?? null)
+              : fin;
+            return [
+              <td
+                key="f"
+                className={`${cell} text-center font-extrabold ${g !== null && g < 75 ? "text-rose-700" : "text-slate-900"}`}
+              >
+                {g ?? ""}
+              </td>,
+              <td key="d" className={`${cell} text-center`}>
+                {g === null ? "" : descriptor(g)}
+              </td>,
+              <td
+                key="r"
+                className={`${cell} text-center font-bold ${g !== null && g < 75 ? "text-rose-700" : ""}`}
+              >
+                {g === null ? "" : g < 75 ? "FAILED" : "PASSED"}
+              </td>,
+            ];
+          })()}
         </tr>
       );
     });
 
-  const span = 3 + terms.length + (s.singleTerm ? 0 : 1);
+  const span = 2 + terms.length + 3;
   const group = (label: string, list: Learner[]) =>
     list.length === 0
       ? []
       : [
-          <tr key={label} className="bg-slate-100">
+          <tr key={label} className="bg-slate-200">
             <td
               colSpan={span}
-              className="px-3 py-1.5 text-xs font-extrabold tracking-wider text-slate-700"
+              className={`${cell} text-xs font-extrabold tracking-wider text-slate-800`}
             >
-              {label} ({list.length})
+              {label}
             </td>
           </tr>,
           ...rows(list),
@@ -245,41 +243,76 @@ export function GradeSheet({
         ))}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm text-slate-900">
-          <thead className="bg-slate-50 text-xs font-bold text-slate-700">
-            <tr>
-              <th className={`${cell} w-10`}>#</th>
-              <th className={`${cell} text-left`}>Learner name</th>
-              {terms.map((t) => (
-                <th key={t} className={`${cell} whitespace-nowrap`}>
-                  {`Term ${t}`}
-                  {scheduled ? (
-                    <span
-                      className={`ml-1 rounded px-1.5 text-[10px] ${open(t) ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}
-                    >
-                      {open(t) ? "Open" : "Closed"}
-                    </span>
-                  ) : (
-                    !s.singleTerm &&
-                    t === now && (
-                      <span className="ml-1 rounded bg-emerald-100 px-1.5 text-[10px] text-emerald-800">
-                        Now
-                      </span>
-                    )
-                  )}
+      <div className="overflow-x-auto bg-white p-3 text-slate-900">
+        <div className="min-w-[760px]">
+          <p className="text-center text-2xl font-black">
+            Summary of Quarterly Grades
+          </p>
+          <div className="mt-3 grid grid-cols-[auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1.5 text-sm">
+            {[
+              ["REGION", s.school.region],
+              ["DIVISION", s.school.division],
+              ["SCHOOL NAME", s.school.name],
+              ["SCHOOL ID", s.school.depedId],
+            ].map(([k, v]) => (
+              <div key={k} className="contents">
+                <span className="text-right font-extrabold">{k}</span>
+                <span className="border border-slate-500 px-2 py-0.5 text-center">
+                  {v ?? ""}
+                </span>
+              </div>
+            ))}
+          </div>
+          <table className="mt-3 w-full border-collapse text-sm">
+            <thead className="text-xs font-bold">
+              <tr>
+                <th className={`${cell} text-base`} colSpan={2} rowSpan={3}>
+                  LEARNERS&apos; NAMES
                 </th>
-              ))}
-              {!s.singleTerm && <th className={cell}>Final</th>}
-              <th className={cell}>Remarks</th>
-            </tr>
-          </thead>
-          <tbody>
-            {group("MALE", males)}
-            {group("FEMALE", females)}
-            {group("SEX NOT SET", others)}
-          </tbody>
-        </table>
+                <th className={`${cell} text-left`} colSpan={3}>
+                  GRADE &amp; SECTION:{" "}
+                  <span className="font-normal">
+                    {s.gradeLevel} - {s.section}
+                  </span>
+                </th>
+                <th className={`${cell} text-left`} colSpan={3}>
+                  SCHOOL YEAR:{" "}
+                  <span className="font-normal">{s.schoolYear}</span>
+                </th>
+              </tr>
+              <tr>
+                <th className={`${cell} text-left`} colSpan={3}>
+                  TEACHER: <span className="font-normal">{s.teacher}</span>
+                </th>
+                <th className={`${cell} text-left`} colSpan={3}>
+                  SUBJECT: <span className="font-normal">{s.course}</span>
+                </th>
+              </tr>
+              <tr>
+                {terms.map((t) => (
+                  <th key={t} className={`${cell} whitespace-nowrap`}>
+                    {`TERM ${t}`}
+                    {scheduled && (!s.singleTerm || t === s.classTerm) ? (
+                      <span
+                        className={`ml-1 rounded px-1.5 text-[10px] print:hidden ${open(t) ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}
+                      >
+                        {open(t) ? "Open" : "Closed"}
+                      </span>
+                    ) : null}
+                  </th>
+                ))}
+                <th className={cell}>FINAL GRADE</th>
+                <th className={cell}>DESCRIPTOR</th>
+                <th className={cell}>REMARK</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group("MALE", males)}
+              {group("FEMALE", females)}
+              {group("SEX NOT SET", others)}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <p
