@@ -86,7 +86,6 @@ export default async function SummarySheetPage({
   const others = rows.filter((r) => r.sex !== "M" && r.sex !== "F");
   const excellent = rows.filter((r) => r.excellent).length;
   const needHelp = rows.filter((r) => r.failed > 0).length;
-  const cell = "border border-slate-300 px-2 py-1.5 text-center";
   const tone = (g: number | null) =>
     g === null
       ? ""
