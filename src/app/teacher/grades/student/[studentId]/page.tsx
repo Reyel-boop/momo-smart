@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DESCRIPTORS, descriptor } from "~/server/lib/deped";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 import { PrintButton } from "./print-button";
 
@@ -35,7 +36,10 @@ export default async function ReportCardPage({
 }) {
   const { studentId } = await params;
   const { section } = await searchParams;
-  const card = await load(studentId);
+  const [card, head] = await Promise.all([
+    load(studentId),
+    api.advisory.signatory(),
+  ]);
   const back = section
     ? `/teacher/grades?section=${encodeURIComponent(section)}`
     : "/teacher/grades";
@@ -235,10 +239,7 @@ export default async function ReportCardPage({
               <div className="border-b border-slate-500 pt-6" />
               <p className="mt-1 text-center">Class Adviser</p>
             </div>
-            <div>
-              <div className="border-b border-slate-500 pt-6" />
-              <p className="mt-1 text-center">School Principal</p>
-            </div>
+            <Signatory name={head.name} title={head.title} />
           </div>
         </div>
 

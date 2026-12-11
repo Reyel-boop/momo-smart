@@ -74,6 +74,21 @@ async function learnersOf(db: PrismaClient, homeroomId: string) {
 }
 
 export const advisoryRouter = createTRPCRouter({
+  /** The principal who signs the school forms (set by the school admin). */
+  signatory: teacherProcedure.query(async ({ ctx }) => {
+    const id = ctx.session.user.schoolId;
+    const s = id
+      ? await ctx.db.school.findUnique({
+          where: { id },
+          select: { principalName: true, principalTitle: true },
+        })
+      : null;
+    return {
+      name: s?.principalName?.toUpperCase() ?? "",
+      title: s?.principalTitle ?? "School Principal",
+    };
+  }),
+
   /** A learner's anecdotal record (adviser only). */
   anecdotes: teacherProcedure
     .input(z.object({ studentId: z.string() }))

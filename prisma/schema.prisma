@@ -195,6 +195,10 @@ model School {
   region    String?
   division  String?
   district  String?
+  /// Signs the school forms: "Noted by" / "Certified correct" (SF1, SF2, SF5, SF9, SF10).
+  principalName  String?
+  /// e.g. "Principal I", "School Head".
+  principalTitle String?
   /// Teachers (and students without a class code) sign up with this code.
   joinCode  String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
   createdAt DateTime @default(now())

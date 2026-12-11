@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 5 · Momo Smart" };
@@ -25,7 +26,10 @@ const ACTIONS = ["Promoted", "Summer Remedial Class", "Retained"] as const;
 
 /** School Form 5: Report on Promotion and Learning Progress & Achievement. */
 export default async function Sf5Page() {
-  const y = await api.advisory.yearEnd();
+  const [y, head] = await Promise.all([
+    api.advisory.yearEnd(),
+    api.advisory.signatory(),
+  ]);
   const cell = "border border-slate-500 px-1.5 py-1";
   const groups = [
     ["MALE", y.rows.filter((r) => r.sex === "M")],
@@ -140,8 +144,7 @@ export default async function Sf5Page() {
               <div className="mt-5 border-b border-slate-600 text-center font-bold">{y.adviser}</div>
               <p className="text-center">Class Adviser</p>
               <p className="mt-4">Certified correct &amp; submitted:</p>
-              <div className="mt-5 border-b border-slate-600" />
-              <p className="text-center">School Head</p>
+              <Signatory name={head.name} title={head.title} />
             </div>
           </div>
         </div>

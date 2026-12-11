@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 2 · Momo Smart" };
@@ -35,7 +36,10 @@ function Mark({ status, school }: { status: string | undefined; school: boolean 
 export default async function Sf2Page({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const { month: q } = await searchParams;
   const month = q && /^\d{4}-\d{2}$/.test(q) ? q : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }).slice(0, 7);
-  const data = await api.advisory.sf2({ month });
+  const [data, head] = await Promise.all([
+    api.advisory.sf2({ month }),
+    api.advisory.signatory(),
+  ]);
   const [y, m] = month.split("-").map(Number) as [number, number];
   const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
   const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
@@ -233,7 +237,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
               <div className="mt-6 border-b border-slate-600 text-center font-bold">{data.adviser}</div>
               <p className="text-center">(Signature of Teacher over Printed Name)</p>
               <p className="mt-4">Attested by:</p>
-              <div className="mt-6 border-b border-slate-600" />
+              <Signatory name={head.name} title={head.title} />
               <p className="text-center">(Signature of School Head over Printed Name)</p>
             </div>
           </div>

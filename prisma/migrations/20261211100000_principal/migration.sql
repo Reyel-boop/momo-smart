@@ -1,0 +1,2 @@
+ALTER TABLE "School" ADD COLUMN IF NOT EXISTS "principalName" TEXT;
+ALTER TABLE "School" ADD COLUMN IF NOT EXISTS "principalTitle" TEXT;

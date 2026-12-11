@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ageOn } from "~/lib/learner-info";
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 1 · Momo Smart" };
@@ -20,7 +21,10 @@ const mdY = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(5, 
 
 /** School Form 1 (SF1) School Register of the advisory section. */
 export default async function Sf1Page() {
-  const r = await api.advisory.sf1();
+  const [r, head] = await Promise.all([
+    api.advisory.sf1(),
+    api.advisory.signatory(),
+  ]);
   // DepEd: age as of October 31 of the school year's first calendar year.
   const startYear = Number(/\d{4}/.exec(r.schoolYear ?? "")?.[0]) || new Date().getFullYear();
   const ageDate = new Date(Date.UTC(startYear, 9, 31));
@@ -140,7 +144,7 @@ export default async function Sf1Page() {
           </div>
           <div>
             <p>Certified correct:</p>
-            <div className="mt-5 border-b border-slate-600" />
+            <Signatory name={head.name} title={head.title} />
             <p className="text-center">(Signature of School Head over Printed Name)</p>
           </div>
         </div>

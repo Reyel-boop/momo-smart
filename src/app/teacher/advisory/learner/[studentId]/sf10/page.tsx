@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
 import { nameParts, recordName } from "~/lib/learner-info";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 10 · Momo Smart" };
@@ -28,7 +29,10 @@ function Field({ label, value, wide }: { label: string; value?: string | number 
 /** School Form 10 (SF10-JHS): Learner's Permanent Academic Record. */
 export default async function Sf10Page({ params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = await params;
-  const r = await api.advisory.sf10({ studentId });
+  const [r, head] = await Promise.all([
+    api.advisory.sf10({ studentId }),
+    api.advisory.signatory(),
+  ]);
   const i = r.learner.info;
   const n = nameParts(i, r.learner.name);
   const card = r.card;
@@ -181,7 +185,7 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
               <p>Date</p>
             </div>
             <div>
-              <div className="border-b border-slate-600" />
+              <Signatory name={head.name} title={head.title} />
               <p>Name of Principal/School Head over Printed Name</p>
             </div>
             <div>

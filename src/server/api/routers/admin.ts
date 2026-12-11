@@ -191,6 +191,32 @@ async function assertStudentsOf(
 
 export const adminRouter = createTRPCRouter({
   /** The school's grade encoding schedule (Terms 1–3). */
+  /** Who signs the school forms. */
+  principal: adminProcedure.query(({ ctx }) =>
+    ctx.db.school.findUniqueOrThrow({
+      where: { id: schoolOf(ctx.session.user) },
+      select: { principalName: true, principalTitle: true },
+    }),
+  ),
+
+  setPrincipal: adminProcedure
+    .input(
+      z.object({
+        name: z.string().trim().max(120),
+        title: z.string().trim().max(80),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.school.update({
+        where: { id: schoolOf(ctx.session.user) },
+        data: {
+          principalName: input.name || null,
+          principalTitle: input.title || null,
+        },
+      });
+      return { ok: true };
+    }),
+
   encodingWindows: adminProcedure.query(async ({ ctx }) => {
     const rows = await ctx.db.encodingWindow.findMany({
       where: { schoolId: schoolOf(ctx.session.user) },
