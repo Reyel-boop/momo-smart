@@ -85,9 +85,30 @@ export const advisoryRouter = createTRPCRouter({
       : null;
     return {
       name: s?.principalName?.toUpperCase() ?? "",
-      title: s?.principalTitle ?? "School Principal",
+      title: s?.principalTitle ?? "",
     };
   }),
+
+  /** Teachers fix the principal's name or position right on the form. */
+  setSignatory: teacherProcedure
+    .input(
+      z.object({
+        name: z.string().trim().max(120),
+        title: z.string().trim().max(80),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const id = ctx.session.user.schoolId;
+      if (!id) return { ok: false };
+      await ctx.db.school.update({
+        where: { id },
+        data: {
+          principalName: input.name || null,
+          principalTitle: input.title || null,
+        },
+      });
+      return { ok: true };
+    }),
 
   /** A learner's anecdotal record (adviser only). */
   anecdotes: teacherProcedure
@@ -747,12 +768,10 @@ export const advisoryRouter = createTRPCRouter({
     for (let i = 0; i < learners.length; i += 5) {
       cards.push(
         ...(await Promise.all(
-          learners
-            .slice(i, i + 5)
-            .map(async (l) => ({
-              l,
-              card: await buildReportCard(ctx.db, l.id).catch(() => null),
-            })),
+          learners.slice(i, i + 5).map(async (l) => ({
+            l,
+            card: await buildReportCard(ctx.db, l.id).catch(() => null),
+          })),
         )),
       );
     }
@@ -793,11 +812,10 @@ export const advisoryRouter = createTRPCRouter({
         name: l.formal.name,
         sex: l.sex,
         subjects: Object.fromEntries(
-          (card?.rows ?? [])
-            .map((r) => [
-              r.key,
-              { terms: r.terms, final: r.final, singleTerm: r.singleTerm },
-            ]),
+          (card?.rows ?? []).map((r) => [
+            r.key,
+            { terms: r.terms, final: r.final, singleTerm: r.singleTerm },
+          ]),
         ),
       })),
     };
@@ -831,12 +849,10 @@ export const advisoryRouter = createTRPCRouter({
     for (let i = 0; i < learners.length; i += 5) {
       cards.push(
         ...(await Promise.all(
-          learners
-            .slice(i, i + 5)
-            .map(async (l) => ({
-              l,
-              card: await buildReportCard(ctx.db, l.id).catch(() => null),
-            })),
+          learners.slice(i, i + 5).map(async (l) => ({
+            l,
+            card: await buildReportCard(ctx.db, l.id).catch(() => null),
+          })),
         )),
       );
     }
