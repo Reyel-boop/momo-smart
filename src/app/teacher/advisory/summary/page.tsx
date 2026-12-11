@@ -33,19 +33,29 @@ export default async function SummarySheetPage({
   const s = await api.advisory.summarySheet();
 
   const gradeOf = (
-    x: { terms: Array<number | null>; final: number | null; singleTerm: boolean } | undefined,
+    x:
+      | {
+          terms: Array<number | null>;
+          final: number | null;
+          singleTerm: boolean;
+        }
+      | undefined,
   ) => {
     if (!x) return null;
     if (tab === "final") return x.final;
     // One-term subjects (TLE) have a single grade for the year.
-    return x.singleTerm ? (x.terms[0] ?? null) : (x.terms[Number(tab) - 1] ?? null);
+    return x.singleTerm
+      ? (x.terms[0] ?? null)
+      : (x.terms[Number(tab) - 1] ?? null);
   };
 
   const rows = s.learners.map((l) => {
     const grades = s.columns.map((c) => gradeOf(l.subjects[c.key]));
     const have = grades.filter((g): g is number => g !== null);
     const complete = have.length === s.columns.length && have.length > 0;
-    const ga = complete ? Math.round(have.reduce((a, b) => a + b, 0) / have.length) : null;
+    const ga = complete
+      ? Math.round(have.reduce((a, b) => a + b, 0) / have.length)
+      : null;
     const failed = have.filter((g) => g < 75).length;
     const lowest = have.length ? Math.min(...have) : null;
     const standing =
@@ -62,53 +72,80 @@ export default async function SummarySheetPage({
           : failed === 0
             ? "Passed"
             : "Needs Remediation";
-    const excellent = ga !== null && ga >= 90 && lowest !== null && lowest >= 80;
+    const excellent =
+      ga !== null && ga >= 90 && lowest !== null && lowest >= 80;
     return { ...l, grades, ga, failed, standing, excellent };
   });
 
   const gas = rows.map((r) => r.ga).filter((g): g is number => g !== null);
-  const classGa = gas.length ? Math.round((gas.reduce((a, b) => a + b, 0) / gas.length) * 10) / 10 : null;
+  const classGa = gas.length
+    ? Math.round((gas.reduce((a, b) => a + b, 0) / gas.length) * 10) / 10
+    : null;
   const males = rows.filter((r) => r.sex === "M");
   const females = rows.filter((r) => r.sex === "F");
   const others = rows.filter((r) => r.sex !== "M" && r.sex !== "F");
   const excellent = rows.filter((r) => r.excellent).length;
   const needHelp = rows.filter((r) => r.failed > 0).length;
   const cell = "border border-slate-300 px-2 py-1.5 text-center";
-  const tone = (g: number | null) => (g === null ? "" : g < 75 ? "text-rose-700 font-bold" : g >= 90 ? "text-emerald-700" : "");
+  const tone = (g: number | null) =>
+    g === null
+      ? ""
+      : g < 75
+        ? "text-rose-700 font-bold"
+        : g >= 90
+          ? "text-emerald-700"
+          : "";
   const label = TABS.find((x) => x.id === tab)!.label;
 
-  let n = 0;
-  const group = (name: string, list: typeof rows) =>
+  const box = "border border-slate-500 px-1 py-1 text-center";
+  const finalGa = (l: (typeof rows)[number]) => {
+    const f = s.columns.map((c) => l.subjects[c.key]?.final ?? null);
+    if (f.length === 0 || f.some((g) => g === null)) return null;
+    return Math.round(f.reduce<number>((a, b) => a + (b ?? 0), 0) / f.length);
+  };
+  let m = 0;
+  const sheetGroup = (name: string, list: typeof rows) =>
     list.length === 0
       ? []
       : [
-          <tr key={name} className="bg-slate-100">
-            <td colSpan={s.columns.length + 4} className="px-3 py-1.5 text-left text-xs font-extrabold tracking-wider text-slate-700">
-              {name} ({list.length})
-            </td>
+          <tr key={name}>
+            <td className={box} />
+            <td className={`${box} text-left font-bold`}>{name}</td>
+            <td className={box} colSpan={s.columns.length * 4 + 1} />
           </tr>,
-          ...list.map((r) => (
-            <tr key={r.id}>
-              <td className={`${cell} text-slate-500`}>{++n}</td>
-              <td className={`${cell} text-left font-semibold whitespace-nowrap`}>{r.name}</td>
-              {r.grades.map((g, i) => (
-                <td key={s.columns[i]!.key} className={`${cell} ${tone(g)}`}>
-                  {g ?? ""}
+          ...list.map((r) => {
+            const ga = finalGa(r);
+            return (
+              <tr key={r.id}>
+                <td className={box}>{++m}</td>
+                <td className={`${box} text-left whitespace-nowrap`}>
+                  {r.name}
                 </td>
-              ))}
-              <td className={`${cell} bg-sky-50 font-extrabold ${r.ga !== null && r.ga < 75 ? "text-rose-700" : "text-sky-800"}`}>
-                {r.ga ?? ""}
-              </td>
-              <td
-                className={`${cell} text-xs font-bold whitespace-nowrap ${
-                  r.failed > 0 ? "text-rose-700" : "text-emerald-700"
-                }`}
-              >
-                {r.standing}
-                {r.excellent && <span className="ml-1">🏅</span>}
-              </td>
-            </tr>
-          )),
+                {s.columns.map((c) => {
+                  const x = r.subjects[c.key];
+                  return [
+                    ...[0, 1, 2].map((i) => (
+                      <td
+                        key={`${c.key}-${i}`}
+                        className={`${box} ${tone(x?.terms[i] ?? null)}`}
+                      >
+                        {x?.terms[i] ?? ""}
+                      </td>
+                    )),
+                    <td
+                      key={`${c.key}-f`}
+                      className={`${box} font-bold ${tone(x?.final ?? null)}`}
+                    >
+                      {x?.final ?? ""}
+                    </td>,
+                  ];
+                })}
+                <td className={`${box} font-extrabold ${tone(ga)}`}>
+                  {ga ?? ""}
+                </td>
+              </tr>
+            );
+          }),
         ];
 
   const cards = [
@@ -123,8 +160,17 @@ export default async function SummarySheetPage({
         </>
       ),
     },
-    { label: "Academic excellence", value: excellent, sub: "GA 90+ and no grade below 80" },
-    { label: "Below 75 in a subject", value: needHelp, sub: "need remediation", red: needHelp > 0 },
+    {
+      label: "Academic excellence",
+      value: excellent,
+      sub: "GA 90+ and no grade below 80",
+    },
+    {
+      label: "Below 75 in a subject",
+      value: needHelp,
+      sub: "need remediation",
+      red: needHelp > 0,
+    },
   ];
 
   return (
@@ -132,12 +178,16 @@ export default async function SummarySheetPage({
       <style>{PRINT_CSS}</style>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
-          <Link href="/teacher/advisory" className="text-brand text-sm font-semibold hover:underline">
+          <Link
+            href="/teacher/advisory"
+            className="text-brand text-sm font-semibold hover:underline"
+          >
             ← Advisory
           </Link>
           <h1 className="text-ink text-2xl font-extrabold">📊 Summary sheet</h1>
           <p className="text-muted text-sm">
-            Grade {s.room.gradeLevel} – {s.room.name}: every subject, the general average, and who needs help.
+            Grade {s.room.gradeLevel} – {s.room.name}: every subject, the
+            general average, and who needs help.
           </p>
         </div>
         <PrintButton />
@@ -158,44 +208,105 @@ export default async function SummarySheetPage({
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 print:hidden">
         {cards.map((c) => (
-          <div key={c.label} className="border-line bg-surface rounded-xl border p-3">
+          <div
+            key={c.label}
+            className="border-line bg-surface rounded-xl border p-3"
+          >
             <p className="text-muted text-xs font-semibold">{c.label}</p>
-            <p className={`text-2xl font-extrabold ${c.red ? "text-rose-700" : "text-ink"}`}>{c.value}</p>
+            <p
+              className={`text-2xl font-extrabold ${c.red ? "text-rose-700" : "text-ink"}`}
+            >
+              {c.value}
+            </p>
             <p className="text-muted text-xs">{c.sub}</p>
           </div>
         ))}
       </div>
 
-      <div id="summary" className="border-line overflow-x-auto rounded-2xl border bg-white p-4 text-slate-900">
-        <p className="mb-2 text-center text-sm font-extrabold">
-          SUMMARY SHEET · Grade {s.room.gradeLevel} – {s.room.name} · {label}
+      <div
+        id="summary"
+        className="border-line overflow-x-auto rounded-2xl border bg-white p-4 text-[11px] text-slate-900"
+      >
+        <p className="text-center text-base font-black tracking-wide">
+          FINAL GRADES AND GENERAL AVERAGE
         </p>
+        <div className="mt-3 mb-3 grid min-w-[900px] grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1.5">
+          {[
+            ["REGION", s.school?.region],
+            ["DIVISION", s.school?.division],
+            ["SCHOOL YEAR", s.schoolYear],
+            ["SCHOOL NAME", s.school?.name],
+            ["SCHOOL ID", s.school?.depedId],
+            ["GRADE & SECTION", `Grade ${s.room.gradeLevel} – ${s.room.name}`],
+          ].map(([k, v]) => (
+            <div key={k} className="contents">
+              <span className="text-right font-bold">{k}</span>
+              <span className="border border-slate-500 px-2 py-0.5 text-center">
+                {v ?? ""}
+              </span>
+            </div>
+          ))}
+        </div>
         {rows.length === 0 ? (
-          <p className="text-muted text-sm">No learners in your advisory class yet.</p>
+          <p className="text-muted text-sm">
+            No learners in your advisory class yet.
+          </p>
         ) : (
-          <table className="w-full border-collapse text-sm">
-            <thead className="bg-slate-50 text-xs font-bold text-slate-700">
+          <table className="min-w-[900px] border-collapse">
+            <thead className="font-bold">
               <tr>
-                <th className={`${cell} w-10`}>#</th>
-                <th className={`${cell} text-left`}>Learner name</th>
+                <th className={`${box} text-left`} colSpan={2}>
+                  ADVISER: {s.adviser}
+                </th>
                 {s.columns.map((c) => (
-                  <th key={c.key} className={cell} title={c.name}>
-                    {c.short}
+                  <th key={c.key} className={box} colSpan={4} title={c.name}>
+                    {c.short.toUpperCase()}
                   </th>
                 ))}
-                <th className={`${cell} bg-sky-50 text-sky-800`}>Gen. Avg</th>
-                <th className={cell}>{tab === "final" ? "Action" : "Standing"}</th>
+                <th className={box} rowSpan={3}>
+                  GEN. AVERAGE
+                </th>
+              </tr>
+              <tr>
+                <th className={box} colSpan={2} rowSpan={2}>
+                  NAMES OF LEARNERS
+                </th>
+                {s.columns.map((c) => [
+                  <th key={`${c.key}-q`} className={box} colSpan={3}>
+                    TERM
+                  </th>,
+                  <th key={`${c.key}-f`} className={`${box} w-12`} rowSpan={2}>
+                    FINAL GRADE
+                  </th>,
+                ])}
+              </tr>
+              <tr>
+                {s.columns.map((c) =>
+                  [1, 2, 3].map((t) => (
+                    <th key={`${c.key}-${t}`} className={`${box} w-8`}>
+                      {t}
+                    </th>
+                  )),
+                )}
               </tr>
             </thead>
             <tbody>
-              {group("MALE", males)}
-              {group("FEMALE", females)}
-              {group("SEX NOT SET", others)}
+              {sheetGroup("MALE", males)}
+              {sheetGroup("FEMALE", females)}
+              {sheetGroup("SEX NOT SET", others)}
             </tbody>
           </table>
         )}
+        <div className="mt-8 grid max-w-md grid-cols-1 text-center">
+          <p className="text-left">Prepared by:</p>
+          <div className="mt-5 border-b border-slate-600 font-bold">
+            {s.adviser}
+          </div>
+          <p>Class Adviser</p>
+        </div>
         <p className="text-muted mt-2 text-xs print:hidden">
-          Grades come from each subject teacher&apos;s class record in Momo. Blank = not in yet.
+          Grades come from each subject teacher&apos;s class record in Momo.
+          Blank = not in yet.
         </p>
       </div>
     </div>

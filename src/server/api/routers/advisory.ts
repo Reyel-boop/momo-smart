@@ -800,8 +800,25 @@ export const advisoryRouter = createTRPCRouter({
         .replace(/\(.*?\)/g, "")
         .trim()
         .slice(0, 14);
+    const [school, adviser, term] = await Promise.all([
+      ctx.db.school.findUnique({
+        where: { id: room.schoolId },
+        select: { name: true, depedId: true, region: true, division: true },
+      }),
+      ctx.db.user.findUnique({
+        where: { id: ctx.session.user.id },
+        select: { name: true },
+      }),
+      ctx.db.term.findFirst({
+        where: { isCurrent: true },
+        select: { schoolYear: true },
+      }),
+    ]);
     return {
       room,
+      school,
+      adviser: (adviser?.name ?? "").toUpperCase(),
+      schoolYear: term?.schoolYear ?? "",
       columns: columns.map((c) => ({
         key: c.key,
         name: c.name,
