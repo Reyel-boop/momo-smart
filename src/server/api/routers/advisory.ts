@@ -818,6 +818,16 @@ export const advisoryRouter = createTRPCRouter({
       room,
       school,
       adviser: (adviser?.name ?? "").toUpperCase(),
+      /** Each subject's teacher, from the learners' classes. */
+      teachers: Object.fromEntries(
+        columns.map((c) => {
+          for (const { card } of cards) {
+            const line = card?.rows.find((r) => r.key === c.key)?.classes[0];
+            if (line) return [c.key, line.split(" — ").slice(1).join(" — ")];
+          }
+          return [c.key, ""];
+        }),
+      ),
       schoolYear: term?.schoolYear ?? "",
       columns: columns.map((c) => ({
         key: c.key,

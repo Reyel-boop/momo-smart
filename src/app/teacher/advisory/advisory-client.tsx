@@ -277,6 +277,11 @@ export function AdvisoryDay({ today }: { today: string }) {
                 hint: "per term + final",
               },
               {
+                href: "/teacher/advisory/quarterly",
+                label: "📋 Summary of Quarterly Grades",
+                hint: "each subject",
+              },
+              {
                 href: "/teacher/advisory/sf5",
                 label: "SF5 · Promotion report",
                 hint: "end of year",
