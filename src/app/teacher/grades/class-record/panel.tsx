@@ -121,6 +121,12 @@ export async function ClassRecordPanel({
           >
             🖨️ Print
           </Link>
+          <a
+            href={`/teacher/grades/class-record/xlsx?section=${sectionId}`}
+            className="bg-navy rounded-lg px-3 py-1.5 font-semibold text-white hover:opacity-90"
+          >
+            ⬇️ Download
+          </a>
           <details className="relative">
             <summary className="text-muted hover:text-ink cursor-pointer">
               Need a file?
@@ -130,7 +136,7 @@ export async function ClassRecordPanel({
                 href={`/teacher/grades/class-record/xlsx?section=${sectionId}`}
                 className="text-brand hover:underline"
               >
-                Excel copy
+                Excel copy (all terms)
               </a>
               <a
                 href={`/teacher/grades/ecr?section=${sectionId}`}

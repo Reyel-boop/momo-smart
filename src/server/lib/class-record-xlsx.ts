@@ -1,6 +1,7 @@
 import type ExcelJS from "exceljs";
 
 import type { classRecord } from "~/server/lib/class-record";
+import { descriptor } from "~/server/lib/deped";
 
 type Record = Awaited<ReturnType<typeof classRecord>>;
 const COMPS = ["WW", "PT", "QA"] as const;
@@ -9,13 +10,38 @@ const NAMES = {
   PT: "PERFORMANCE TASKS",
   QA: "EXAMS",
 } as const;
-const FILL = { WW: "FFDBEAFE", PT: "FFDCFCE7", QA: "FFFEF3C7" } as const;
+const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
+const EXAM_COLS = [
+  { id: "ST1", label: "WS ST1", max: 30 },
+  { id: "ST2", label: "WS ST2", max: 30 },
+  { id: "TE", label: "WS TE", max: 40 },
+] as const;
+const NAVY = "FF1E2A5A";
 
 const thin = { style: "thin" as const, color: { argb: "FF64748B" } };
 const border = { top: thin, left: thin, bottom: thin, right: thin };
 
-/** One term's class record on its own sheet, DepEd layout. */
+/** ST1 / ST2 / TE for the exam columns, else the item's own title. */
+const shortTitle = (title: string) =>
+  /^summative test 1$/i.test(title)
+    ? "ST1"
+    : /^summative test 2$/i.test(title)
+      ? "ST2"
+      : /^(term |termly )?exam$/i.test(title)
+        ? "TE"
+        : title;
+
+const round = (n: number | null | undefined) =>
+  n === null || n === undefined ? null : Math.round(n * 100) / 100;
+
+/** One term's class record on its own sheet, in the DO 015 template layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
+  const split = r.examSplit;
+  const tail = (c: (typeof COMPS)[number]) =>
+    c === "QA" && split ? EXAM_COLS.length + 2 : 3;
+  const width =
+    2 + COMPS.reduce((s, c) => s + r.columns[c].length + tail(c), 0) + 3;
+
   const ws = book.addWorksheet(`Term ${r.term}`, {
     pageSetup: {
       orientation: "landscape",
@@ -24,100 +50,132 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       fitToWidth: 1,
       fitToHeight: 0,
     },
-    views: [{ state: "frozen", xSplit: 2, ySplit: 7 }],
+    views: [{ state: "frozen", xSplit: 2, ySplit: 10 }],
   });
-  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 2;
 
+  // Title.
   ws.mergeCells(1, 1, 1, width);
-  ws.getCell(1, 1).value = "CLASS RECORD";
-  ws.getCell(1, 1).font = { bold: true, size: 14 };
+  ws.getCell(1, 1).value = `CLASS RECORD - TERM ${r.term}`;
+  ws.getCell(1, 1).font = { bold: true, size: 16 };
   ws.getCell(1, 1).alignment = { horizontal: "center" };
   ws.mergeCells(2, 1, 2, width);
   ws.getCell(2, 1).value = "(Pursuant to DepEd Order No. 015, s. 2026)";
   ws.getCell(2, 1).font = { italic: true, size: 9 };
   ws.getCell(2, 1).alignment = { horizontal: "center" };
-  ws.getRow(3).values = [
-    "",
-    `School: ${r.school.name}`,
-    "",
-    "",
-    "",
-    `School ID: ${r.school.depedId ?? ""}`,
-    "",
-    "",
-    "",
-    `School Year: ${r.schoolYear}`,
-  ];
-  ws.getRow(4).values = [
-    "",
-    `Section: ${r.section}`,
-    "",
-    "",
-    "",
-    `Subject: ${r.course}`,
-    "",
-    "",
-    "",
-    `Teacher: ${r.teacher}`,
-    "",
-    "",
-    "",
-    `Term ${r.term}`,
-  ];
-  [3, 4].forEach((n) => (ws.getRow(n).font = { size: 10, bold: true }));
 
-  // Header rows 5–7: component names, item titles, highest possible scores.
+  // Header boxes: three label/value pairs per row.
+  const boxes = [
+    [
+      ["REGION", r.school.region],
+      ["DIVISION", r.school.division],
+      ["SCHOOL ID", r.school.depedId],
+    ],
+    [
+      ["SCHOOL NAME", r.school.name],
+      ["SCHOOL YEAR", r.schoolYear],
+      ["GRADE LEVEL", r.gradeLevel],
+    ],
+    [
+      ["SECTION", r.section],
+      ["TEACHER", r.teacher],
+      ["SUBJECT", r.course],
+    ],
+  ] as const;
+  const third = Math.floor((width - 2) / 3);
+  boxes.forEach((pairs, i) => {
+    const row = 3 + i;
+    pairs.forEach(([k, v], j) => {
+      const labelCol = j === 0 ? 1 : 3 + j * third - 2;
+      const from = j === 0 ? 2 : labelCol + 1;
+      const to = j === 2 ? width : 3 + (j + 1) * third - 3;
+      if (j === 0) {
+        ws.getCell(row, 1).value = k;
+      } else {
+        ws.getCell(row, labelCol).value = k;
+      }
+      ws.getCell(row, labelCol).font = { bold: true, size: 10 };
+      ws.getCell(row, labelCol).alignment = { horizontal: "right" };
+      if (to > from) ws.mergeCells(row, from, row, to);
+      const cell = ws.getCell(row, from);
+      cell.value = v === null || v === undefined ? "" : String(v);
+      cell.alignment = { horizontal: "center" };
+      cell.font = { size: 10 };
+      for (let k2 = from; k2 <= Math.max(from, to); k2++)
+        ws.getCell(row, k2).border = border;
+    });
+  });
+
+  // Header rows 7–10.
+  const H = 7;
+  ws.mergeCells(H, 1, H + 1, 2);
+  ws.getCell(H, 1).value = `${TERM_WORD[r.term] ?? ""} TERM`;
+  ws.mergeCells(H + 2, 1, H + 2, 2);
+  ws.getCell(H + 2, 1).value = "HIGHEST POSSIBLE SCORE";
+  ws.mergeCells(H + 3, 1, H + 3, 2);
+  ws.getCell(H + 3, 1).value = "LEARNERS' NAMES";
+
   let col = 3;
-  ws.mergeCells(5, 1, 7, 1);
-  ws.getCell(5, 1).value = "#";
-  ws.mergeCells(5, 2, 7, 2);
-  ws.getCell(5, 2).value = "LEARNERS' NAMES";
   for (const c of COMPS) {
     const cols = r.columns[c];
-    const span = cols.length + 3;
-    ws.mergeCells(5, col, 5, col + span - 1);
-    ws.getCell(5, col).value = `${NAMES[c]} (${r.weights[c]}%)`;
-    const highest = cols.reduce((s, x) => s + x.possible, 0);
+    const span = cols.length + tail(c);
+    ws.mergeCells(H, col, H, col + span - 1);
+    ws.getCell(H, col).value = `${NAMES[c]} (${r.weights[c]}%)`;
     cols.forEach((x, i) => {
-      ws.getCell(6, col + i).value = x.title;
-      // A Summative Test with no perfect score yet stays blank to fill in.
-      ws.getCell(7, col + i).value = x.placeholder ? null : x.possible;
+      ws.getCell(H + 1, col + i).value =
+        c === "QA" ? shortTitle(x.title) : i + 1;
+      ws.getCell(H + 2, col + i).value = x.placeholder ? null : x.possible;
     });
-    ws.getCell(6, col + cols.length).value = "Total";
-    ws.getCell(7, col + cols.length).value = highest;
-    ws.getCell(6, col + cols.length + 1).value = "PS";
-    ws.getCell(7, col + cols.length + 1).value = 100;
-    ws.getCell(6, col + cols.length + 2).value = "WS";
-    ws.getCell(7, col + cols.length + 2).value = `${r.weights[c]}%`;
-    for (let k = col; k < col + span; k++) {
-      for (const row of [5, 6, 7])
-        ws.getCell(row, k).fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: FILL[c] },
-        };
+    let k = col + cols.length;
+    if (c === "QA" && split) {
+      for (const e of EXAM_COLS) {
+        ws.getCell(H + 1, k).value = e.label;
+        ws.getCell(H + 2, k).value = e.max;
+        k++;
+      }
+    } else {
+      ws.getCell(H + 1, k).value = "Total";
+      ws.getCell(H + 2, k).value = cols.reduce((s, x) => s + x.possible, 0);
+      k++;
     }
+    ws.getCell(H + 1, k).value = "PS";
+    ws.getCell(H + 2, k).value = 100;
+    ws.getCell(H + 1, k + 1).value = "WS";
+    ws.getCell(H + 2, k + 1).value = `${r.weights[c]}%`;
     col += span;
   }
-  ws.mergeCells(5, col, 7, col);
-  ws.getCell(5, col).value = "Initial Grade";
-  ws.mergeCells(5, col + 1, 7, col + 1);
-  ws.getCell(5, col + 1).value = "Term Grade";
-  for (const row of [5, 6, 7]) {
+  for (const [i, label] of [
+    "Initial Grade",
+    "Term Grade",
+    "Descriptor",
+  ].entries()) {
+    ws.mergeCells(H, col + i, H + 2, col + i);
+    ws.getCell(H, col + i).value = label;
+  }
+  for (let row = H; row <= H + 3; row++) {
     for (let k = 1; k <= width; k++) {
       const cell = ws.getCell(row, k);
-      cell.font = { bold: true, size: 9 };
+      cell.font = {
+        bold: true,
+        size: 9,
+        color: row === H + 3 ? { argb: "FFFFFFFF" } : undefined,
+      };
       cell.alignment = {
         horizontal: "center",
         vertical: "middle",
         wrapText: true,
       };
       cell.border = border;
+      if (row === H + 3)
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: NAVY },
+        };
     }
   }
 
   // Learners: males, then females, then anyone without M/F.
-  let rowNo = 8;
+  let rowNo = H + 4;
   let n = 0;
   const groups = [
     ["MALE", r.learners.filter((l) => l.sex === "M")],
@@ -140,19 +198,28 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       for (const c of COMPS) {
         for (const x of r.columns[c]) values.push(l.cells[x.id] ?? null);
         const t = l.totals[c];
-        values.push(t.possible ? t.score : null, t.ps, t.ws);
+        if (c === "QA" && split) {
+          for (const e of EXAM_COLS) values.push(round(l.exam?.[e.id]?.ws));
+        } else {
+          values.push(t.possible ? t.score : null);
+        }
+        values.push(round(t.ps), round(t.ws));
       }
-      values.push(l.initial, l.grade);
+      values.push(
+        round(l.initial),
+        l.grade,
+        l.grade === null ? null : descriptor(l.grade),
+      );
       const row = ws.getRow(rowNo);
       row.values = values;
       for (let k = 1; k <= width; k++) {
         const cell = row.getCell(k);
         cell.border = border;
-        cell.font = { size: 10, bold: k === width };
+        cell.font = { size: 10, bold: k === width - 1 };
         if (k > 2) cell.alignment = { horizontal: "center" };
       }
       if (l.grade !== null && l.grade < 75)
-        row.getCell(width).font = {
+        row.getCell(width - 1).font = {
           size: 10,
           bold: true,
           color: { argb: "FFB91C1C" },
@@ -161,16 +228,16 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     }
   }
 
-  rowNo += 1;
-  ws.getCell(rowNo, 2).value =
-    "PS = total ÷ highest possible × 100. WS = PS × weight. Initial Grade = sum of WS. Term Grade from the Adjusted Transmutation Table (SY 2026–2027). Blank = not checked or excused.";
-  ws.getCell(rowNo, 2).font = { italic: true, size: 8 };
-  ws.getCell(rowNo + 3, 2).value = r.teacher;
-  ws.getCell(rowNo + 4, 2).value = "Subject Teacher";
-  ws.getCell(rowNo + 3, 2).font = { bold: true };
+  rowNo += 2;
+  ws.getCell(rowNo, 2).value = "Prepared by:";
+  ws.getCell(rowNo + 2, 2).value = r.teacher;
+  ws.getCell(rowNo + 2, 2).font = { bold: true };
+  ws.getCell(rowNo + 2, 2).border = { bottom: thin };
+  ws.getCell(rowNo + 3, 2).value = "Subject Teacher";
 
   ws.getColumn(1).width = 4;
   ws.getColumn(2).width = 30;
-  for (let k = 3; k <= width; k++) ws.getColumn(k).width = 7.5;
-  ws.getRow(6).height = 30;
+  for (let k = 3; k <= width; k++) ws.getColumn(k).width = 7;
+  ws.getColumn(width).width = 13;
+  ws.getRow(H + 1).height = 28;
 }
