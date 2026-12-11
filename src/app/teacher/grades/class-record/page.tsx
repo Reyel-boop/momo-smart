@@ -74,40 +74,6 @@ export default async function ClassRecordPage({
         id="class-record"
         className="overflow-x-auto bg-white p-4 text-[12px] text-slate-900 shadow-sm print:text-[9px]"
       >
-        <p className="text-center text-sm font-black">CLASS RECORD</p>
-        <p className="mb-2 text-center text-[9px] italic">
-          (Pursuant to DepEd Order No. 015, s. 2026)
-        </p>
-        <div className="mb-2 grid grid-cols-4 gap-x-4 gap-y-1 text-[10px]">
-          <p>
-            School: <b>{r.school.name}</b>
-          </p>
-          <p>
-            School ID: <b>{r.school.depedId ?? ""}</b>
-          </p>
-          <p>
-            School Year: <b>{r.schoolYear}</b>
-          </p>
-          <p>
-            {r.singleTerm ? (
-              "One-term subject"
-            ) : (
-              <>
-                Term: <b>{r.term}</b>
-              </>
-            )}
-          </p>
-          <p>
-            Section: <b>{r.section}</b>
-          </p>
-          <p className="col-span-2">
-            Subject: <b>{r.course}</b>
-          </p>
-          <p>
-            Teacher: <b>{r.teacher}</b>
-          </p>
-        </div>
-
         <fieldset disabled={locked} className="min-w-0">
           <RecordSheet sectionId={section} r={r} />
         </fieldset>

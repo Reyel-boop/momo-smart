@@ -195,6 +195,8 @@ exports.Prisma.SchoolScalarFieldEnum = {
   region: 'region',
   division: 'division',
   district: 'district',
+  principalName: 'principalName',
+  principalTitle: 'principalTitle',
   joinCode: 'joinCode',
   createdAt: 'createdAt'
 };

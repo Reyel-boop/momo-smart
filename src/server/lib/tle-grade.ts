@@ -25,9 +25,11 @@ import { examKindOf, EXAM_QUESTION_COUNT } from "~/lib/exam";
 import {
   descriptor,
   termGrade,
-  WEIGHTS,
   type ScoredItem,
+  componentPercent,
   countsInGrade,
+  examPartOf,
+  initialGrade,
   isFrozenSection,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
@@ -333,17 +335,41 @@ export async function tleGradesForSection(
       items.push({ component: "WW", score: wwScore, possible: wwPossible });
     if (ptPossible > 0)
       items.push({ component: "PT", score: ptScore, possible: ptPossible });
-    if (qa)
+    // Exams by part (30% 1st Summative, 30% 2nd, 40% Term Exam), except
+    // in the 4 kept sections.
+    const frozen = isFrozenSection(section.code);
+    const examParts: ScoredItem[] = [];
+    if (qa && !frozen) {
+      const online = qa.possible - manual.QA.possible;
+      if (online > 0)
+        examParts.push({
+          component: "QA",
+          score: qa.score - manual.QA.score,
+          possible: online,
+          exam: "TE",
+        });
+      for (const item of manualItems) {
+        if (item.component !== "QA") continue;
+        const mine = item.scores.find((x) => x.studentId === studentId);
+        if (!mine || !countsInGrade(item.title, term, frozen)) continue;
+        examParts.push({
+          component: "QA",
+          score: mine.score,
+          possible: item.maxPoints,
+          exam: examPartOf(item.title),
+        });
+      }
+    }
+    if (examParts.length > 0) {
+      items.push(...examParts);
+      const ps = componentPercent(examParts);
+      if (qa && ps !== null)
+        qa = { ...qa, percent: Math.round(ps * 100) / 100 };
+    } else if (qa)
       items.push({ component: "QA", score: qa.score, possible: qa.possible });
 
-    const weights = WEIGHTS.TLE;
-    let w = 0,
-      used = 0;
-    for (const it of items) {
-      w += (it.score / it.possible) * 100 * weights[it.component];
-      used += weights[it.component];
-    }
-    const initial = used ? Math.round((w / used) * 100) / 100 : null;
+    const ig = initialGrade("TLE", items);
+    const initial = ig === null ? null : Math.round(ig * 100) / 100;
     // A grade the teacher typed in the class record wins.
     const grade = typed(studentId, `grade:${term}`) ?? termGrade("TLE", items);
     rows.set(studentId, {

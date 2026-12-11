@@ -17530,6 +17530,8 @@ export namespace Prisma {
     region: string | null
     division: string | null
     district: string | null
+    principalName: string | null
+    principalTitle: string | null
     joinCode: string | null
     createdAt: Date | null
   }
@@ -17542,6 +17544,8 @@ export namespace Prisma {
     region: string | null
     division: string | null
     district: string | null
+    principalName: string | null
+    principalTitle: string | null
     joinCode: string | null
     createdAt: Date | null
   }
@@ -17554,6 +17558,8 @@ export namespace Prisma {
     region: number
     division: number
     district: number
+    principalName: number
+    principalTitle: number
     joinCode: number
     createdAt: number
     _all: number
@@ -17568,6 +17574,8 @@ export namespace Prisma {
     region?: true
     division?: true
     district?: true
+    principalName?: true
+    principalTitle?: true
     joinCode?: true
     createdAt?: true
   }
@@ -17580,6 +17588,8 @@ export namespace Prisma {
     region?: true
     division?: true
     district?: true
+    principalName?: true
+    principalTitle?: true
     joinCode?: true
     createdAt?: true
   }
@@ -17592,6 +17602,8 @@ export namespace Prisma {
     region?: true
     division?: true
     district?: true
+    principalName?: true
+    principalTitle?: true
     joinCode?: true
     createdAt?: true
     _all?: true
@@ -17677,6 +17689,8 @@ export namespace Prisma {
     region: string | null
     division: string | null
     district: string | null
+    principalName: string | null
+    principalTitle: string | null
     joinCode: string
     createdAt: Date
     _count: SchoolCountAggregateOutputType | null
@@ -17706,6 +17720,8 @@ export namespace Prisma {
     region?: boolean
     division?: boolean
     district?: boolean
+    principalName?: boolean
+    principalTitle?: boolean
     joinCode?: boolean
     createdAt?: boolean
     users?: boolean | School$usersArgs<ExtArgs>
@@ -17725,6 +17741,8 @@ export namespace Prisma {
     region?: boolean
     division?: boolean
     district?: boolean
+    principalName?: boolean
+    principalTitle?: boolean
     joinCode?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["school"]>
@@ -17737,6 +17755,8 @@ export namespace Prisma {
     region?: boolean
     division?: boolean
     district?: boolean
+    principalName?: boolean
+    principalTitle?: boolean
     joinCode?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["school"]>
@@ -17749,11 +17769,13 @@ export namespace Prisma {
     region?: boolean
     division?: boolean
     district?: boolean
+    principalName?: boolean
+    principalTitle?: boolean
     joinCode?: boolean
     createdAt?: boolean
   }
 
-  export type SchoolOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "depedId" | "address" | "region" | "division" | "district" | "joinCode" | "createdAt", ExtArgs["result"]["school"]>
+  export type SchoolOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "depedId" | "address" | "region" | "division" | "district" | "principalName" | "principalTitle" | "joinCode" | "createdAt", ExtArgs["result"]["school"]>
   export type SchoolInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | School$usersArgs<ExtArgs>
     homerooms?: boolean | School$homeroomsArgs<ExtArgs>
@@ -17790,6 +17812,14 @@ export namespace Prisma {
       region: string | null
       division: string | null
       district: string | null
+      /**
+       * Signs the school forms: "Noted by" / "Certified correct" (SF1, SF2, SF5, SF9, SF10).
+       */
+      principalName: string | null
+      /**
+       * e.g. "Principal I", "School Head".
+       */
+      principalTitle: string | null
       /**
        * Teachers (and students without a class code) sign up with this code.
        */
@@ -18231,6 +18261,8 @@ export namespace Prisma {
     readonly region: FieldRef<"School", 'String'>
     readonly division: FieldRef<"School", 'String'>
     readonly district: FieldRef<"School", 'String'>
+    readonly principalName: FieldRef<"School", 'String'>
+    readonly principalTitle: FieldRef<"School", 'String'>
     readonly joinCode: FieldRef<"School", 'String'>
     readonly createdAt: FieldRef<"School", 'DateTime'>
   }
@@ -106441,6 +106473,8 @@ export namespace Prisma {
     region: 'region',
     division: 'division',
     district: 'district',
+    principalName: 'principalName',
+    principalTitle: 'principalTitle',
     joinCode: 'joinCode',
     createdAt: 'createdAt'
   };
@@ -108603,6 +108637,8 @@ export namespace Prisma {
     region?: StringNullableFilter<"School"> | string | null
     division?: StringNullableFilter<"School"> | string | null
     district?: StringNullableFilter<"School"> | string | null
+    principalName?: StringNullableFilter<"School"> | string | null
+    principalTitle?: StringNullableFilter<"School"> | string | null
     joinCode?: StringFilter<"School"> | string
     createdAt?: DateTimeFilter<"School"> | Date | string
     users?: UserListRelationFilter
@@ -108621,6 +108657,8 @@ export namespace Prisma {
     region?: SortOrderInput | SortOrder
     division?: SortOrderInput | SortOrder
     district?: SortOrderInput | SortOrder
+    principalName?: SortOrderInput | SortOrder
+    principalTitle?: SortOrderInput | SortOrder
     joinCode?: SortOrder
     createdAt?: SortOrder
     users?: UserOrderByRelationAggregateInput
@@ -108643,6 +108681,8 @@ export namespace Prisma {
     region?: StringNullableFilter<"School"> | string | null
     division?: StringNullableFilter<"School"> | string | null
     district?: StringNullableFilter<"School"> | string | null
+    principalName?: StringNullableFilter<"School"> | string | null
+    principalTitle?: StringNullableFilter<"School"> | string | null
     createdAt?: DateTimeFilter<"School"> | Date | string
     users?: UserListRelationFilter
     homerooms?: HomeroomListRelationFilter
@@ -108660,6 +108700,8 @@ export namespace Prisma {
     region?: SortOrderInput | SortOrder
     division?: SortOrderInput | SortOrder
     district?: SortOrderInput | SortOrder
+    principalName?: SortOrderInput | SortOrder
+    principalTitle?: SortOrderInput | SortOrder
     joinCode?: SortOrder
     createdAt?: SortOrder
     _count?: SchoolCountOrderByAggregateInput
@@ -108678,6 +108720,8 @@ export namespace Prisma {
     region?: StringNullableWithAggregatesFilter<"School"> | string | null
     division?: StringNullableWithAggregatesFilter<"School"> | string | null
     district?: StringNullableWithAggregatesFilter<"School"> | string | null
+    principalName?: StringNullableWithAggregatesFilter<"School"> | string | null
+    principalTitle?: StringNullableWithAggregatesFilter<"School"> | string | null
     joinCode?: StringWithAggregatesFilter<"School"> | string
     createdAt?: DateTimeWithAggregatesFilter<"School"> | Date | string
   }
@@ -114934,6 +114978,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -114952,6 +114998,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -114970,6 +115018,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -114988,6 +115038,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
@@ -115006,6 +115058,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
   }
@@ -115018,6 +115072,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -115030,6 +115086,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -121731,6 +121789,8 @@ export namespace Prisma {
     region?: SortOrder
     division?: SortOrder
     district?: SortOrder
+    principalName?: SortOrder
+    principalTitle?: SortOrder
     joinCode?: SortOrder
     createdAt?: SortOrder
   }
@@ -121743,6 +121803,8 @@ export namespace Prisma {
     region?: SortOrder
     division?: SortOrder
     district?: SortOrder
+    principalName?: SortOrder
+    principalTitle?: SortOrder
     joinCode?: SortOrder
     createdAt?: SortOrder
   }
@@ -121755,6 +121817,8 @@ export namespace Prisma {
     region?: SortOrder
     division?: SortOrder
     district?: SortOrder
+    principalName?: SortOrder
+    principalTitle?: SortOrder
     joinCode?: SortOrder
     createdAt?: SortOrder
   }
@@ -134001,6 +134065,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     homerooms?: HomeroomCreateNestedManyWithoutSchoolInput
@@ -134018,6 +134084,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     homerooms?: HomeroomUncheckedCreateNestedManyWithoutSchoolInput
@@ -134642,6 +134710,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     homerooms?: HomeroomUpdateManyWithoutSchoolNestedInput
@@ -134659,6 +134729,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     homerooms?: HomeroomUncheckedUpdateManyWithoutSchoolNestedInput
@@ -137512,6 +137584,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -137529,6 +137603,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -137759,6 +137835,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -137776,6 +137854,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
@@ -139207,6 +139287,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -139224,6 +139306,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -139892,6 +139976,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -139909,6 +139995,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
@@ -149283,6 +149371,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -149300,6 +149390,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -149511,6 +149603,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -149528,6 +149622,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
@@ -150510,6 +150606,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -150527,6 +150625,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -150710,6 +150810,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -150727,6 +150829,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput
@@ -155297,6 +155401,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutSchoolInput
@@ -155314,6 +155420,8 @@ export namespace Prisma {
     region?: string | null
     division?: string | null
     district?: string | null
+    principalName?: string | null
+    principalTitle?: string | null
     joinCode?: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutSchoolInput
@@ -155347,6 +155455,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutSchoolNestedInput
@@ -155364,6 +155474,8 @@ export namespace Prisma {
     region?: NullableStringFieldUpdateOperationsInput | string | null
     division?: NullableStringFieldUpdateOperationsInput | string | null
     district?: NullableStringFieldUpdateOperationsInput | string | null
+    principalName?: NullableStringFieldUpdateOperationsInput | string | null
+    principalTitle?: NullableStringFieldUpdateOperationsInput | string | null
     joinCode?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutSchoolNestedInput

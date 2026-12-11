@@ -21,6 +21,7 @@ import {
   type LearningArea,
   type ScoredItem,
   countsInGrade,
+  examPartOf,
   isFrozenSection,
 } from "~/server/lib/deped";
 import {
@@ -1838,6 +1839,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
           component: m.item.component as "WW" | "PT" | "QA",
           score: m.score,
           possible: m.item.maxPoints,
+          ...(m.item.component === "QA" && !isFrozenSection(section.code)
+            ? { exam: examPartOf(m.item.title) }
+            : {}),
         });
         continue;
       }
@@ -1845,6 +1849,9 @@ export async function buildReportCard(db: PrismaClient, studentId: string) {
         component: m.item.component as "WW" | "PT" | "QA",
         score: m.score,
         possible: m.item.maxPoints,
+        ...(m.item.component === "QA" && !isFrozenSection(section.code)
+          ? { exam: examPartOf(m.item.title) }
+          : {}),
       });
     }
 

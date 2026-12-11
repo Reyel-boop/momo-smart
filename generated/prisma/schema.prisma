@@ -186,18 +186,22 @@ model StudentProfile {
 /// school-wide announcements and events belong to it; the curriculum
 /// (courses, lessons, quizzes and games) is shared by every school.
 model School {
-  id        String   @id @default(cuid())
-  name      String   @unique
+  id             String   @id @default(cuid())
+  name           String   @unique
   /// DepEd School ID, e.g. "301234".
-  depedId   String?
-  address   String?
+  depedId        String?
+  address        String?
   /// For DepEd school forms (SF1, SF10).
-  region    String?
-  division  String?
-  district  String?
+  region         String?
+  division       String?
+  district       String?
+  /// Signs the school forms: "Noted by" / "Certified correct" (SF1, SF2, SF5, SF9, SF10).
+  principalName  String?
+  /// e.g. "Principal I", "School Head".
+  principalTitle String?
   /// Teachers (and students without a class code) sign up with this code.
-  joinCode  String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
-  createdAt DateTime @default(now())
+  joinCode       String   @unique @default(dbgenerated("('S'::text || upper(substr(md5(((random())::text || (clock_timestamp())::text)), 1, 7)))"))
+  createdAt      DateTime @default(now())
 
   users           User[]
   homerooms       Homeroom[]

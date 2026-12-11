@@ -21,7 +21,12 @@ import {
   WEIGHTS,
   type LearningArea,
   type ScoredItem,
+  componentPercent,
   countsInGrade,
+  EXAM_PARTS,
+  EXAM_WEIGHTS,
+  examPartOf,
+  type ExamPart,
   isFrozenSection,
 } from "~/server/lib/deped";
 import { examIdFor } from "~/server/lib/exam";
@@ -65,6 +70,8 @@ export type RecordLearner = {
   >;
   initial: number | null;
   grade: number | null;
+  /** Exams by part (WS ST1 / WS ST2 / WS TE), when the section splits them. */
+  exam?: Record<ExamPart, { ps: number | null; ws: number | null }>;
 };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -100,14 +107,48 @@ function bestOf(
 function finish(
   area: LearningArea | null,
   raw: Record<Comp, { score: number; possible: number }>,
-): Pick<RecordLearner, "totals" | "initial" | "grade"> {
+  /** Exams scored by part (1st/2nd Summative, Term Exam), when split. */
+  examItems: ScoredItem[] = [],
+): Pick<RecordLearner, "totals" | "initial" | "grade" | "exam"> {
   const weights = WEIGHTS[area ?? "ENG"];
   let sum = 0;
   let used = 0;
   const items: ScoredItem[] = [];
   const totals = {} as RecordLearner["totals"];
+  const split = examItems.length > 0;
+  const exam = split
+    ? Object.fromEntries(
+        EXAM_PARTS.map((p) => {
+          const ps = componentPercent(examItems.filter((i) => i.exam === p));
+          return [
+            p,
+            {
+              ps: ps === null ? null : round2(ps),
+              ws: ps === null ? null : round2((ps * EXAM_WEIGHTS[p]) / 100),
+            },
+          ];
+        }),
+      )
+    : undefined;
   for (const c of COMPS) {
     const { score, possible } = raw[c];
+    if (c === "QA" && split) {
+      const ps = componentPercent(examItems);
+      if (ps === null) {
+        totals[c] = { score: 0, possible: 0, ps: null, ws: null };
+        continue;
+      }
+      totals[c] = {
+        score: round2(score),
+        possible,
+        ps: round2(ps),
+        ws: round2((ps * weights[c]) / 100),
+      };
+      sum += ps * weights[c];
+      used += weights[c];
+      items.push(...examItems);
+      continue;
+    }
     if (possible > 0) {
       const ps = (score / possible) * 100;
       totals[c] = {
@@ -127,6 +168,7 @@ function finish(
     totals,
     initial: used ? round2(sum / used) : null,
     grade: termGrade(area, items),
+    exam: exam as RecordLearner["exam"],
   };
 }
 
@@ -251,6 +293,22 @@ async function classRecordOf(
     }
     return raw;
   };
+  // Exams by part (30% / 30% / 40%); the 4 kept sections stay on one total.
+  const examOf = (cells: Record<string, number | null>): ScoredItem[] => {
+    if (frozen) return [];
+    const out: ScoredItem[] = [];
+    for (const col of columns.QA) {
+      const v = cells[col.id];
+      if (v === null || v === undefined || col.skip) continue;
+      out.push({
+        component: "QA",
+        score: v,
+        possible: col.possible,
+        exam: examPartOf(col.title),
+      });
+    }
+    return out;
+  };
 
   if (manualOnly) {
     // "Input grades manually": only the teacher's own columns.
@@ -274,7 +332,7 @@ async function classRecordOf(
         sex: s.sex,
         cells,
         typed: [],
-        ...finish(area, rawOf(cells)),
+        ...finish(area, rawOf(cells), examOf(cells)),
       };
     });
   } else if (area === "TLE") {
@@ -383,7 +441,7 @@ async function classRecordOf(
         sex: s.sex,
         cells: cell.get(s.id)!,
         typed: typedCols.get(s.id)!,
-        ...finish(area, raw),
+        ...finish(area, raw, examOf(cell.get(s.id)!)),
       };
     });
   } else {
@@ -506,7 +564,7 @@ async function classRecordOf(
         sex: s.sex,
         cells,
         typed: typedCols.get(s.id)!,
-        ...finish(area, raw),
+        ...finish(area, raw, examOf(cells)),
       };
     });
   }
@@ -642,6 +700,12 @@ async function classRecordOf(
     schoolYear: section.term.schoolYear,
     section: section.code,
     course: section.course.name,
+    gradeLevel:
+      /(?:^|[^0-9])(7|8|9|10|11|12)(?![0-9])/.exec(
+        `${section.course.code} ${section.course.name}`,
+      )?.[1] ?? "",
+    /** Exams split into 1st/2nd Summative and Term Exam (not the 4 kept sections). */
+    examSplit: !frozen,
     teacher: [teacher.title, teacher.name].filter(Boolean).join(" "),
     area,
     singleTerm,

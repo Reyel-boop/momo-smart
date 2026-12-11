@@ -17,6 +17,32 @@ const NAMES = {
   QA: "EXAMS",
 } as const;
 const COMPS = ["WW", "PT", "QA"] as const;
+const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
+const EXAM_COLS = [
+  { id: "ST1", label: "WS ST1", max: 30 },
+  { id: "ST2", label: "WS ST2", max: 30 },
+  { id: "TE", label: "WS TE", max: 40 },
+] as const;
+/** DepEd descriptor for a term grade. */
+const descriptorOf = (g: number) =>
+  g >= 90
+    ? "Outstanding"
+    : g >= 85
+      ? "Very Satisfactory"
+      : g >= 80
+        ? "Satisfactory"
+        : g >= 75
+          ? "Fairly Satisfactory"
+          : "Did Not Meet Expectations";
+/** Short header for a column (ST1, ST2, TE, or its own title). */
+const shortTitle = (title: string) =>
+  /^summative test 1$/i.test(title)
+    ? "ST1"
+    : /^summative test 2$/i.test(title)
+      ? "ST2"
+      : /^(term |termly )?exam$/i.test(title)
+        ? "TE"
+        : title;
 const ADD: Record<Comp, { button: string; name: string }> = {
   WW: { button: "+ Quiz / Written Work", name: "Quiz" },
   PT: { button: "+ Performance Task", name: "PT" },
@@ -219,7 +245,11 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
   const order = groups.flatMap((g) => g.rows);
   const failing = order.filter((l) => l.grade !== null && l.grade < 75);
   const highest = (c: Comp) => r.columns[c].reduce((s, x) => s + x.possible, 0);
-  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 2;
+  // Exams in the DO 015 form: ST1, ST2, TE, WS ST1, WS ST2, WS TE, PS, WS.
+  const split = r.examSplit;
+  const extra = (c: Comp) => (c === "QA" && split ? 5 : 3);
+  const width =
+    2 + COMPS.reduce((s, c) => s + r.columns[c].length + extra(c), 0) + 3;
 
   const startAdd = (c: Comp) => {
     setAdding(c);
@@ -416,17 +446,50 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
         </div>
       </div>
 
+      <div className="mb-2 min-w-[900px] text-[11px] text-slate-900">
+        <p className="text-center text-xl font-black tracking-wide">
+          CLASS RECORD - TERM {r.term}
+        </p>
+        <p className="mb-2 text-center text-[9px] italic">
+          (Pursuant to DepEd Order No. 015, s. 2026)
+        </p>
+        <div className="grid grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1">
+          {[
+            ["REGION", r.school.region],
+            ["DIVISION", r.school.division],
+            ["SCHOOL ID", r.school.depedId],
+            ["SCHOOL NAME", r.school.name],
+            ["SCHOOL YEAR", r.schoolYear],
+            ["GRADE LEVEL", r.gradeLevel],
+            ["SECTION", r.section],
+            ["TEACHER", r.teacher],
+            ["SUBJECT", r.course],
+          ].map(([label, value]) => (
+            <div key={label} className="contents">
+              <span className="text-right font-bold">{label}</span>
+              <span className="border border-slate-500 px-2 py-0.5 text-center">
+                {value ?? ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
       <table className="border-collapse">
         <thead>
           <tr className="bg-slate-100">
-            <th className={cell} rowSpan={3}>
-              #
-            </th>
-            <th className={`${cell} min-w-[150px]`} rowSpan={3}>
-              LEARNERS&apos; NAMES
+            <th
+              className={`${cell} min-w-[180px] text-lg font-black`}
+              colSpan={2}
+              rowSpan={2}
+            >
+              {`${TERM_WORD[r.term] ?? ""} TERM`}
             </th>
             {COMPS.map((c) => (
-              <th key={c} className={cell} colSpan={r.columns[c].length + 3}>
+              <th
+                key={c}
+                className={cell}
+                colSpan={r.columns[c].length + extra(c)}
+              >
                 {NAMES[c]} ({r.weights[c]}%)
               </th>
             ))}
@@ -436,8 +499,8 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
             <th className={cell} rowSpan={3}>
               Term Grade
             </th>
-            <th className={`${cell} print:hidden`} rowSpan={3}>
-              Remarks
+            <th className={cell} rowSpan={3}>
+              Descriptor
             </th>
           </tr>
           <tr className="bg-slate-100">
@@ -449,11 +512,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   title={col.title}
                 >
                   <span className="block truncate">
-                    {/^summative test 1$/i.test(col.title)
-                      ? "1st Summative"
-                      : /^summative test 2$/i.test(col.title)
-                        ? "2nd Summative"
-                        : col.title}
+                    {c === "QA" ? shortTitle(col.title) : col.title}
                   </span>
                   {col.skip && (
                     <span className="block text-[9px] font-bold text-slate-500">
@@ -480,9 +539,17 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   )}
                 </th>
               )),
-              <th key={`${c}-t`} className={cell}>
-                Total
-              </th>,
+              ...(c === "QA" && split
+                ? EXAM_COLS.map((x) => (
+                    <th key={`QA-${x.id}`} className={cell}>
+                      {x.label}
+                    </th>
+                  ))
+                : [
+                    <th key={`${c}-t`} className={cell}>
+                      Total
+                    </th>,
+                  ]),
               <th key={`${c}-ps`} className={cell}>
                 PS
               </th>,
@@ -492,6 +559,12 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
             ])}
           </tr>
           <tr className="bg-slate-50">
+            <th
+              className={`${cell} text-right text-[11px] font-bold italic`}
+              colSpan={2}
+            >
+              HIGHEST POSSIBLE SCORE
+            </th>
             {COMPS.map((c) => [
               ...r.columns[c].map((col) => (
                 <th key={col.id} className={col.manual ? `${cell} p-0` : cell}>
@@ -538,9 +611,17 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   )}
                 </th>
               )),
-              <th key={`${c}-t`} className={cell}>
-                {show(highest(c))}
-              </th>,
+              ...(c === "QA" && split
+                ? EXAM_COLS.map((x) => (
+                    <th key={`QA-${x.id}`} className={cell}>
+                      {x.max}
+                    </th>
+                  ))
+                : [
+                    <th key={`${c}-t`} className={cell}>
+                      {show(highest(c))}
+                    </th>,
+                  ]),
               <th key={`${c}-ps`} className={cell}>
                 100
               </th>,
@@ -551,6 +632,11 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
           </tr>
         </thead>
         <tbody>
+          <tr className="bg-[#0b2a5b] font-bold text-white">
+            <td className={`${cell} text-left`} colSpan={width}>
+              LEARNERS&apos; NAMES
+            </td>
+          </tr>
           {groups.map((g) => [
             <tr key={g.label} className="bg-slate-200 font-bold">
               <td className={cell} />
@@ -677,9 +763,22 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                         </td>
                       );
                     }),
-                    <td key={`${c}-t`} className={`${cell} font-semibold`}>
-                      {l.totals[c].possible ? show(l.totals[c].score) : ""}
-                    </td>,
+                    ...(c === "QA" && split
+                      ? EXAM_COLS.map((x) => (
+                          <td key={`QA-${x.id}`} className={cell}>
+                            {show(l.exam?.[x.id]?.ws ?? null)}
+                          </td>
+                        ))
+                      : [
+                          <td
+                            key={`${c}-t`}
+                            className={`${cell} font-semibold`}
+                          >
+                            {l.totals[c].possible
+                              ? show(l.totals[c].score)
+                              : ""}
+                          </td>,
+                        ]),
                     <td key={`${c}-ps`} className={cell}>
                       {show(l.totals[c].ps)}
                     </td>,
@@ -733,9 +832,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                     />
                   </td>
                   <td
-                    className={`${cell} font-bold whitespace-nowrap print:hidden ${fail ? "text-rose-700" : "text-emerald-700"}`}
+                    className={`${cell} font-bold whitespace-nowrap ${fail ? "text-rose-700" : "text-slate-800"}`}
                   >
-                    {l.grade === null ? "" : fail ? "FAILING" : "Passing"}
+                    {l.grade === null ? "" : descriptorOf(l.grade)}
                   </td>
                 </tr>
               );

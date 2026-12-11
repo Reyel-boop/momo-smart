@@ -236,7 +236,70 @@ export type ScoredItem = {
   component: Component;
   score: number;
   possible: number;
+  /** Exams only: 1st/2nd Summative Test or Term Exam (weighted 30/30/40). */
+  exam?: ExamPart;
 };
+
+/**
+ * DO 015 class record: the Exams component is 30% 1st Summative Test,
+ * 30% 2nd Summative Test and 40% Term Exam (WS ST1, WS ST2, WS TE).
+ */
+export type ExamPart = "ST1" | "ST2" | "TE";
+export const EXAM_PARTS: ExamPart[] = ["ST1", "ST2", "TE"];
+export const EXAM_WEIGHTS: Record<ExamPart, number> = {
+  ST1: 30,
+  ST2: 30,
+  TE: 40,
+};
+/** Which Exams part a column is: Summative Test 1 / 2, else the Term Exam. */
+export const examPartOf = (title: string): ExamPart =>
+  /^summative test 1$/i.test(title.trim())
+    ? "ST1"
+    : /^summative test 2$/i.test(title.trim())
+      ? "ST2"
+      : "TE";
+
+/**
+ * A component's percentage score. Exams with parts: each part's percent
+ * times its weight; a part with nothing scored yet is left out and the
+ * others share its weight (like a component with no work).
+ */
+export function componentPercent(parts: ScoredItem[]): number | null {
+  const possible = parts.reduce((sum, i) => sum + i.possible, 0);
+  if (possible <= 0) return null;
+  if (!parts.some((i) => i.exam)) {
+    const score = parts.reduce((sum, i) => sum + i.score, 0);
+    return (score / possible) * 100;
+  }
+  let w = 0;
+  let used = 0;
+  for (const p of EXAM_PARTS) {
+    const mine = parts.filter((i) => (i.exam ?? "TE") === p);
+    const pos = mine.reduce((sum, i) => sum + i.possible, 0);
+    if (pos <= 0) continue;
+    const sc = mine.reduce((sum, i) => sum + i.score, 0);
+    w += (sc / pos) * 100 * EXAM_WEIGHTS[p];
+    used += EXAM_WEIGHTS[p];
+  }
+  return used ? w / used : null;
+}
+
+/** The initial grade (before transmuting) from scored work. */
+export function initialGrade(
+  area: LearningArea | null,
+  items: ScoredItem[],
+): number | null {
+  const weights = WEIGHTS[area ?? "ENG"];
+  let weighted = 0;
+  let weightUsed = 0;
+  for (const component of ["WW", "PT", "QA"] as const) {
+    const ps = componentPercent(items.filter((i) => i.component === component));
+    if (ps === null) continue;
+    weighted += ps * weights[component];
+    weightUsed += weights[component];
+  }
+  return weightUsed === 0 ? null : weighted / weightUsed;
+}
 
 /**
  * One term's grade for a learning area from its scored work. A
@@ -246,19 +309,8 @@ export function termGrade(
   area: LearningArea | null,
   items: ScoredItem[],
 ): number | null {
-  const weights = WEIGHTS[area ?? "ENG"];
-  let weighted = 0;
-  let weightUsed = 0;
-  for (const component of ["WW", "PT", "QA"] as const) {
-    const parts = items.filter((i) => i.component === component);
-    const possible = parts.reduce((sum, i) => sum + i.possible, 0);
-    if (possible <= 0) continue;
-    const score = parts.reduce((sum, i) => sum + i.score, 0);
-    weighted += (score / possible) * 100 * weights[component];
-    weightUsed += weights[component];
-  }
-  if (weightUsed === 0) return null;
-  return transmute(weighted / weightUsed);
+  const ig = initialGrade(area, items);
+  return ig === null ? null : transmute(ig);
 }
 
 /**
