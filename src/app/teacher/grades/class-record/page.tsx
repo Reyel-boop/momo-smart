@@ -63,9 +63,7 @@ export default async function ClassRecordPage({
             ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {!enc.frozen && (
-            <SourceToggle sectionId={section} source={r.source} />
-          )}
+          <SourceToggle sectionId={section} source={r.source} />
           <PrintButton />
         </div>
       </div>

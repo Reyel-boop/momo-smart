@@ -80,7 +80,6 @@ export async function encodingStatus(
 
 /** True when grades for this term (or, for TLE, any term) may be typed now. */
 export function canEncode(s: EncodingStatus, term: number | null) {
-  if (s.frozen) return false;
   if (!s.scheduled) return true;
   if (s.classTerm !== null) term = s.classTerm;
   if (s.singleTerm || term === null) return s.terms.some((t) => t.open);
@@ -94,11 +93,6 @@ export async function assertCanEncode(
   term: number | null,
 ) {
   const s = await encodingStatus(db, sectionId);
-  if (s.frozen)
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "This class record is locked. Its grades are final.",
-    });
   if (canEncode(s, term)) return;
   const t = s.singleTerm || term === null ? null : s.terms[term - 1];
   const next = (t ? [t] : s.terms)
