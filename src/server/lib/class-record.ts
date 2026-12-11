@@ -29,7 +29,7 @@ import {
   type ExamPart,
   isFrozenSection,
 } from "~/server/lib/deped";
-import { examIdFor } from "~/server/lib/exam";
+import { examIdFor, SAMPLE_LRN_PREFIX } from "~/server/lib/exam";
 import { loadTyped, tleGradesForSection } from "~/server/lib/tle-grade";
 import type { Prisma, PrismaClient } from "../../../generated/prisma";
 
@@ -227,7 +227,12 @@ async function classRecordOf(
   const t = (section.gradingTerm ?? (singleTerm ? 1 : term)) as 1 | 2 | 3;
 
   const enrollments = await db.enrollment.findMany({
-    where: { sectionId, status: "ACTIVE" },
+    // Sample students (LRN 999…) test the app; they stay off the record.
+    where: {
+      sectionId,
+      status: "ACTIVE",
+      NOT: { student: { studentNumber: { startsWith: SAMPLE_LRN_PREFIX } } },
+    },
     orderBy: { student: { user: { name: "asc" } } },
     select: {
       student: {
