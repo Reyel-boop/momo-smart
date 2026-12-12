@@ -133,6 +133,25 @@ html[data-exam="running"] .momo-update-bar {
     border-radius: 20px;
     padding: 20px;
   }
+  /* Just one panel (e.g. the attendance list) in the navy look. */
+  .sheet-navy {
+    --color-canvas: #16366f;
+    --color-surface: #0b2350;
+    --color-line: rgba(255, 255, 255, 0.12);
+    --color-ink: #f1f5f9;
+    --color-muted: #9fb0cc;
+    --color-navy: #0ea5e9;
+    --color-navy-deep: #0284c7;
+    --color-brand: #7dd3fc;
+    --color-brand-soft: rgba(56, 189, 248, 0.16);
+    background: #0b2350 !important;
+    color: var(--color-ink);
+  }
+  .sheet-navy .bg-white { background-color: #102b5e; }
+  .sheet-navy .text-slate-900, .sheet-navy .text-slate-800, .sheet-navy .text-slate-700 { color: #e2e8f0; }
+  .sheet-navy .text-slate-600, .sheet-navy .text-slate-500 { color: #9fb0cc; }
+  .sheet-navy .text-amber-700 { color: #fcd34d; }
+  .sheet-navy input, .sheet-navy select { color-scheme: dark; }
   .page-navy .bg-white { background-color: #102b5e; }
   .page-navy .text-slate-900, .page-navy .text-slate-800, .page-navy .text-slate-700 { color: #e2e8f0; }
   .page-navy .text-slate-600, .page-navy .text-slate-500 { color: #9fb0cc; }

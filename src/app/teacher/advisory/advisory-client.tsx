@@ -317,7 +317,7 @@ export function AdvisoryDay({ today }: { today: string }) {
         <TextingCard />
       </div>
 
-      <section className="border-line bg-surface overflow-hidden rounded-2xl border">
+      <section className="sheet-navy border-line bg-surface overflow-hidden rounded-2xl border">
         <div className="border-line flex items-center justify-between border-b px-5 py-3">
           <div className="flex items-center gap-3">
             <h2 className="text-ink font-extrabold">
