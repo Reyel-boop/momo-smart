@@ -62,7 +62,7 @@ export default async function StudentLayout({
           email={overview.profile.user.email ?? null}
           image={overview.profile.user.image ?? null}
         />
-        <main className="min-w-0 flex-1 px-5 py-6 lg:px-8">{children}</main>
+        <main className="app-navy min-w-0 flex-1 px-5 py-6 lg:px-8">{children}</main>
       </div>
       <MomoChat role="STUDENT" firstName={studentName.split(" ")[0]} />
       <WhatsNew

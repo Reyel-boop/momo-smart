@@ -25,7 +25,7 @@ export default async function ParentLayout({ children }: { children: React.React
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-6">{children}</main>
+      <main className="app-navy mx-auto max-w-4xl px-4 py-6">{children}</main>
     </div>
   );
 }

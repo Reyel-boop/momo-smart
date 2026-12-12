@@ -133,8 +133,8 @@ html[data-exam="running"] .momo-update-bar {
     border-radius: 20px;
     padding: 20px;
   }
-  /* Just one panel (e.g. the attendance list) in the navy look. */
-  .sheet-navy {
+  /* Every card in the app (and any .sheet-navy panel) in the navy look. */
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) {
     --color-canvas: #16366f;
     --color-surface: #0b2350;
     --color-line: rgba(255, 255, 255, 0.12);
@@ -147,26 +147,32 @@ html[data-exam="running"] .momo-update-bar {
     background: #0b2350 !important;
     color: var(--color-ink);
   }
-  .sheet-navy .bg-white { background-color: #102b5e; }
-  .sheet-navy .text-slate-900, .sheet-navy .text-slate-800, .sheet-navy .text-slate-700 { color: #e2e8f0; }
-  .sheet-navy .text-slate-600, .sheet-navy .text-slate-500 { color: #9fb0cc; }
-  .sheet-navy .text-amber-700 { color: #fcd34d; }
-  .sheet-navy .text-rose-600, .sheet-navy .text-rose-700 { color: #fda4af; }
-  .sheet-navy .text-emerald-700 { color: #6ee7b7; }
-  .sheet-navy .text-emerald-600 { color: #6ee7b7; }
-  .sheet-navy .text-amber-600 { color: #fcd34d; }
-  .sheet-navy .text-rose-900 { color: #fecdd3; }
-  .sheet-navy .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
-  .sheet-navy .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16); }
-  .sheet-navy .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16); }
-  .sheet-navy .bg-rose-100, .sheet-navy .bg-rose-100\/70 { background-color: rgba(244, 63, 94, 0.22); }
-  .sheet-navy .border-rose-200, .sheet-navy .border-rose-200\/70 { border-color: rgba(251, 113, 133, 0.35); }
-  .sheet-navy.border-rose-200 { border-color: rgba(251, 113, 133, 0.45); }
-  .sheet-navy input, .sheet-navy select { color-scheme: dark; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white { background-color: #102b5e; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-slate-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-slate-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-slate-700 { color: #e2e8f0; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-slate-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-slate-500 { color: #9fb0cc; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-700 { color: #fcd34d; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-rose-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-rose-700 { color: #fda4af; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-700 { color: #6ee7b7; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-600 { color: #6ee7b7; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-600 { color: #fcd34d; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-rose-900 { color: #fecdd3; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100\/70 { background-color: rgba(244, 63, 94, 0.22); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .border-rose-200, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .border-rose-200\/70 { border-color: rgba(251, 113, 133, 0.35); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl).border-rose-200 { border-color: rgba(251, 113, 133, 0.45); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) input, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) select { color-scheme: dark; }
   .page-navy .bg-white { background-color: #102b5e; }
   .page-navy .text-slate-900, .page-navy .text-slate-800, .page-navy .text-slate-700 { color: #e2e8f0; }
   .page-navy .text-slate-600, .page-navy .text-slate-500 { color: #9fb0cc; }
   .page-navy input, .page-navy select, .page-navy textarea { color-scheme: dark; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-slate-50, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-slate-100 { background-color: rgba(255, 255, 255, 0.06); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-slate-200 { background-color: rgba(255, 255, 255, 0.12); }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-sky-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-blue-700 { color: #7dd3fc; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-pink-700 { color: #f9a8d4; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-900 { color: #fde68a; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-900 { color: #a7f3d0; }
   /* Report cards stay white like paper. */
   .page-navy .report-card {
     --color-surface: #ffffff;

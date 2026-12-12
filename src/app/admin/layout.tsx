@@ -145,7 +145,7 @@ export default async function AdminLayout({
             </form>
           </div>
         </header>
-        <main className="flex-1 p-5 lg:p-8">{children}</main>
+        <main className="app-navy flex-1 p-5 lg:p-8">{children}</main>
       </div>
     </div>
   );
