@@ -36,7 +36,7 @@ export function Sidebar({
     { label: "Dashboard", href: "/teacher", exact: true },
     { label: "Courses", href: "/teacher/courses" },
     { label: "Roster", href: "/teacher/roster" },
-    { label: "Advisory · School Forms", href: "/teacher/advisory" },
+    { label: "School Forms / Reports", href: "/teacher/advisory" },
     { label: "Class Record", href: "/teacher/progress" },
     { label: "Messages", href: "/teacher/messages", dot: unreadMessages > 0 },
   ];
@@ -46,7 +46,7 @@ export function Sidebar({
     Courses: <CapIcon className="size-[18px]" />,
     Assignments: <ClipboardIcon className="size-[18px]" />,
     Roster: <UsersIcon className="size-[18px]" />,
-    "Advisory · School Forms": <UserCheckIcon className="size-[18px]" />,
+    "School Forms / Reports": <UserCheckIcon className="size-[18px]" />,
     "Class Record": <TrendUpIcon className="size-[18px]" />,
     "Live Quiz": <PlayIcon className="size-[18px]" />,
     "Group Race": <TrophyIcon className="size-[18px]" />,

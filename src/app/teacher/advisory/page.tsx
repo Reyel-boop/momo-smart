@@ -6,7 +6,7 @@ import { api } from "~/trpc/server";
 import { AdvisoryDay, ClaimSection } from "./advisory-client";
 
 export const metadata: Metadata = {
-  title: "Advisory · School Forms · Momo Smart",
+  title: "School Forms / Reports · Momo Smart",
 };
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export default async function AdvisoryPage({
         title={
           mine
             ? `Advisory: Grade ${mine.gradeLevel} – ${mine.name}`
-            : "Advisory · School Forms"
+            : "School Forms / Reports"
         }
         subtitle="Scan each learner's Momo QR when they arrive, then tap Finish today: anyone not scanned is marked absent. School Form 2 (Daily Attendance Report of Learners) is made from these days."
       />
