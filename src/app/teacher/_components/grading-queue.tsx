@@ -100,7 +100,7 @@ export function GradingQueue({
   firstHref?: string | null;
 }) {
   return (
-    <Card>
+    <Card className="sheet-navy">
       <CardHeader
         icon={<ClipboardIcon className="size-[18px]" />}
         title={

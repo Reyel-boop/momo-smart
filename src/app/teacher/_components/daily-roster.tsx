@@ -35,7 +35,7 @@ export function DailyRoster({
   periods: Period[];
 }) {
   return (
-    <Card>
+    <Card className="sheet-navy">
       <CardHeader
         icon={<ClockIcon className="size-[18px]" />}
         title={

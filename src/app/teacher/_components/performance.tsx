@@ -25,7 +25,7 @@ export function Performance({ sections }: { sections: SectionPerformance[] }) {
     label: `${section.course.name} — ${section.sectionCode}`,
   }));
   return (
-    <Card>
+    <Card className="sheet-navy">
       <CardHeader
         icon={<TrendUpIcon className="size-[18px]" />}
         title="Course Performance & Grade Distribution"

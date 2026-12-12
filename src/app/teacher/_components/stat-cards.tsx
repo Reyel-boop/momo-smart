@@ -85,7 +85,7 @@ export function StatCards({
       {stats.map((stat) => (
         <article
           key={stat.label}
-          className="border-line bg-surface shadow-card relative overflow-hidden rounded-2xl border p-4"
+          className="sheet-navy border-line bg-surface shadow-card relative overflow-hidden rounded-2xl border p-4"
         >
           <span
             aria-hidden="true"

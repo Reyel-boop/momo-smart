@@ -37,7 +37,7 @@ export function OfficeHours({
   termName: string;
 }) {
   return (
-    <Card>
+    <Card className="sheet-navy">
       <CardHeader
         icon={<CalendarIcon className="size-[18px]" />}
         title="Instructor Office Hours"

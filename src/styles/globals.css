@@ -153,6 +153,15 @@ html[data-exam="running"] .momo-update-bar {
   .sheet-navy .text-amber-700 { color: #fcd34d; }
   .sheet-navy .text-rose-600, .sheet-navy .text-rose-700 { color: #fda4af; }
   .sheet-navy .text-emerald-700 { color: #6ee7b7; }
+  .sheet-navy .text-emerald-600 { color: #6ee7b7; }
+  .sheet-navy .text-amber-600 { color: #fcd34d; }
+  .sheet-navy .text-rose-900 { color: #fecdd3; }
+  .sheet-navy .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
+  .sheet-navy .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16); }
+  .sheet-navy .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16); }
+  .sheet-navy .bg-rose-100, .sheet-navy .bg-rose-100\/70 { background-color: rgba(244, 63, 94, 0.22); }
+  .sheet-navy .border-rose-200, .sheet-navy .border-rose-200\/70 { border-color: rgba(251, 113, 133, 0.35); }
+  .sheet-navy.border-rose-200 { border-color: rgba(251, 113, 133, 0.45); }
   .sheet-navy input, .sheet-navy select { color-scheme: dark; }
   .page-navy .bg-white { background-color: #102b5e; }
   .page-navy .text-slate-900, .page-navy .text-slate-800, .page-navy .text-slate-700 { color: #e2e8f0; }
