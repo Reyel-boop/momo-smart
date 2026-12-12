@@ -18,6 +18,7 @@ export async function Inbox({
   contacts,
   scopeNote,
   emptyNote,
+  panelClassName = "",
 }: {
   /** "/student/messages" or "/teacher/messages". */
   basePath: string;
@@ -25,6 +26,8 @@ export async function Inbox({
   contacts: Contact[];
   scopeNote: string;
   emptyNote: string;
+  /** Extra classes for the inbox and conversation panels (e.g. "sheet-navy"). */
+  panelClassName?: string;
 }) {
   const [me, threads] = await Promise.all([
     api.user.me(),
@@ -55,12 +58,12 @@ export async function Inbox({
       />
 
       {threads.length === 0 ? (
-        <Card>
+        <Card className={panelClassName}>
           <EmptyState>{emptyNote}</EmptyState>
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-          <Card className="overflow-hidden">
+          <Card className={`overflow-hidden ${panelClassName}`}>
             <CardHeader
               icon={<MailIcon className="size-[18px]" />}
               title="Inbox"
@@ -113,7 +116,7 @@ export async function Inbox({
             </ul>
           </Card>
 
-          <Card className="flex flex-col overflow-hidden">
+          <Card className={`flex flex-col overflow-hidden ${panelClassName}`}>
             {active ? (
               <>
                 <CardHeader

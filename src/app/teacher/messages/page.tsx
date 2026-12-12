@@ -47,6 +47,7 @@ export default async function MessagesPage({
       )}
       scopeNote="You can message students on your roster."
       emptyNote="No conversations yet. Use New message to write to a student."
+      panelClassName="sheet-navy"
     />
   );
 }
