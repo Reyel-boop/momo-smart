@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
 import { descriptor } from "~/server/lib/deped";
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = {
@@ -124,7 +125,21 @@ export default async function QuarterlyPage({
               <div key={k} className="contents">
                 <span className="text-right font-extrabold">{k}</span>
                 <span className="border border-slate-500 px-2 py-0.5 text-center">
-                  {v ?? ""}
+                  {k === "REGION" || k === "DIVISION" || k === "SCHOOL ID" ? (
+                    <SchoolInfoBox
+                      field={
+                        k === "REGION"
+                          ? "region"
+                          : k === "DIVISION"
+                            ? "division"
+                            : "depedId"
+                      }
+                      label={k}
+                      value={v ?? ""}
+                    />
+                  ) : (
+                    (v ?? "")
+                  )}
                 </span>
               </div>
             ))}
