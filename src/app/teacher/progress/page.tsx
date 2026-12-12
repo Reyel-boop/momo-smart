@@ -83,7 +83,7 @@ export default async function ProgressPage({
 
   if (!section) {
     return (
-      <div className="page-navy mx-auto max-w-[1400px] space-y-6">
+      <div className="mx-auto max-w-[1400px] space-y-6">
         <PageHeader
           title="Class Record"
           subtitle="Every student's progress, per section."
@@ -121,7 +121,7 @@ export default async function ProgressPage({
   ];
 
   return (
-    <div className="page-navy mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHeader
         title="Class Record"
         subtitle="Pick a subject and section. Type paper scores by hand, print or download the official class record, and see who needs help."

@@ -32,7 +32,7 @@ export default async function ReportCardPage({
     : "/teacher/grades";
 
   return (
-    <div className="page-navy mx-auto max-w-[900px] space-y-4">
+    <div className="mx-auto max-w-[900px] space-y-4">
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link

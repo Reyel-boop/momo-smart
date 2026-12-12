@@ -86,7 +86,7 @@ export default async function GradesPage({
 
   if (sections.length === 0) {
     return (
-      <div className="page-navy mx-auto max-w-[1400px] space-y-6">
+      <div className="mx-auto max-w-[1400px] space-y-6">
         <PageHeader title="Grades" />
         <Card>
           <EmptyState>No sections are assigned to you this term.</EmptyState>
@@ -119,7 +119,7 @@ export default async function GradesPage({
       : null;
 
   return (
-    <div className="page-navy mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-6">
       <PageHeader
         title="Grades"
         subtitle={`${activeSubject} — ${active.code} (${active.course.name}) • ${gradebook.rows.length} students • ${gradebook.assignments.length} published assignments${average !== null ? ` • class average ${average}%` : ""}.`}
