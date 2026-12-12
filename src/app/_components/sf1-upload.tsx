@@ -21,6 +21,8 @@ export type ImportResult =
 /** Accounts are created in batches so each request stays short. */
 const BATCH = 50;
 
+const cellBox =
+  "border-line bg-surface text-ink focus:border-brand rounded-md border px-2 py-1 text-sm outline-none";
 const field =
   "border-line bg-canvas text-ink focus:border-brand focus:bg-surface focus:ring-brand/10 mt-1 w-full rounded-lg border px-3 py-2 text-sm transition outline-none focus:ring-4";
 
@@ -115,12 +117,32 @@ export function Sf1Upload({
     })();
   };
 
+  /** Fixes one learner in the list before adding. */
+  const edit = (k: number, patch: Partial<Sf1["students"][number]>) =>
+    setForm((f) =>
+      f
+        ? {
+            ...f,
+            students: f.students.map((st, j) =>
+              j === k ? { ...st, ...patch } : st,
+            ),
+          }
+        : f,
+    );
+
   const run = () => {
     if (!form) return;
     setError(null);
+    const bad = form.students.find((st) => !st.lrn.trim() || !st.name.trim());
+    if (bad) {
+      setError(
+        "Every learner needs an LRN and a name. Fill them in or press ✕.",
+      );
+      return;
+    }
     const rows: ImportRow[] = form.students.map((s) => ({
-      studentNumber: s.lrn,
-      name: s.name,
+      studentNumber: s.lrn.trim(),
+      name: s.name.trim(),
       gradeLevel: Number(grade),
       sex: s.sex,
       info: s.info,
@@ -303,6 +325,23 @@ export function Sf1Upload({
                     {readError}
                   </p>
                 )}
+                {!form && !reading && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        gradeLevel: null,
+                        section: null,
+                        schoolYear: null,
+                        skipped: 0,
+                        students: [{ lrn: "", name: "", sex: null, info: {} }],
+                      })
+                    }
+                    className="text-brand text-sm font-bold hover:underline"
+                  >
+                    No file? Type the learners instead
+                  </button>
+                )}
 
                 {form && (
                   <>
@@ -315,12 +354,8 @@ export function Sf1Upload({
                         {form.schoolYear && ` · S.Y. ${form.schoolYear}`}
                       </p>
                       <p className="text-muted mt-1 text-xs">
-                        {form.students
-                          .slice(0, 6)
-                          .map((s) => s.name)
-                          .join(", ")}
-                        {form.students.length > 6 &&
-                          `, and ${form.students.length - 6} more`}
+                        Check the list below. Click any box to fix it, or ✕ to
+                        leave a learner out.
                       </p>
                       {form.skipped > 0 && (
                         <p className="mt-1 text-xs text-amber-700">
@@ -329,6 +364,120 @@ export function Sf1Upload({
                         </p>
                       )}
                     </div>
+
+                    <div className="border-line max-h-72 overflow-auto rounded-xl border">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-canvas text-muted sticky top-0 text-[11px] font-bold uppercase">
+                          <tr>
+                            <th className="px-2 py-1.5">LRN</th>
+                            <th className="px-2 py-1.5">
+                              Name (Last, First, Middle)
+                            </th>
+                            <th className="px-2 py-1.5">Sex</th>
+                            <th className="px-2 py-1.5">Birth date</th>
+                            <th className="px-2 py-1.5" />
+                          </tr>
+                        </thead>
+                        <tbody className="divide-line divide-y">
+                          {form.students.map((st, k) => (
+                            <tr key={k}>
+                              <td className="px-1 py-1">
+                                <input
+                                  value={st.lrn}
+                                  onChange={(e) =>
+                                    edit(k, {
+                                      lrn: e.target.value.replace(/\s+/g, ""),
+                                    })
+                                  }
+                                  aria-label="LRN"
+                                  placeholder="LRN"
+                                  className={`${cellBox} w-32 font-mono text-xs`}
+                                />
+                              </td>
+                              <td className="px-1 py-1">
+                                <input
+                                  value={st.name}
+                                  onChange={(e) =>
+                                    edit(k, { name: e.target.value })
+                                  }
+                                  aria-label="Name"
+                                  placeholder="DELA CRUZ, JUAN, SANTOS"
+                                  className={`${cellBox} w-full min-w-[180px]`}
+                                />
+                              </td>
+                              <td className="px-1 py-1">
+                                <select
+                                  value={st.sex ?? ""}
+                                  onChange={(e) =>
+                                    edit(k, {
+                                      sex:
+                                        e.target.value === "M" ||
+                                        e.target.value === "F"
+                                          ? e.target.value
+                                          : null,
+                                    })
+                                  }
+                                  aria-label="Sex"
+                                  className={cellBox}
+                                >
+                                  <option value="">–</option>
+                                  <option value="M">M</option>
+                                  <option value="F">F</option>
+                                </select>
+                              </td>
+                              <td className="px-1 py-1">
+                                <input
+                                  type="date"
+                                  value={st.info.birthDate ?? ""}
+                                  onChange={(e) =>
+                                    edit(k, {
+                                      info: {
+                                        ...st.info,
+                                        birthDate: e.target.value || undefined,
+                                      },
+                                    })
+                                  }
+                                  aria-label="Birth date"
+                                  className={cellBox}
+                                />
+                              </td>
+                              <td className="px-1 py-1 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setForm({
+                                      ...form,
+                                      students: form.students.filter(
+                                        (_, j) => j !== k,
+                                      ),
+                                    })
+                                  }
+                                  aria-label={`Leave out ${st.name}`}
+                                  className="text-muted rounded px-1.5 text-xs font-bold hover:bg-rose-100 hover:text-rose-700"
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          students: [
+                            ...form.students,
+                            { lrn: "", name: "", sex: null, info: {} },
+                          ],
+                        })
+                      }
+                      className="text-brand text-sm font-bold hover:underline"
+                    >
+                      + Add a learner
+                    </button>
 
                     <div className="grid gap-4 sm:grid-cols-[1fr_150px]">
                       <div>
