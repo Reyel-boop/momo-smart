@@ -114,7 +114,7 @@ export const advisoryRouter = createTRPCRouter({
   setSchoolInfo: teacherProcedure
     .input(
       z.object({
-        field: z.enum(["region", "division", "depedId", "district"]),
+        field: z.enum(["region", "division", "depedId", "district", "address"]),
         value: z.string().trim().max(120),
       }),
     )
@@ -1107,7 +1107,7 @@ export const advisoryRouter = createTRPCRouter({
       z.object({
         studentId: z.string(),
         field: learnerInfo.keyof(),
-        value: z.string().trim().max(200),
+        value: z.string().trim().max(300),
       }),
     )
     .mutation(async ({ ctx, input }) => {

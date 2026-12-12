@@ -15,7 +15,7 @@ export function SchoolInfoBox({
   label,
   className = "",
 }: {
-  field: "region" | "division" | "depedId" | "district";
+  field: "region" | "division" | "depedId" | "district" | "address";
   value: string;
   label: string;
   className?: string;

@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
 import { Signatory } from "~/app/_components/signatory";
+import { Sf1Cell } from "~/app/teacher/advisory/sf1/sf1-cell";
 import { DESCRIPTORS, descriptor } from "~/server/lib/deped";
 import { api } from "~/trpc/server";
 
@@ -22,7 +24,11 @@ export async function ReportCardSheet({
   head: { name: string; title: string };
   className?: string;
 }) {
-  const card = await load(studentId);
+  const [card, info] = await Promise.all([
+    load(studentId),
+    // Only the adviser keeps comments for a learner.
+    api.advisory.learnerInfo({ studentId }).catch(() => null),
+  ]);
   const cell = "border border-slate-400 px-2 py-1.5 text-center";
   const q = card.termDates;
   return (
@@ -35,16 +41,24 @@ export async function ReportCardSheet({
         <p className="mt-2 text-base font-extrabold uppercase">
           {card.school?.name ?? "School"}
         </p>
-        {(card.school?.address ?? card.school?.depedId) && (
-          <p className="text-xs">
-            {[
-              card.school?.address,
-              card.school?.depedId && `School ID ${card.school.depedId}`,
-            ]
-              .filter(Boolean)
-              .join(" • ")}
-          </p>
-        )}
+        <div className="mx-auto flex max-w-md items-center justify-center gap-1 text-xs">
+          <span className="flex-1">
+            <SchoolInfoBox
+              field="address"
+              label="School address"
+              value={card.school?.address ?? ""}
+            />
+          </span>
+          <span>•</span>
+          <span className="whitespace-nowrap">School ID</span>
+          <span className="w-24">
+            <SchoolInfoBox
+              field="depedId"
+              label="School ID"
+              value={card.school?.depedId ?? ""}
+            />
+          </span>
+        </div>
         <p className="mt-4 text-lg font-extrabold tracking-wide">
           LEARNER&apos;S PROGRESS REPORT CARD
         </p>
@@ -199,6 +213,27 @@ export async function ReportCardSheet({
           <Signatory name={head.name} title={head.title} />
         </div>
       </div>
+
+      {info && (
+        <div className="mt-5 text-xs">
+          <p className="bg-slate-100 py-1 text-center font-bold">
+            TEACHER&apos;S COMMENTS / REMARKS
+          </p>
+          {([1, 2, 3] as const).map((t) => (
+            <div
+              key={t}
+              className="flex items-end gap-2 border-b border-slate-300 py-1.5"
+            >
+              <span className="w-14 shrink-0 font-semibold">Term {t}</span>
+              <Sf1Cell
+                studentId={studentId}
+                field={`comment${t}`}
+                value={info[`comment${t}`] ?? ""}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       <p className="mt-5 text-[10px] leading-relaxed text-slate-500">
         Grades are computed from released scores in Momo using DepEd Order No.
