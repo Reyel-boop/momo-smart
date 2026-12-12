@@ -18,6 +18,8 @@ import { EmailForm, PasswordForm, PhotoForm, ProfileForm } from "./forms";
 export async function SettingsView() {
   const me = await api.user.me();
   const isTeacher = me.role === "TEACHER";
+  // Teachers see their settings in the navy look.
+  const panel = isTeacher ? "sheet-navy" : "";
   const student = me.studentProfile;
   const teacher = me.teacherProfile;
 
@@ -46,7 +48,7 @@ export async function SettingsView() {
         subtitle="Your profile, picture, email, account details and password."
       />
 
-      <Card id="photo" className="scroll-mt-24">
+      <Card id="photo" className={`scroll-mt-24 ${panel}`}>
         <CardHeader
           icon={<UsersIcon className="size-[18px]" />}
           title="Profile picture"
@@ -59,7 +61,7 @@ export async function SettingsView() {
         />
       </Card>
 
-      <Card id="email" className="scroll-mt-24">
+      <Card id="email" className={`scroll-mt-24 ${panel}`}>
         <CardHeader
           icon={<BellIcon className="size-[18px]" />}
           title="Email address"
@@ -68,7 +70,7 @@ export async function SettingsView() {
         <EmailForm email={me.email ?? null} locked={env.DEMO_MODE} />
       </Card>
 
-      <Card id="profile" className="scroll-mt-24">
+      <Card id="profile" className={`scroll-mt-24 ${panel}`}>
         <CardHeader
           icon={<SettingsIcon className="size-[18px]" />}
           title="Profile"
@@ -87,7 +89,7 @@ export async function SettingsView() {
         />
       </Card>
 
-      <Card>
+      <Card className={panel}>
         <CardHeader
           icon={<UsersIcon className="size-[18px]" />}
           title="Account"
@@ -103,7 +105,7 @@ export async function SettingsView() {
         </dl>
       </Card>
 
-      <Card id="password" className="scroll-mt-24">
+      <Card id="password" className={`scroll-mt-24 ${panel}`}>
         <CardHeader
           icon={<LockIcon className="size-[18px]" />}
           title="Password"
