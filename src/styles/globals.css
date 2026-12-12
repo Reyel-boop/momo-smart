@@ -193,6 +193,27 @@ html[data-exam="running"] .momo-update-bar {
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50.text-rose-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50.text-rose-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 .text-rose-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 .text-rose-900 { color: #fecdd3; }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50.text-sky-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50.text-sky-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 .text-sky-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 .text-sky-900 { color: #bae6fd; }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 { background-color: rgba(14, 165, 233, 0.16); }
+  /* White buttons/pills with colored text (e.g. on a purple banner) stay white. */
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white:is([class*="text-violet"],[class*="text-indigo"],[class*="text-purple"],[class*="text-navy"],[class*="text-brand"],[class*="text-blue"],[class*="text-sky-"],[class*="text-emerald"],[class*="text-rose"],[class*="text-amber"],[class*="text-slate-9"],[class*="text-slate-8"]) { background-color: #fff; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-brand, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white .text-brand { color: #0369a1; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-navy { color: #12275e; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-slate-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-slate-800 { color: #0f172a; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-emerald-600 { color: #059669; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-emerald-700 { color: #047857; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-emerald-800 { color: #065f46; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-emerald-900 { color: #064e3b; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-amber-600 { color: #d97706; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-amber-700 { color: #b45309; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-amber-800 { color: #92400e; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-amber-900 { color: #78350f; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-rose-600 { color: #e11d48; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-rose-700 { color: #be123c; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-rose-800 { color: #9f1239; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-rose-900 { color: #881337; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-sky-600 { color: #0284c7; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-sky-700 { color: #0369a1; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-sky-800 { color: #075985; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-white.text-sky-900 { color: #0c4a6e; }
   /* Light chips keep dark text; solid brand buttons stay dark enough for white text. */
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-brand { background-color: #0284c7; }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .hover\:bg-brand:hover { background-color: #0284c7; }
