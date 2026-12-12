@@ -314,13 +314,13 @@ export function termGrade(
 }
 
 /**
- * Sections kept on the old rule so their grades stay as first given
- * (Grade 9 Christopher and Cornelius, Grade 10 Dorothy and Daria): Summative
- * Tests show but don't count in Term 2, and no Term Exam column is added.
- * Every other section counts both Summative Tests and the Term Exam.
+ * Sections kept on the old rule (Summative Tests not counted in Term 2, no
+ * Term Exam column). None now: every section counts both Summative Tests and
+ * the Term Exam. Add a section's name here to put it back on the old rule.
  */
+const FROZEN_SECTIONS: string[] = [];
 export const isFrozenSection = (code: string) =>
-  /\b(christopher|cornelius|dorothy|daria)\b/i.test(code);
+  FROZEN_SECTIONS.some((n) => new RegExp(`\\b${n}\\b`, "i").test(code));
 export const SUMMATIVE_SKIPPED_TERMS: number[] = [2];
 export const isSummative = (title: string) =>
   /^summative test \d+$/i.test(title.trim());
