@@ -39,9 +39,10 @@ const SCREEN_CSS = `@media screen {
   .cr-navy tbody tr.bg-rose-50 { background: rgba(244,63,94,0.16) !important; }
   .cr-navy .text-rose-700 { color: #fda4af !important; }
   .cr-navy .text-slate-800, .cr-navy .text-slate-600, .cr-navy .text-slate-500 { color: #cbd5e1 !important; }
-  .cr-navy td input, .cr-navy th input { background: #fff !important; color: #0f172a; border-radius: 6px; margin: 2px; }
+  .cr-navy td input, .cr-navy th input { background: #fff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; border-radius: 6px; margin: 2px; }
   .cr-navy td input.bg-amber-50, .cr-navy td input.typed { background: #fef3c7 !important; }
-  .cr-navy input[data-col="grade"] { background: transparent !important; color: #fff; }
+  .cr-navy input[data-col="grade"] { background: transparent !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+  .cr-navy tr.bg-rose-50 input[data-col="grade"] { color: #fda4af !important; -webkit-text-fill-color: #fda4af; }
   .cr-navy .cr-box { border-color: rgba(255,255,255,0.3) !important; color: #fff; }
 }`;
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
