@@ -26,6 +26,24 @@ const BADGE: Record<string, string> = {
   Developing: "bg-orange-100 text-orange-800",
   Emerging: "bg-rose-100 text-rose-800",
 };
+/** On screen: a navy sheet with white score boxes. On paper: plain DepEd form. */
+const SCREEN_CSS = `@media screen {
+  .cr-navy { background: #0b2350; color: #e2e8f0; border-radius: 16px; padding: 16px; width: max-content; min-width: 100%; }
+  .cr-navy table th, .cr-navy table td { border-color: rgba(255,255,255,0.14) !important; }
+  .cr-navy thead tr { background: transparent !important; color: #fff; }
+  .cr-navy thead th { font-size: 11px; }
+  .cr-navy .cr-hps th { background: rgba(255,255,255,0.04); }
+  .cr-navy .cr-hps th:first-child { background: #fdecc8; color: #1e293b; }
+  .cr-navy .cr-names { background: transparent !important; color: #94a3b8; font-size: 10px; letter-spacing: .08em; }
+  .cr-navy .cr-grp { background: transparent !important; color: #cbd5e1; font-size: 10px; letter-spacing: .08em; }
+  .cr-navy tbody tr.bg-rose-50 { background: rgba(244,63,94,0.16) !important; }
+  .cr-navy .text-rose-700 { color: #fda4af !important; }
+  .cr-navy .text-slate-800, .cr-navy .text-slate-600, .cr-navy .text-slate-500 { color: #cbd5e1 !important; }
+  .cr-navy td input, .cr-navy th input { background: #fff !important; color: #0f172a; border-radius: 6px; margin: 2px; }
+  .cr-navy td input.bg-amber-50, .cr-navy td input.typed { background: #fef3c7 !important; }
+  .cr-navy input[data-col="grade"] { background: transparent !important; color: #fff; }
+  .cr-navy .cr-box { border-color: rgba(255,255,255,0.3) !important; color: #fff; }
+}`;
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
 /** Short header for a column (ST1, ST2, TE, or its own title). */
 const shortTitle = (title: string) =>
@@ -238,7 +256,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
   const order = groups.flatMap((g) => g.rows);
   const failing = order.filter((l) => l.grade !== null && l.grade < 75);
   const highest = (c: Comp) => r.columns[c].reduce((s, x) => s + x.possible, 0);
-  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 3;
+  const tail = (c: Comp) => (c === "QA" ? 2 : 3);
+  const width =
+    2 + COMPS.reduce((s, c) => s + r.columns[c].length + tail(c), 0) + 3;
 
   const startAdd = (c: Comp) => {
     setAdding(c);
@@ -435,377 +455,417 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
         </div>
       </div>
 
-      <div className="mb-2 min-w-[900px] text-[11px] text-slate-900">
-        <p className="text-center text-xl font-black tracking-wide">
-          CLASS RECORD - TERM {r.term}
-        </p>
-        <p className="mb-2 text-center text-[9px] italic">
-          (Pursuant to DepEd Order No. 015, s. 2026)
-        </p>
-        <div className="grid grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1">
-          {[
-            ["REGION", r.school.region],
-            ["DIVISION", r.school.division],
-            ["SCHOOL ID", r.school.depedId],
-            ["SCHOOL NAME", r.school.name],
-            ["SCHOOL YEAR", r.schoolYear],
-            ["GRADE LEVEL", r.gradeLevel],
-            ["SECTION", r.section],
-            ["TEACHER", r.teacher],
-            ["SUBJECT", r.course],
-          ].map(([label, value]) => (
-            <div key={label} className="contents">
-              <span className="text-right font-bold">{label}</span>
-              <span className="border border-slate-500 px-2 py-0.5 text-center">
-                {value ?? ""}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <table className="border-collapse">
-        <thead>
-          <tr className="bg-slate-100">
-            <th
-              className={`${cell} min-w-[180px] text-lg font-black`}
-              colSpan={2}
-              rowSpan={2}
-            >
-              {`${TERM_WORD[r.term] ?? ""} TERM`}
-            </th>
-            {COMPS.map((c) => (
-              <th key={c} className={cell} colSpan={r.columns[c].length + 3}>
-                {NAMES[c]} ({r.weights[c]}%)
-              </th>
+      <style dangerouslySetInnerHTML={{ __html: SCREEN_CSS }} />
+      <div className="cr-navy">
+        <div className="mb-2 min-w-[900px] text-[11px]">
+          <p className="text-center text-xl font-black tracking-wide">
+            CLASS RECORD - TERM {r.term}
+          </p>
+          <p className="mb-2 text-center text-[9px] italic">
+            (Pursuant to DepEd Order No. 015, s. 2026)
+          </p>
+          <div className="grid grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1">
+            {[
+              ["REGION", r.school.region],
+              ["DIVISION", r.school.division],
+              ["SCHOOL ID", r.school.depedId],
+              ["SCHOOL NAME", r.school.name],
+              ["SCHOOL YEAR", r.schoolYear],
+              ["GRADE LEVEL", r.gradeLevel],
+              ["SECTION", r.section],
+              ["TEACHER", r.teacher],
+              ["SUBJECT", r.course],
+            ].map(([label, value]) => (
+              <div key={label} className="contents">
+                <span className="text-right font-bold">{label}</span>
+                <span className="cr-box border border-slate-500 px-2 py-0.5 text-center">
+                  {value ?? ""}
+                </span>
+              </div>
             ))}
-            <th className={cell} rowSpan={3}>
-              Initial Grade
-            </th>
-            <th className={cell} rowSpan={3}>
-              Term Grade
-            </th>
-            <th className={cell} rowSpan={3}>
-              Descriptor
-            </th>
-          </tr>
-          <tr className="bg-slate-100">
-            {COMPS.map((c) => [
-              ...r.columns[c].map((col) => (
+          </div>
+        </div>
+        <table className="border-collapse">
+          <thead>
+            <tr className="bg-slate-100">
+              <th
+                className={`${cell} min-w-[180px] text-lg font-black`}
+                colSpan={2}
+                rowSpan={2}
+              >
+                {`${TERM_WORD[r.term] ?? ""} TERM`}
+              </th>
+              {COMPS.map((c) => (
                 <th
-                  key={col.id}
-                  className={`${cell} max-w-[70px] font-semibold`}
-                  title={col.title}
+                  key={c}
+                  className={cell}
+                  colSpan={r.columns[c].length + tail(c)}
                 >
-                  <span className="block truncate">
-                    {c === "QA" ? shortTitle(col.title) : col.title}
-                  </span>
-                  {col.skip && (
-                    <span className="block text-[9px] font-bold text-slate-500">
-                      not counted
-                    </span>
-                  )}
-                  {col.manual && !col.placeholder && (
-                    <button
-                      type="button"
-                      className="text-[8px] font-bold text-rose-700 hover:underline print:hidden"
-                      onClick={() => {
-                        if (
-                          !confirm(
-                            `Remove the column "${col.title}" and its scores?`,
-                          )
-                        )
-                          return;
-                        setBusy((x) => x + 1);
-                        remove.mutate({ itemId: col.id });
-                      }}
-                    >
-                      remove
-                    </button>
-                  )}
-                </th>
-              )),
-              <th key={`${c}-t`} className={cell}>
-                Total
-              </th>,
-              <th key={`${c}-ps`} className={cell}>
-                PS
-              </th>,
-              <th key={`${c}-ws`} className={cell}>
-                WS
-              </th>,
-            ])}
-          </tr>
-          <tr className="bg-amber-50 print:bg-transparent">
-            <th
-              className={`${cell} text-right text-[11px] font-bold italic`}
-              colSpan={2}
-            >
-              HIGHEST POSSIBLE SCORE
-            </th>
-            {COMPS.map((c) => [
-              ...r.columns[c].map((col) => (
-                <th key={col.id} className={col.manual ? `${cell} p-0` : cell}>
-                  {col.manual ? (
-                    <input
-                      key={`${col.id}-${col.possible}`}
-                      defaultValue={show(col.possible)}
-                      inputMode="decimal"
-                      aria-label={`Perfect score of ${col.title}`}
-                      title="Perfect score: type it here"
-                      onFocus={(e) => e.currentTarget.select()}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") e.currentTarget.blur();
-                      }}
-                      onBlur={(e) => {
-                        const text = e.currentTarget.value.trim();
-                        if (
-                          text === "" ||
-                          (Number(text) === col.possible && !col.placeholder)
-                        )
-                          return;
-                        const m = Number(text);
-                        if (!(m > 0) || m > 1000) {
-                          setError("Type a perfect score above 0.");
-                          return;
-                        }
-                        setError(null);
-                        setBusy((x) => x + 1);
-                        if (col.placeholder)
-                          add.mutate({
-                            sectionId,
-                            title: col.title,
-                            component: c,
-                            term: r.term,
-                            part: r.part,
-                            maxPoints: m,
-                          });
-                        else setMaxPts.mutate({ itemId: col.id, maxPoints: m });
-                      }}
-                      className={`w-12 py-1 text-center font-bold outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${"bg-white"}`}
-                    />
-                  ) : (
-                    show(col.possible)
-                  )}
-                </th>
-              )),
-              <th key={`${c}-t`} className={cell}>
-                {show(highest(c))}
-              </th>,
-              <th key={`${c}-ps`} className={cell}>
-                100
-              </th>,
-              <th key={`${c}-ws`} className={cell}>
-                {r.weights[c]}%
-              </th>,
-            ])}
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="bg-[#0b2a5b] font-bold text-white">
-            <td className={`${cell} text-left`} colSpan={width}>
-              LEARNERS&apos; NAMES
-            </td>
-          </tr>
-          {groups.map((g) => [
-            <tr key={g.label} className="bg-slate-200 font-bold">
-              <td className={cell} />
-              <td className={`${cell} text-left`} colSpan={width - 1}>
-                {g.label}
-                {g.label === "SEX NOT SET" && (
-                  <span className="ml-2 font-semibold text-slate-600 print:hidden">
-                    — tap M (male) or F (female) beside each name to sort them
-                  </span>
-                )}
-              </td>
-            </tr>,
-            ...g.rows.map((l) => {
-              const row = order.indexOf(l);
-              const fail = l.grade !== null && l.grade < 75;
-              return (
-                <tr key={l.id} className={fail ? "bg-rose-50" : ""}>
-                  <td className={cell}>{++n}</td>
-                  <td
-                    className={`${cell} text-left whitespace-nowrap ${fail ? "font-bold text-rose-700" : ""}`}
+                  {NAMES[c]} ({r.weights[c]}%)
+                  <button
+                    type="button"
+                    title={ADD[c].button}
+                    aria-label={ADD[c].button}
+                    onClick={() => startAdd(c)}
+                    className="ml-1.5 rounded px-1 font-black text-sky-300 hover:bg-white/10 print:hidden"
                   >
-                    {l.name}
-                    {l.sex !== "M" && l.sex !== "F" && (
-                      <span className="ml-2 inline-flex gap-1 print:hidden">
-                        {(["M", "F"] as const).map((x) => (
-                          <button
-                            key={x}
-                            type="button"
-                            disabled={setSex.isPending}
-                            title={x === "M" ? "Male" : "Female"}
-                            onClick={() => {
-                              setBusy((b) => b + 1);
-                              setSex.mutate({
-                                sectionId,
-                                studentId: l.id,
-                                sex: x,
-                              });
-                            }}
-                            className={`rounded px-1.5 text-[10px] font-extrabold text-white ${x === "M" ? "bg-sky-600 hover:bg-sky-700" : "bg-pink-600 hover:bg-pink-700"}`}
-                          >
-                            {x}
-                          </button>
-                        ))}
+                    +
+                  </button>
+                </th>
+              ))}
+              <th className={cell} rowSpan={3}>
+                Initial Grade
+              </th>
+              <th className={cell} rowSpan={3}>
+                Term Grade
+              </th>
+              <th className={cell} rowSpan={3}>
+                Descriptor
+              </th>
+            </tr>
+            <tr className="bg-slate-100">
+              {COMPS.map((c) => [
+                ...r.columns[c].map((col) => (
+                  <th
+                    key={col.id}
+                    className={`${cell} max-w-[70px] font-semibold`}
+                    title={col.title}
+                  >
+                    <span className="block truncate">
+                      {c === "QA" ? shortTitle(col.title) : col.title}
+                    </span>
+                    {col.skip && (
+                      <span className="block text-[9px] font-bold text-slate-500">
+                        not counted
                       </span>
                     )}
-                    {removing === l.id ? (
-                      <span className="ml-2 inline-flex gap-1 print:hidden">
-                        <button
-                          type="button"
-                          onClick={() => changeStatus(l.id, "WITHDRAWN")}
-                          className="rounded bg-amber-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-amber-700"
-                        >
-                          Transferred
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => changeStatus(l.id, "DROPPED")}
-                          className="rounded bg-rose-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-rose-700"
-                        >
-                          Dropped
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRemoving(null)}
-                          className="rounded bg-slate-200 px-1.5 text-[10px] font-extrabold text-slate-700 hover:bg-slate-300"
-                        >
-                          Cancel
-                        </button>
-                      </span>
-                    ) : (
+                    {col.manual && !col.placeholder && (
                       <button
                         type="button"
-                        title="Remove from this class (transferred or dropped)"
-                        aria-label={`Remove ${l.name}`}
-                        disabled={setStatus.isPending}
-                        onClick={() => setRemoving(l.id)}
-                        className="ml-2 rounded px-1 text-xs font-bold text-slate-400 hover:bg-rose-100 hover:text-rose-700 print:hidden"
+                        className="text-[8px] font-bold text-rose-700 hover:underline print:hidden"
+                        onClick={() => {
+                          if (
+                            !confirm(
+                              `Remove the column "${col.title}" and its scores?`,
+                            )
+                          )
+                            return;
+                          setBusy((x) => x + 1);
+                          remove.mutate({ itemId: col.id });
+                        }}
                       >
-                        ✕
+                        remove
                       </button>
                     )}
-                  </td>
-                  {COMPS.map((c) => [
-                    ...r.columns[c].map((col) => {
-                      const typed = l.typed.includes(col.id);
-                      return (
-                        <td
-                          key={col.id}
-                          className={`${cell} p-0`}
-                          title={
-                            col.manual
-                              ? undefined
-                              : typed
-                                ? "You typed this. Clear it to use Momo's score again."
-                                : "From Momo. Type a score to change it."
+                  </th>
+                )),
+                ...(c === "QA"
+                  ? []
+                  : [
+                      <th key={`${c}-t`} className={cell}>
+                        Total
+                      </th>,
+                    ]),
+                <th key={`${c}-ps`} className={cell}>
+                  PS
+                </th>,
+                <th key={`${c}-ws`} className={cell}>
+                  WS
+                </th>,
+              ])}
+            </tr>
+            <tr className="cr-hps bg-amber-50 print:bg-transparent">
+              <th
+                className={`${cell} text-right text-[11px] font-bold italic`}
+                colSpan={2}
+              >
+                HIGHEST POSSIBLE SCORE
+              </th>
+              {COMPS.map((c) => [
+                ...r.columns[c].map((col) => (
+                  <th
+                    key={col.id}
+                    className={col.manual ? `${cell} p-0` : cell}
+                  >
+                    {col.manual ? (
+                      <input
+                        key={`${col.id}-${col.possible}`}
+                        defaultValue={show(col.possible)}
+                        inputMode="decimal"
+                        aria-label={`Perfect score of ${col.title}`}
+                        title="Perfect score: type it here"
+                        onFocus={(e) => e.currentTarget.select()}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
+                        onBlur={(e) => {
+                          const text = e.currentTarget.value.trim();
+                          if (
+                            text === "" ||
+                            (Number(text) === col.possible && !col.placeholder)
+                          )
+                            return;
+                          const m = Number(text);
+                          if (!(m > 0) || m > 1000) {
+                            setError("Type a perfect score above 0.");
+                            return;
                           }
-                        >
-                          <input
-                            key={`${col.id}-${show(l.cells[col.id])}-${typed}`}
-                            data-row={row}
-                            data-col={col.id}
-                            defaultValue={show(l.cells[col.id])}
-                            inputMode="decimal"
-                            aria-label={`${col.title}, ${l.name}`}
-                            onFocus={(e) => e.currentTarget.select()}
-                            onKeyDown={(e) => move(e, row, col.id)}
-                            onBlur={(e) =>
-                              commit(
-                                e.currentTarget,
-                                col,
-                                l.id,
-                                l.cells[col.id] ?? null,
-                                typed,
-                              )
-                            }
-                            className={`w-12 px-0.5 py-1 text-center text-[13px] outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto print:bg-transparent ${
-                              col.manual
-                                ? "bg-white"
-                                : typed
-                                  ? "bg-amber-50 font-semibold"
-                                  : "bg-slate-50"
-                            }`}
-                          />
-                        </td>
-                      );
-                    }),
-                    <td key={`${c}-t`} className={`${cell} font-semibold`}>
-                      {l.totals[c].possible ? show(l.totals[c].score) : ""}
-                    </td>,
-                    <td key={`${c}-ps`} className={cell}>
-                      {show(l.totals[c].ps)}
-                    </td>,
-                    <td key={`${c}-ws`} className={`${cell} font-semibold`}>
-                      {show(l.totals[c].ws)}
-                    </td>,
-                  ])}
-                  <td className={`${cell} font-semibold`}>{show(l.initial)}</td>
-                  <td
-                    className={`${cell} p-0`}
-                    title={
-                      l.gradeTyped
-                        ? `You typed this grade. From the scores it would be ${show(l.gradeComputed) || "blank"}. Clear it to use that.`
-                        : "Type a grade here to set it yourself."
-                    }
-                  >
-                    <input
-                      key={`grade-${show(l.grade)}-${l.gradeTyped}`}
-                      data-row={row}
-                      data-col="grade"
-                      defaultValue={show(l.grade)}
-                      inputMode="numeric"
-                      aria-label={`Term grade, ${l.name}`}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onKeyDown={(e) => move(e, row, "grade")}
-                      onBlur={(e) => {
-                        const text = e.currentTarget.value.trim();
-                        const g = text === "" ? null : Number(text);
-                        if (
-                          g !== null &&
-                          (!Number.isInteger(g) || g < 60 || g > 100)
-                        ) {
-                          e.currentTarget.classList.add("bg-rose-100");
-                          setError("A grade goes from 60 to 100.");
-                          return;
-                        }
-                        e.currentTarget.classList.remove("bg-rose-100");
-                        if (g === null ? !l.gradeTyped : g === l.grade) return;
-                        setError(null);
-                        void saveScore({
-                          t: "cell",
-                          sectionId,
-                          studentId: l.id,
-                          columnId: r.gradeKey,
-                          score: g,
-                        });
-                      }}
-                      className={`w-12 py-1 text-center text-[14px] font-black outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${
-                        l.gradeTyped ? "bg-amber-50" : "bg-transparent"
-                      } ${fail ? "text-rose-700" : ""}`}
-                    />
-                  </td>
-                  <td
-                    className={`${cell} font-bold whitespace-nowrap ${fail ? "text-rose-700" : "text-slate-800"}`}
-                  >
-                    {l.grade === null ? (
-                      ""
+                          setError(null);
+                          setBusy((x) => x + 1);
+                          if (col.placeholder)
+                            add.mutate({
+                              sectionId,
+                              title: col.title,
+                              component: c,
+                              term: r.term,
+                              part: r.part,
+                              maxPoints: m,
+                            });
+                          else
+                            setMaxPts.mutate({ itemId: col.id, maxPoints: m });
+                        }}
+                        className={`w-12 py-1 text-center font-bold outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${"bg-white"}`}
+                      />
                     ) : (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] print:bg-transparent print:p-0 ${BADGE[descriptor(l.grade)] ?? ""}`}
-                      >
-                        {descriptor(l.grade)}
-                      </span>
+                      show(col.possible)
                     )}
-                  </td>
-                </tr>
-              );
-            }),
-          ])}
-        </tbody>
-      </table>
+                  </th>
+                )),
+                ...(c === "QA"
+                  ? []
+                  : [
+                      <th key={`${c}-t`} className={cell}>
+                        {show(highest(c))}
+                      </th>,
+                    ]),
+                <th key={`${c}-ps`} className={cell}>
+                  100
+                </th>,
+                <th key={`${c}-ws`} className={cell}>
+                  {r.weights[c]}%
+                </th>,
+              ])}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="cr-names bg-[#0b2a5b] font-bold text-white">
+              <td className={`${cell} text-left`} colSpan={width}>
+                LEARNERS&apos; NAMES
+              </td>
+            </tr>
+            {groups.map((g) => [
+              <tr key={g.label} className="cr-grp bg-slate-200 font-bold">
+                <td className={cell} />
+                <td className={`${cell} text-left`} colSpan={width - 1}>
+                  {g.label}
+                  {g.label === "SEX NOT SET" && (
+                    <span className="ml-2 font-semibold text-slate-600 print:hidden">
+                      — tap M (male) or F (female) beside each name to sort them
+                    </span>
+                  )}
+                </td>
+              </tr>,
+              ...g.rows.map((l) => {
+                const row = order.indexOf(l);
+                const fail = l.grade !== null && l.grade < 75;
+                return (
+                  <tr key={l.id} className={fail ? "bg-rose-50" : ""}>
+                    <td className={cell}>{++n}</td>
+                    <td
+                      className={`${cell} text-left whitespace-nowrap ${fail ? "font-bold text-rose-700" : ""}`}
+                    >
+                      {l.name}
+                      {l.sex !== "M" && l.sex !== "F" && (
+                        <span className="ml-2 inline-flex gap-1 print:hidden">
+                          {(["M", "F"] as const).map((x) => (
+                            <button
+                              key={x}
+                              type="button"
+                              disabled={setSex.isPending}
+                              title={x === "M" ? "Male" : "Female"}
+                              onClick={() => {
+                                setBusy((b) => b + 1);
+                                setSex.mutate({
+                                  sectionId,
+                                  studentId: l.id,
+                                  sex: x,
+                                });
+                              }}
+                              className={`rounded px-1.5 text-[10px] font-extrabold text-white ${x === "M" ? "bg-sky-600 hover:bg-sky-700" : "bg-pink-600 hover:bg-pink-700"}`}
+                            >
+                              {x}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                      {removing === l.id ? (
+                        <span className="ml-2 inline-flex gap-1 print:hidden">
+                          <button
+                            type="button"
+                            onClick={() => changeStatus(l.id, "WITHDRAWN")}
+                            className="rounded bg-amber-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-amber-700"
+                          >
+                            Transferred
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => changeStatus(l.id, "DROPPED")}
+                            className="rounded bg-rose-600 px-1.5 text-[10px] font-extrabold text-white hover:bg-rose-700"
+                          >
+                            Dropped
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRemoving(null)}
+                            className="rounded bg-slate-200 px-1.5 text-[10px] font-extrabold text-slate-700 hover:bg-slate-300"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          title="Remove from this class (transferred or dropped)"
+                          aria-label={`Remove ${l.name}`}
+                          disabled={setStatus.isPending}
+                          onClick={() => setRemoving(l.id)}
+                          className="ml-2 rounded px-1 text-xs font-bold text-slate-400 hover:bg-rose-100 hover:text-rose-700 print:hidden"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </td>
+                    {COMPS.map((c) => [
+                      ...r.columns[c].map((col) => {
+                        const typed = l.typed.includes(col.id);
+                        return (
+                          <td
+                            key={col.id}
+                            className={`${cell} p-0`}
+                            title={
+                              col.manual
+                                ? undefined
+                                : typed
+                                  ? "You typed this. Clear it to use Momo's score again."
+                                  : "From Momo. Type a score to change it."
+                            }
+                          >
+                            <input
+                              key={`${col.id}-${show(l.cells[col.id])}-${typed}`}
+                              data-row={row}
+                              data-col={col.id}
+                              defaultValue={show(l.cells[col.id])}
+                              inputMode="decimal"
+                              aria-label={`${col.title}, ${l.name}`}
+                              onFocus={(e) => e.currentTarget.select()}
+                              onKeyDown={(e) => move(e, row, col.id)}
+                              onBlur={(e) =>
+                                commit(
+                                  e.currentTarget,
+                                  col,
+                                  l.id,
+                                  l.cells[col.id] ?? null,
+                                  typed,
+                                )
+                              }
+                              className={`w-12 px-0.5 py-1 text-center text-[13px] outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:w-auto print:bg-transparent ${
+                                col.manual
+                                  ? "bg-white"
+                                  : typed
+                                    ? "bg-amber-50 font-semibold"
+                                    : "bg-slate-50"
+                              }`}
+                            />
+                          </td>
+                        );
+                      }),
+                      ...(c === "QA"
+                        ? []
+                        : [
+                            <td
+                              key={`${c}-t`}
+                              className={`${cell} font-semibold`}
+                            >
+                              {l.totals[c].possible
+                                ? show(l.totals[c].score)
+                                : ""}
+                            </td>,
+                          ]),
+                      <td key={`${c}-ps`} className={cell}>
+                        {show(l.totals[c].ps)}
+                      </td>,
+                      <td key={`${c}-ws`} className={`${cell} font-semibold`}>
+                        {show(l.totals[c].ws)}
+                      </td>,
+                    ])}
+                    <td className={`${cell} font-semibold`}>
+                      {show(l.initial)}
+                    </td>
+                    <td
+                      className={`${cell} p-0`}
+                      title={
+                        l.gradeTyped
+                          ? `You typed this grade. From the scores it would be ${show(l.gradeComputed) || "blank"}. Clear it to use that.`
+                          : "Type a grade here to set it yourself."
+                      }
+                    >
+                      <input
+                        key={`grade-${show(l.grade)}-${l.gradeTyped}`}
+                        data-row={row}
+                        data-col="grade"
+                        defaultValue={show(l.grade)}
+                        inputMode="numeric"
+                        aria-label={`Term grade, ${l.name}`}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onKeyDown={(e) => move(e, row, "grade")}
+                        onBlur={(e) => {
+                          const text = e.currentTarget.value.trim();
+                          const g = text === "" ? null : Number(text);
+                          if (
+                            g !== null &&
+                            (!Number.isInteger(g) || g < 60 || g > 100)
+                          ) {
+                            e.currentTarget.classList.add("bg-rose-100");
+                            setError("A grade goes from 60 to 100.");
+                            return;
+                          }
+                          e.currentTarget.classList.remove("bg-rose-100");
+                          if (g === null ? !l.gradeTyped : g === l.grade)
+                            return;
+                          setError(null);
+                          void saveScore({
+                            t: "cell",
+                            sectionId,
+                            studentId: l.id,
+                            columnId: r.gradeKey,
+                            score: g,
+                          });
+                        }}
+                        className={`w-12 py-1 text-center text-[14px] font-black outline-none focus:bg-amber-100 focus:ring-2 focus:ring-amber-400 print:bg-transparent ${
+                          l.gradeTyped ? "bg-amber-50" : "bg-transparent"
+                        } ${fail ? "text-rose-700" : ""}`}
+                      />
+                    </td>
+                    <td
+                      className={`${cell} font-bold whitespace-nowrap ${fail ? "text-rose-700" : "text-slate-800"}`}
+                    >
+                      {l.grade === null ? (
+                        ""
+                      ) : (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] print:bg-transparent print:p-0 ${BADGE[descriptor(l.grade)] ?? ""}`}
+                        >
+                          {descriptor(l.grade)}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              }),
+            ])}
+          </tbody>
+        </table>
+      </div>
       {r.removed.length > 0 && (
         <div className="mt-3 text-sm print:hidden">
           <p className="font-bold text-slate-700">

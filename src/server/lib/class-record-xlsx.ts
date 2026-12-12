@@ -31,7 +31,9 @@ const round = (n: number | null | undefined) =>
 
 /** One term's class record on its own sheet, in the DO 015 template layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
-  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 3;
+  const tail = (c: (typeof COMPS)[number]) => (c === "QA" ? 2 : 3);
+  const width =
+    2 + COMPS.reduce((s, c) => s + r.columns[c].length + tail(c), 0) + 3;
 
   const ws = book.addWorksheet(`Term ${r.term}`, {
     pageSetup: {
@@ -108,7 +110,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
   let col = 3;
   for (const c of COMPS) {
     const cols = r.columns[c];
-    const span = cols.length + 3;
+    const span = cols.length + tail(c);
     ws.mergeCells(H, col, H, col + span - 1);
     ws.getCell(H, col).value = `${NAMES[c]} (${r.weights[c]}%)`;
     cols.forEach((x, i) => {
@@ -117,9 +119,11 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       ws.getCell(H + 2, col + i).value = x.placeholder ? null : x.possible;
     });
     let k = col + cols.length;
-    ws.getCell(H + 1, k).value = "Total";
-    ws.getCell(H + 2, k).value = cols.reduce((s, x) => s + x.possible, 0);
-    k++;
+    if (c !== "QA") {
+      ws.getCell(H + 1, k).value = "Total";
+      ws.getCell(H + 2, k).value = cols.reduce((s, x) => s + x.possible, 0);
+      k++;
+    }
     ws.getCell(H + 1, k).value = "PS";
     ws.getCell(H + 2, k).value = 100;
     ws.getCell(H + 1, k + 1).value = "WS";
@@ -181,7 +185,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       for (const c of COMPS) {
         for (const x of r.columns[c]) values.push(l.cells[x.id] ?? null);
         const t = l.totals[c];
-        values.push(t.possible ? t.score : null);
+        if (c !== "QA") values.push(t.possible ? t.score : null);
         values.push(round(t.ps), round(t.ws));
       }
       values.push(
