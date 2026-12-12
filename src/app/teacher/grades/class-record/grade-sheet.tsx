@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
 import { descriptor } from "~/server/lib/deped";
 import { api, type RouterOutputs } from "~/trpc/react";
 
@@ -290,7 +291,21 @@ export function GradeSheet({
               <div key={k} className="contents">
                 <span className="text-right font-extrabold">{k}</span>
                 <span className="border border-slate-500 px-2 py-0.5 text-center">
-                  {v ?? ""}
+                  {k === "REGION" || k === "DIVISION" || k === "SCHOOL ID" ? (
+                    <SchoolInfoBox
+                      field={
+                        k === "REGION"
+                          ? "region"
+                          : k === "DIVISION"
+                            ? "division"
+                            : "depedId"
+                      }
+                      label={k}
+                      value={v ?? ""}
+                    />
+                  ) : (
+                    (v ?? "")
+                  )}
                 </span>
               </div>
             ))}

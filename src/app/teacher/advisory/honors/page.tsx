@@ -2,6 +2,8 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
+import { Signatory } from "~/app/_components/signatory";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "Honors · Momo Smart" };
@@ -16,7 +18,10 @@ const PRINT_CSS = `@media print {
 
 /** Academic Excellence Award and Excellence in a Learning Area (DO 015, s. 2026). */
 export default async function HonorsPage() {
-  const y = await api.advisory.yearEnd();
+  const [y, head] = await Promise.all([
+    api.advisory.yearEnd(),
+    api.advisory.signatory(),
+  ]);
   const partial = y.rows.some((r) => r.counted < r.totalSubjects);
   const cell = "border border-slate-400 px-3 py-1.5";
 
@@ -38,7 +43,10 @@ export default async function HonorsPage() {
       <div id="honors" className="form-navy border-line bg-white space-y-6 rounded-2xl border p-8 text-slate-900 shadow-sm">
         <div className="text-center">
           <p className="text-sm font-bold">{y.school?.name}</p>
-          <p className="text-xs">School ID: {y.school?.depedId ?? ""}</p>
+          <p className="mx-auto flex max-w-xs items-center justify-center gap-1 text-xs">
+            School ID:
+            <SchoolInfoBox field="depedId" label="School ID" value={y.school?.depedId ?? ""} className="w-28" />
+          </p>
           <h1 className="mt-3 text-xl font-black">LIST OF AWARDEES</h1>
           <p className="text-sm">
             Grade {y.room.gradeLevel} – {y.room.name}
@@ -114,7 +122,7 @@ export default async function HonorsPage() {
             <p className="text-center">Class Adviser</p>
           </div>
           <div>
-            <div className="border-b border-slate-600 pt-4" />
+            <Signatory name={head.name} title={head.title} />
             <p className="text-center">School Head</p>
           </div>
         </div>
