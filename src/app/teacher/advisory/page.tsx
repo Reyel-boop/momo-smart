@@ -20,7 +20,7 @@ export default async function AdvisoryPage({
   const { mine, rooms, today } = await api.advisory.mine();
   const choosing = !mine || change === "1";
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="page-navy mx-auto max-w-6xl space-y-6">
       <PageHeader
         title={
           mine
