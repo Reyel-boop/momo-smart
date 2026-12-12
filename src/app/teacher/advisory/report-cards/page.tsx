@@ -68,22 +68,22 @@ export default async function ReportCardsPage({
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[260px_1fr]">
-        <aside className="border-line bg-surface h-fit space-y-3 rounded-2xl border p-4 print:hidden">
-          <p className="text-ink text-sm font-extrabold">Learners to print</p>
+      <div className="grid gap-4 rounded-2xl bg-[#0b2350] p-4 md:grid-cols-[260px_1fr] print:block print:bg-transparent print:p-0">
+        <aside className="h-fit space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-white print:hidden">
+          <p className="text-sm font-extrabold text-white">Learners to print</p>
           <div className="flex gap-1.5 text-xs font-bold">
             {FILTERS.map((f) => (
               <Link
                 key={f.id}
                 href={href({ sex: f.id, all })}
                 scroll={false}
-                className={`rounded-lg px-2.5 py-1 ${f.id === sex ? "bg-navy text-white" : "bg-canvas text-ink hover:bg-brand-soft"}`}
+                className={`rounded-lg px-2.5 py-1 ${f.id === sex ? "bg-sky-500 text-white" : "bg-white/10 text-slate-200 hover:bg-white/20"}`}
               >
                 {f.label}
               </Link>
             ))}
           </div>
-          <p className="text-muted text-xs">
+          <p className="text-xs text-slate-400">
             {list.length} learner{list.length === 1 ? "" : "s"}
           </p>
           <ul className="max-h-[60vh] space-y-0.5 overflow-y-auto text-sm">
@@ -92,13 +92,15 @@ export default async function ReportCardsPage({
                 <Link
                   href={href({ l: r.id })}
                   scroll={false}
-                  className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${!all && r.id === picked?.id ? "bg-brand-soft text-ink font-bold" : "text-ink hover:bg-canvas"}`}
+                  className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 ${!all && r.id === picked?.id ? "bg-white font-bold text-[#0b2350]" : "text-slate-100 hover:bg-white/10"}`}
                 >
                   <span className="truncate">
-                    <span className="text-muted mr-1.5 text-xs">{i + 1}.</span>
+                    <span className="mr-1.5 text-xs text-slate-400">
+                      {i + 1}.
+                    </span>
                     {r.name}
                   </span>
-                  <span className="text-muted shrink-0 text-xs">
+                  <span className="shrink-0 text-xs text-slate-400">
                     {r.ga ?? "—"}
                   </span>
                 </Link>
@@ -109,12 +111,12 @@ export default async function ReportCardsPage({
             <Link
               href={href({ all: true })}
               scroll={false}
-              className="bg-navy block rounded-xl px-3 py-2 text-center text-sm font-bold text-white hover:opacity-90"
+              className="block rounded-xl bg-sky-500 px-3 py-2 text-center text-sm font-bold text-white hover:opacity-90"
             >
               🖨️ Print {list.length} report card{list.length === 1 ? "" : "s"}
             </Link>
           )}
-          <p className="text-muted text-xs">
+          <p className="text-xs text-slate-400">
             One page per learner. The number beside each name is the general
             average.
           </p>
@@ -122,11 +124,11 @@ export default async function ReportCardsPage({
 
         <section className="min-w-0 space-y-3">
           {list.length === 0 ? (
-            <p className="text-muted text-sm">No learners here yet.</p>
+            <p className="text-sm text-slate-400">No learners here yet.</p>
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-                <p className="text-ink text-sm font-bold">
+                <p className="text-sm font-bold text-white">
                   {all
                     ? `All ${list.length} report cards`
                     : `Preview: ${picked!.name}`}
@@ -135,7 +137,7 @@ export default async function ReportCardsPage({
                   {!all && (
                     <Link
                       href={`/teacher/advisory/learner/${picked!.id}/sf10`}
-                      className="text-brand font-semibold hover:underline"
+                      className="font-semibold text-sky-300 hover:underline"
                     >
                       SF10
                     </Link>
@@ -144,7 +146,7 @@ export default async function ReportCardsPage({
                     <Link
                       href={href({ l: picked?.id })}
                       scroll={false}
-                      className="text-brand font-semibold hover:underline"
+                      className="font-semibold text-sky-300 hover:underline"
                     >
                       Back to one card
                     </Link>
