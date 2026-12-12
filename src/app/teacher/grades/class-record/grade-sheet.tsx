@@ -10,6 +10,26 @@ type Sheet = RouterOutputs["grading"]["gradeSheet"];
 type Learner = Sheet["learners"][number];
 
 const cell = "border border-slate-500 px-2 py-1";
+/** Navy sheet with white grade boxes on screen; plain form on paper. */
+const SCREEN_CSS = `@media screen {
+  #grade-sheet { background: #0b2350; color: #e2e8f0; border-radius: 16px; padding: 16px; }
+  #grade-sheet th, #grade-sheet td, #grade-sheet .border { border-color: rgba(255,255,255,0.16) !important; }
+  #grade-sheet .bg-slate-200 { background: transparent !important; }
+  #grade-sheet .text-slate-800, #grade-sheet .text-slate-900, #grade-sheet .text-slate-500 { color: #cbd5e1 !important; }
+  #grade-sheet .text-rose-700 { color: #fda4af !important; }
+  #grade-sheet input { background: #fff; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; }
+  #grade-sheet input.bg-amber-50 { background: #fef3c7 !important; }
+  #grade-sheet input:disabled { background: rgba(255,255,255,0.75) !important; }
+  #grade-sheet tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
+}`;
+/** Descriptor colors on screen; plain text on paper. */
+const BADGE: Record<string, string> = {
+  Advancing: "bg-emerald-100 text-emerald-800",
+  Benchmarking: "bg-sky-100 text-sky-800",
+  Connecting: "bg-amber-100 text-amber-800",
+  Developing: "bg-orange-100 text-orange-800",
+  Emerging: "bg-rose-100 text-rose-800",
+};
 
 /** Final grade: the average of the term grades, once all are in. */
 function finalOf(l: Learner) {
@@ -169,7 +189,15 @@ export function GradeSheet({
                 {g ?? ""}
               </td>,
               <td key="d" className={`${cell} text-center`}>
-                {g === null ? "" : descriptor(g)}
+                {g === null ? (
+                  ""
+                ) : (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap print:bg-transparent print:p-0 ${BADGE[descriptor(g)] ?? ""}`}
+                  >
+                    {descriptor(g)}
+                  </span>
+                )}
               </td>,
               <td
                 key="r"
@@ -243,7 +271,11 @@ export function GradeSheet({
         ))}
       </div>
 
-      <div className="overflow-x-auto bg-white p-3 text-slate-900">
+      <style dangerouslySetInnerHTML={{ __html: SCREEN_CSS }} />
+      <div
+        id="grade-sheet"
+        className="overflow-x-auto bg-white p-3 text-slate-900"
+      >
         <div className="min-w-[760px]">
           <p className="text-center text-2xl font-black">
             Summary of Quarterly Grades
