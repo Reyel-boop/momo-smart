@@ -41,7 +41,7 @@ export default async function ClassRecordPage({
   const locked = !canEncode(enc, r.term);
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-4">
+    <div className="page-navy mx-auto max-w-[1500px] space-y-4">
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">

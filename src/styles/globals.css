@@ -115,23 +115,37 @@ html[data-exam="running"] .momo-update-bar {
   .form-navy tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
 }
 
-/* A whole page in the navy look (Advisory): Momo's colors, flipped dark. */
-.page-navy {
-  --color-canvas: #16366f;
-  --color-surface: #102b5e;
-  --color-line: rgba(255, 255, 255, 0.12);
-  --color-ink: #f1f5f9;
-  --color-muted: #9fb0cc;
-  --color-navy: #0ea5e9;
-  --color-navy-deep: #0284c7;
-  --color-brand: #7dd3fc;
-  --color-brand-soft: rgba(56, 189, 248, 0.16);
-  background: #0b2350;
-  color: var(--color-ink);
-  border-radius: 20px;
-  padding: 20px;
+/* A whole page in the navy look (Advisory, Grades): Momo's colors, flipped
+   dark. Screen only: printed forms stay plain white. */
+@media screen {
+  .page-navy {
+    --color-canvas: #16366f;
+    --color-surface: #102b5e;
+    --color-line: rgba(255, 255, 255, 0.12);
+    --color-ink: #f1f5f9;
+    --color-muted: #9fb0cc;
+    --color-navy: #0ea5e9;
+    --color-navy-deep: #0284c7;
+    --color-brand: #7dd3fc;
+    --color-brand-soft: rgba(56, 189, 248, 0.16);
+    background: #0b2350;
+    color: var(--color-ink);
+    border-radius: 20px;
+    padding: 20px;
+  }
+  .page-navy .bg-white { background-color: #102b5e; }
+  .page-navy .text-slate-900, .page-navy .text-slate-800, .page-navy .text-slate-700 { color: #e2e8f0; }
+  .page-navy .text-slate-600, .page-navy .text-slate-500 { color: #9fb0cc; }
+  .page-navy input, .page-navy select, .page-navy textarea { color-scheme: dark; }
+  /* Report cards stay white like paper. */
+  .page-navy .report-card {
+    --color-surface: #ffffff;
+    --color-line: #e5e8f0;
+    --color-ink: #0f172a;
+    --color-muted: #64748b;
+    background-color: #fff;
+    color: #0f172a;
+  }
+  .page-navy .report-card .text-slate-900, .page-navy .report-card .text-slate-700 { color: #0f172a; }
+  .page-navy .report-card .text-slate-500 { color: #64748b; }
 }
-.page-navy .bg-white { background-color: #102b5e; }
-.page-navy .text-slate-900, .page-navy .text-slate-800, .page-navy .text-slate-700 { color: #e2e8f0; }
-.page-navy .text-slate-600, .page-navy .text-slate-500 { color: #9fb0cc; }
-.page-navy input, .page-navy select, .page-navy textarea { color-scheme: dark; }

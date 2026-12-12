@@ -31,7 +31,7 @@ export default async function ItemAnalysisPage({
   const hard = data?.questions.filter((q) => q.percent !== null && q.percent < 50).length ?? 0;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="page-navy mx-auto max-w-5xl space-y-6">
       <PageHeader
         title="Item analysis"
         subtitle="Which questions most learners got wrong. Re-teach the red ones. Each learner's latest finished try counts."
