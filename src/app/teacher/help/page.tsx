@@ -96,6 +96,7 @@ export default function TeacherHelpPage() {
   return (
     <HelpView
       topics={TOPICS}
+      panelClassName="sheet-navy"
       contact={{
         text: "Need an account or class change? Contact the registrar.",
         href: "mailto:registrar@momosmart.edu",

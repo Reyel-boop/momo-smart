@@ -10,9 +10,12 @@ export type HelpTopic = { question: string; answer: React.ReactNode };
 export function HelpView({
   topics,
   contact,
+  panelClassName = "",
 }: {
   topics: HelpTopic[];
   contact: { text: string; href: string; label: string };
+  /** Extra classes for the cards (e.g. "sheet-navy"). */
+  panelClassName?: string;
 }) {
   return (
     <div className="mx-auto max-w-[900px] space-y-6">
@@ -21,7 +24,7 @@ export function HelpView({
         subtitle="Answers to common questions about Momo Smart."
       />
 
-      <Card>
+      <Card className={panelClassName}>
         <CardHeader
           icon={<HelpIcon className="size-[18px]" />}
           title="Frequently asked questions"
@@ -41,7 +44,9 @@ export function HelpView({
         </div>
       </Card>
 
-      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <Card
+        className={`flex flex-wrap items-center justify-between gap-4 p-5 ${panelClassName}`}
+      >
         <div className="flex items-center gap-3">
           <span className="bg-brand-soft text-brand flex size-10 items-center justify-center rounded-xl">
             <ChatIcon className="size-5" />
