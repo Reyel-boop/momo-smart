@@ -72,9 +72,7 @@ export default async function ClassRecordPage({
         id="class-record"
         className="overflow-x-auto bg-white p-4 text-[12px] text-slate-900 shadow-sm print:text-[9px]"
       >
-        <fieldset disabled={locked} className="min-w-0">
-          <RecordSheet sectionId={section} r={r} />
-        </fieldset>
+        <RecordSheet sectionId={section} r={r} locked={locked} />
         <p className="mt-2 text-[8px] text-slate-500">
           PS = total ÷ highest possible × 100. WS = PS × weight. Initial Grade =
           sum of WS; Term Grade from the Adjusted Transmutation Table for SY

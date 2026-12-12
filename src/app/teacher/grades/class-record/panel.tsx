@@ -175,9 +175,7 @@ export async function ClassRecordPanel({
         />
       ) : (
         <div className="overflow-x-auto text-[13px] text-slate-900">
-          <fieldset disabled={locked} className="min-w-0">
-            <RecordSheet sectionId={sectionId} r={r} />
-          </fieldset>
+          <RecordSheet sectionId={sectionId} r={r} locked={locked} />
         </div>
       )}
     </section>

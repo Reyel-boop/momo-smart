@@ -110,6 +110,24 @@ export const advisoryRouter = createTRPCRouter({
       return { ok: true };
     }),
 
+  /** Teachers fill the school's Region, Division or School ID on a form. */
+  setSchoolInfo: teacherProcedure
+    .input(
+      z.object({
+        field: z.enum(["region", "division", "depedId"]),
+        value: z.string().trim().max(120),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const id = ctx.session.user.schoolId;
+      if (!id) return { ok: false };
+      await ctx.db.school.update({
+        where: { id },
+        data: { [input.field]: input.value || null },
+      });
+      return { ok: true };
+    }),
+
   /** A learner's anecdotal record (adviser only). */
   anecdotes: teacherProcedure
     .input(z.object({ studentId: z.string() }))

@@ -14,6 +14,17 @@ const PRINT_CSS = `@media print {
   #sf2, #sf2 * { visibility: visible !important; }
   #sf2 { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
   @page { size: legal landscape; margin: 7mm; }
+}
+@media screen {
+  #sf2 { background: #0b2350 !important; color: #e2e8f0 !important; border-radius: 16px; }
+  #sf2 th, #sf2 td, #sf2 .border, #sf2 .border-b { border-color: rgba(255,255,255,0.16) !important; }
+  #sf2 .bg-slate-100 { background: rgba(255,255,255,0.06) !important; color: #fff; }
+  #sf2 .bg-slate-200 { background: rgba(255,255,255,0.13) !important; }
+  #sf2 td[title="Late"] { background: linear-gradient(to bottom, #fbbf24 50%, transparent 50%) !important; }
+  #sf2 .text-slate-500 { color: #94a3b8 !important; }
+  #sf2 input { color: #fff; }
+  #sf2 input:hover, #sf2 input:focus { background: rgba(255,255,255,0.1) !important; }
+  #sf2 tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
 }`;
 
 const DOW = ["", "M", "T", "W", "TH", "F", ""];
