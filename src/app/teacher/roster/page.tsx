@@ -86,7 +86,7 @@ export default async function RosterPage({
         </Card>
       ) : (
         rosters.map(({ section, roster }) => (
-          <Card key={section.id} className="overflow-hidden">
+          <Card key={section.id} className="sheet-navy overflow-hidden">
             <CardHeader
               icon={<UsersIcon className="size-[18px]" />}
               title={`${section.course.name} — ${section.code}`}
