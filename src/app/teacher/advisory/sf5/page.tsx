@@ -2,7 +2,9 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
 import { Signatory } from "~/app/_components/signatory";
+import { Sf1Cell } from "~/app/teacher/advisory/sf1/sf1-cell";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 5 · Momo Smart" };
@@ -54,7 +56,26 @@ export default async function Sf5Page() {
         <p className="mb-3 text-center text-[9px] italic">Promotion per DepEd Order No. 015, s. 2026, Section VIII</p>
         <div className="mb-3 grid grid-cols-3 gap-2 text-[10px]">
           <p>School: <b>{y.school?.name}</b></p>
-          <p>School ID: <b>{y.school?.depedId ?? ""}</b></p>
+          <p className="flex gap-1">
+            School ID:{" "}
+            <b className="flex-1 border-b border-slate-500">
+              <SchoolInfoBox field="depedId" label="School ID" value={y.school?.depedId ?? ""} className="text-left" />
+            </b>
+          </p>
+          {(
+            [
+              ["region", "Region"],
+              ["division", "Division"],
+              ["district", "District"],
+            ] as const
+          ).map(([f, label]) => (
+            <p key={f} className="flex gap-1">
+              {label}:{" "}
+              <b className="flex-1 border-b border-slate-500">
+                <SchoolInfoBox field={f} label={label} value={y.school?.[f] ?? ""} className="text-left" />
+              </b>
+            </p>
+          ))}
           <p>Grade Level: <b>{y.room.gradeLevel}</b></p>
           <p>Section: <b>{y.room.name}</b></p>
           <p className="col-span-2">Class Adviser: <b>{y.adviser}</b></p>
@@ -70,6 +91,7 @@ export default async function Sf5Page() {
                 <th className={cell}>GENERAL AVERAGE</th>
                 <th className={cell}>ACTION TAKEN</th>
                 <th className={cell}>Learning areas not passed</th>
+                <th className={cell}>REMARKS</th>
               </tr>
             </thead>
             <tbody>
@@ -78,7 +100,7 @@ export default async function Sf5Page() {
                   ? null
                   : [
                       <tr key={label} className="bg-slate-200 font-bold">
-                        <td className={cell} colSpan={6}>{label}</td>
+                        <td className={cell} colSpan={7}>{label}</td>
                       </tr>,
                       ...rows.map((r) => (
                         <tr key={r.id}>
@@ -91,6 +113,9 @@ export default async function Sf5Page() {
                           </td>
                           <td className={`${cell} text-center`}>{r.action ?? "Incomplete"}</td>
                           <td className={cell}>{r.failed.join(", ")}</td>
+                          <td className={cell}>
+                            <Sf1Cell studentId={r.id} field="remarks" value={r.remarks} />
+                          </td>
                         </tr>
                       )),
                     ],

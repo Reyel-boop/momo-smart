@@ -880,7 +880,13 @@ export const advisoryRouter = createTRPCRouter({
       learnersOf(ctx.db, room.id),
       ctx.db.school.findUnique({
         where: { id: room.schoolId },
-        select: { name: true, depedId: true },
+        select: {
+          name: true,
+          depedId: true,
+          region: true,
+          division: true,
+          district: true,
+        },
       }),
       ctx.db.user.findUnique({
         where: { id: ctx.session.user.id },
@@ -925,6 +931,7 @@ export const advisoryRouter = createTRPCRouter({
         id: l.id,
         name: l.formal.name,
         lrn: l.studentNumber,
+        remarks: readInfo(l.info).remarks ?? "",
         sex: l.sex,
         subjects,
         counted: subjects.length,
