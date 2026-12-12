@@ -114,7 +114,7 @@ export const advisoryRouter = createTRPCRouter({
   setSchoolInfo: teacherProcedure
     .input(
       z.object({
-        field: z.enum(["region", "division", "depedId"]),
+        field: z.enum(["region", "division", "depedId", "district"]),
         value: z.string().trim().max(120),
       }),
     )

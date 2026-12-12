@@ -20,11 +20,13 @@ export function Sf1Cell({
   field,
   value: v,
   date = false,
+  className = "",
 }: {
   studentId: string;
   field: keyof LearnerInfo;
   value: string;
   date?: boolean;
+  className?: string;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(v);
@@ -43,9 +45,11 @@ export function Sf1Cell({
         }}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         title={save.error?.message}
-        className={`w-full min-w-[60px] bg-transparent px-0.5 outline-none focus:bg-white/10 print:hidden ${save.error ? "ring-1 ring-rose-400" : ""} ${save.isPending ? "opacity-60" : ""}`}
+        className={`w-full min-w-[60px] bg-transparent px-0.5 outline-none focus:bg-white/10 print:hidden ${save.error ? "ring-1 ring-rose-400" : ""} ${save.isPending ? "opacity-60" : ""} ${className}`}
       />
-      <span className="hidden print:inline">{date ? mdY(value) : value}</span>
+      <span className={`hidden print:inline ${className}`}>
+        {date ? mdY(value) : value}
+      </span>
     </>
   );
 }
