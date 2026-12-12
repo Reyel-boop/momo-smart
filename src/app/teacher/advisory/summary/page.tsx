@@ -13,7 +13,27 @@ const PRINT_CSS = `@media print {
   #summary, #summary * { visibility: visible !important; }
   #summary { position: absolute; left: 0; top: 0; width: 100%; }
   @page { size: landscape; margin: 10mm; }
+}
+@media screen {
+  #summary { background: #0b2350; color: #e2e8f0; border-color: transparent; }
+  #summary th, #summary td, #summary .border { border-color: rgba(255,255,255,0.14) !important; }
+  #summary thead { background: transparent !important; color: #fff; }
+  #summary .sum-grp { background: transparent !important; color: #cbd5e1; font-size: 10px; letter-spacing: .08em; }
+  #summary tbody tr:hover { background: rgba(255,255,255,0.05); }
+  #summary .text-rose-700 { color: #fda4af !important; }
+  #summary .text-emerald-700 { color: #6ee7b7 !important; }
+  #summary .text-muted { color: #94a3b8 !important; }
+  #summary .border-slate-600 { border-color: rgba(255,255,255,0.4) !important; }
 }`;
+
+/** Descriptor colors on screen; plain text on paper. */
+const BADGE: Record<string, string> = {
+  Advancing: "bg-emerald-100 text-emerald-800",
+  Benchmarking: "bg-sky-100 text-sky-800",
+  Connecting: "bg-amber-100 text-amber-800",
+  Developing: "bg-orange-100 text-orange-800",
+  Emerging: "bg-rose-100 text-rose-800",
+};
 
 type Tab = "1" | "2" | "3" | "final";
 const TABS: Array<{ id: Tab; label: string }> = [
@@ -108,7 +128,7 @@ export default async function SummarySheetPage({
     list.length === 0
       ? []
       : [
-          <tr key={name}>
+          <tr key={name} className="sum-grp">
             <td className={box} />
             <td className={`${box} text-left font-bold`}>{name}</td>
             <td className={box} colSpan={s.columns.length * 4 + 1} />
@@ -286,7 +306,7 @@ export default async function SummarySheetPage({
                 list.length === 0
                   ? null
                   : [
-                      <tr key={name} className="bg-slate-50">
+                      <tr key={name} className="sum-grp bg-slate-50">
                         <td
                           className={`${box} text-left font-bold`}
                           colSpan={s.columns.length + 5}
@@ -310,7 +330,15 @@ export default async function SummarySheetPage({
                             {r.ga ?? ""}
                           </td>
                           <td className={box}>
-                            {r.ga === null ? "" : descriptor(r.ga)}
+                            {r.ga === null ? (
+                              ""
+                            ) : (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap print:bg-transparent print:p-0 ${BADGE[descriptor(r.ga)] ?? ""}`}
+                              >
+                                {descriptor(r.ga)}
+                              </span>
+                            )}
                           </td>
                         </tr>
                       )),
