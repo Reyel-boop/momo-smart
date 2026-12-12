@@ -108,7 +108,7 @@ export default async function QuarterlyPage({
 
       <div
         id="quarterly"
-        className="border-line overflow-x-auto rounded-2xl border bg-white p-4 text-sm text-slate-900"
+        className="form-navy border-line overflow-x-auto rounded-2xl border bg-white p-4 text-sm text-slate-900"
       >
         <div className="min-w-[760px]">
           <p className="text-center text-2xl font-black">

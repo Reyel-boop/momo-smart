@@ -98,3 +98,19 @@ html[data-exam="running"] .momo-update-bar {
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.05);
   font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
+
+/* School forms: navy sheet on screen, plain white DepEd form on paper. */
+@media screen {
+  .form-navy { background: #0b2350 !important; color: #e2e8f0 !important; border-color: transparent !important; border-radius: 16px; }
+  .form-navy th, .form-navy td, .form-navy .border, .form-navy .border-b, .form-navy .border-t { border-color: rgba(255,255,255,0.16) !important; }
+  .form-navy .bg-slate-50, .form-navy .bg-slate-100 { background: rgba(255,255,255,0.06) !important; color: #fff; }
+  .form-navy .bg-slate-200 { background: rgba(255,255,255,0.12) !important; }
+  .form-navy .bg-white { background: transparent !important; }
+  .form-navy .text-slate-900, .form-navy .text-slate-800, .form-navy .text-slate-700 { color: #e2e8f0 !important; }
+  .form-navy .text-slate-600, .form-navy .text-slate-500, .form-navy .text-muted { color: #94a3b8 !important; }
+  .form-navy .text-rose-700 { color: #fda4af !important; }
+  .form-navy .text-emerald-700 { color: #6ee7b7 !important; }
+  .form-navy input, .form-navy textarea { color: #fff; }
+  .form-navy input:hover, .form-navy input:focus { background: rgba(255,255,255,0.1) !important; }
+  .form-navy tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
+}

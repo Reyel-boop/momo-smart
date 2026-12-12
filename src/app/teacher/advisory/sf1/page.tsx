@@ -84,7 +84,7 @@ export default async function Sf1Page() {
           People), or tap a learner on the Advisory page → Edit details.
         </p>
       )}
-      <div id="sf1" className="overflow-x-auto bg-white p-4 text-[8.5px] text-slate-900 shadow-sm">
+      <div id="sf1" className="form-navy overflow-x-auto bg-white p-4 text-[8.5px] text-slate-900 shadow-sm">
         <p className="text-center text-sm font-black">School Form 1 (SF 1) School Register</p>
         <p className="mb-2 text-center text-[8px] italic">(This replaces Form 1, Master List &amp; STS Form 2-Family Background and Profile)</p>
         <div className="mb-2 grid grid-cols-6 gap-x-3 gap-y-1 text-[9.5px]">

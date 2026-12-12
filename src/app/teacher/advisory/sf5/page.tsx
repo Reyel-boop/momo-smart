@@ -49,7 +49,7 @@ export default async function Sf5Page() {
         </Link>
         <PrintButton />
       </div>
-      <div id="sf5" className="overflow-x-auto bg-white p-5 text-[10px] text-slate-900 shadow-sm">
+      <div id="sf5" className="form-navy overflow-x-auto bg-white p-5 text-[10px] text-slate-900 shadow-sm">
         <p className="text-center text-sm font-black">School Form 5 (SF5) Report on Promotion and Learning Progress &amp; Achievement</p>
         <p className="mb-3 text-center text-[9px] italic">Promotion per DepEd Order No. 015, s. 2026, Section VIII</p>
         <div className="mb-3 grid grid-cols-3 gap-2 text-[10px]">

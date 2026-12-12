@@ -35,7 +35,7 @@ export default async function HonorsPage() {
           only the subjects with grades. Check those before awarding.
         </p>
       )}
-      <div id="honors" className="border-line bg-white space-y-6 rounded-2xl border p-8 text-slate-900 shadow-sm">
+      <div id="honors" className="form-navy border-line bg-white space-y-6 rounded-2xl border p-8 text-slate-900 shadow-sm">
         <div className="text-center">
           <p className="text-sm font-bold">{y.school?.name}</p>
           <p className="text-xs">School ID: {y.school?.depedId ?? ""}</p>

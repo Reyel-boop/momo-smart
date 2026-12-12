@@ -54,7 +54,7 @@ export default async function Sf10Page({ params }: { params: Promise<{ studentId
         </p>
       )}
 
-      <div id="sf10" className="space-y-4 bg-white p-6 text-[10px] text-slate-900 shadow-sm">
+      <div id="sf10" className="form-navy space-y-4 bg-white p-6 text-[10px] text-slate-900 shadow-sm">
         <div className="text-center">
           <p className="text-[9px]">Republic of the Philippines · Department of Education</p>
           <p className="text-sm font-black">Learner Permanent Record for Junior High School (SF10-JHS)</p>
