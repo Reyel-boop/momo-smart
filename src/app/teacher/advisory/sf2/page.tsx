@@ -54,6 +54,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
   const present = (group: Learner[], d: string) =>
     group.filter((l) => l.days[d] === "PRESENT" || l.days[d] === "TARDY").length;
   const absences = (l: Learner) => data.schoolDays.filter((d) => l.days[d] === "ABSENT" || l.days[d] === "EXCUSED").length;
+  const presents = (l: Learner) => data.schoolDays.filter((d) => l.days[d] === "PRESENT" || l.days[d] === "TARDY").length;
   const tardies = (l: Learner) => data.schoolDays.filter((d) => l.days[d] === "TARDY").length;
   // 5 or more school days absent in a row this month.
   const fiveInARow = (l: Learner) => {
@@ -80,6 +81,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
           <Mark key={d} status={l.days[d]} school={schoolDays.has(d)} />
         ))}
         <td className={`${cell} font-bold`}>{absences(l) || ""}</td>
+        <td className={cell}>{presents(l) || ""}</td>
         <td className={`${cell} font-bold`}>{tardies(l) || ""}</td>
         <td className={`${cell} px-1 text-left text-[8px]`}>{fiveInARow(l) ? "5+ days absent in a row" : ""}</td>
       </tr>
@@ -94,6 +96,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
         </td>
       ))}
       <td className={cell}>{group.reduce((s, l) => s + absences(l), 0) || ""}</td>
+      <td className={cell}>{group.reduce((s, l) => s + presents(l), 0) || ""}</td>
       <td className={cell}>{group.reduce((s, l) => s + tardies(l), 0) || ""}</td>
       <td className={cell} />
     </tr>
@@ -156,7 +159,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
                     {Number(d.slice(8))}
                   </th>
                 ))}
-                <th className={cell} colSpan={2}>Total for the Month</th>
+                <th className={cell} colSpan={3}>Total for the Month</th>
                 <th className={cell} rowSpan={2}>REMARKS</th>
               </tr>
               <tr className="bg-slate-100">
@@ -166,6 +169,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
                   </th>
                 ))}
                 <th className={cell}>ABSENT</th>
+                <th className={cell}>PRESENT</th>
                 <th className={cell}>TARDY</th>
               </tr>
             </thead>

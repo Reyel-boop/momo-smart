@@ -837,6 +837,7 @@ export const advisoryRouter = createTRPCRouter({
       learners: cards.map(({ l, card }) => ({
         id: l.id,
         name: l.formal.name,
+        lrn: l.studentNumber,
         sex: l.sex,
         subjects: Object.fromEntries(
           (card?.rows ?? []).map((r) => [

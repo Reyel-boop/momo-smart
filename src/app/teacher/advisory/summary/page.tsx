@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import Link from "next/link";
 
+import { descriptor } from "~/server/lib/deped";
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
 import { api } from "~/trpc/server";
 
@@ -227,7 +228,9 @@ export default async function SummarySheetPage({
         className="border-line overflow-x-auto rounded-2xl border bg-white p-4 text-[11px] text-slate-900"
       >
         <p className="text-center text-base font-black tracking-wide">
-          FINAL GRADES AND GENERAL AVERAGE
+          {tab === "final"
+            ? "FINAL GRADES AND GENERAL AVERAGE"
+            : `CLASS SUMMARY - TERM ${tab}`}
         </p>
         <div className="mt-3 mb-3 grid min-w-[900px] grid-cols-[auto_1fr_auto_1fr_auto_1fr] items-center gap-x-2 gap-y-1.5">
           {[
@@ -237,6 +240,12 @@ export default async function SummarySheetPage({
             ["SCHOOL NAME", s.school?.name],
             ["SCHOOL ID", s.school?.depedId],
             ["GRADE & SECTION", `Grade ${s.room.gradeLevel} – ${s.room.name}`],
+            ...(tab === "final"
+              ? []
+              : [
+                  ["ADVISER", s.adviser],
+                  ["TERM", `Term ${tab}`],
+                ]),
           ].map(([k, v]) => (
             <div key={k} className="contents">
               <span className="text-right font-bold">{k}</span>
@@ -250,6 +259,65 @@ export default async function SummarySheetPage({
           <p className="text-muted text-sm">
             No learners in your advisory class yet.
           </p>
+        ) : tab !== "final" ? (
+          <table className="min-w-[900px] border-collapse text-[12px]">
+            <thead className="bg-slate-100 font-bold">
+              <tr>
+                <th className={box}>No.</th>
+                <th className={`${box} text-left`}>LEARNER&apos;S NAME</th>
+                <th className={box}>LRN</th>
+                {s.columns.map((c) => (
+                  <th key={c.key} className={box} title={c.name}>
+                    {c.short}
+                  </th>
+                ))}
+                <th className={box}>GEN. AVE.</th>
+                <th className={box}>DESCRIPTOR</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["MALE", males],
+                  ["FEMALE", females],
+                  ["SEX NOT SET", others],
+                ] as const
+              ).map(([name, list]) =>
+                list.length === 0
+                  ? null
+                  : [
+                      <tr key={name} className="bg-slate-50">
+                        <td
+                          className={`${box} text-left font-bold`}
+                          colSpan={s.columns.length + 5}
+                        >
+                          {name}
+                        </td>
+                      </tr>,
+                      ...list.map((r, i) => (
+                        <tr key={r.id}>
+                          <td className={box}>{i + 1}</td>
+                          <td className={`${box} text-left whitespace-nowrap`}>
+                            {r.name}
+                          </td>
+                          <td className={box}>{r.lrn}</td>
+                          {r.grades.map((g, k) => (
+                            <td key={k} className={`${box} ${tone(g)}`}>
+                              {g ?? ""}
+                            </td>
+                          ))}
+                          <td className={`${box} font-extrabold ${tone(r.ga)}`}>
+                            {r.ga ?? ""}
+                          </td>
+                          <td className={box}>
+                            {r.ga === null ? "" : descriptor(r.ga)}
+                          </td>
+                        </tr>
+                      )),
+                    ],
+              )}
+            </tbody>
+          </table>
         ) : (
           <table className="min-w-[900px] border-collapse">
             <thead className="font-bold">

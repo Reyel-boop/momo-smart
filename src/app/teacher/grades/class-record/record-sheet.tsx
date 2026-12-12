@@ -18,6 +18,14 @@ const NAMES = {
   QA: "EXAMS",
 } as const;
 const COMPS = ["WW", "PT", "QA"] as const;
+/** Descriptor colors, easy to scan; plain text on paper. */
+const BADGE: Record<string, string> = {
+  Advancing: "bg-emerald-100 text-emerald-800",
+  Benchmarking: "bg-sky-100 text-sky-800",
+  Connecting: "bg-amber-100 text-amber-800",
+  Developing: "bg-orange-100 text-orange-800",
+  Emerging: "bg-rose-100 text-rose-800",
+};
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
 /** Short header for a column (ST1, ST2, TE, or its own title). */
 const shortTitle = (title: string) =>
@@ -527,7 +535,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               </th>,
             ])}
           </tr>
-          <tr className="bg-slate-50">
+          <tr className="bg-amber-50 print:bg-transparent">
             <th
               className={`${cell} text-right text-[11px] font-bold italic`}
               colSpan={2}
@@ -782,7 +790,15 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   <td
                     className={`${cell} font-bold whitespace-nowrap ${fail ? "text-rose-700" : "text-slate-800"}`}
                   >
-                    {l.grade === null ? "" : descriptor(l.grade)}
+                    {l.grade === null ? (
+                      ""
+                    ) : (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] print:bg-transparent print:p-0 ${BADGE[descriptor(l.grade)] ?? ""}`}
+                      >
+                        {descriptor(l.grade)}
+                      </span>
+                    )}
                   </td>
                 </tr>
               );
