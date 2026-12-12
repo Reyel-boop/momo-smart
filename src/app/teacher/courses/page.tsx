@@ -177,7 +177,7 @@ export default async function CoursesPage({
         </Card>
       ) : (
         <>
-          <Card className="p-4 sm:p-5">
+          <Card className="sheet-navy p-4 sm:p-5">
             {mine.length > 0 && (
               <div>
                 <p className="text-muted mb-1.5 text-[11px] font-bold tracking-wider uppercase">
@@ -238,7 +238,7 @@ export default async function CoursesPage({
             </details>
           </Card>
 
-          <Card className="overflow-hidden">
+          <Card className="sheet-navy overflow-hidden">
             <div className="bg-navy-deep relative overflow-hidden px-6 py-6">
               <div
                 aria-hidden="true"
