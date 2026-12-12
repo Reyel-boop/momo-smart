@@ -2,7 +2,9 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "~/app/teacher/grades/student/[studentId]/print-button";
+import { SchoolInfoBox } from "~/app/_components/school-info-box";
 import { Signatory } from "~/app/_components/signatory";
+import { Sf2Mark } from "./sf2-mark";
 import { api } from "~/trpc/server";
 
 export const metadata: Metadata = { title: "School Form 2 · Momo Smart" };
@@ -34,15 +36,6 @@ const cell = "border border-slate-500 px-0.5 py-0.5 text-center";
 
 type Learner = { id: string; name: string; lrn: string; sex: string | null; days: Record<string, string> };
 
-/** A learner's mark for one day: blank present, x absent, upper half shaded late. */
-function Mark({ status, school }: { status: string | undefined; school: boolean }) {
-  if (!school) return <td className={`${cell} bg-slate-200`} />;
-  if (status === "ABSENT" || status === "EXCUSED") return <td className={`${cell} font-bold`}>x</td>;
-  if (status === "TARDY")
-    return <td className={cell} style={{ background: "linear-gradient(to bottom, #334155 50%, transparent 50%)" }} title="Late" />;
-  return <td className={cell} />;
-}
-
 /** School Form 2 (SF2): Daily Attendance Report of Learners, one month. */
 export default async function Sf2Page({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const { month: q } = await searchParams;
@@ -56,6 +49,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
   const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
   const schoolYear = m >= 6 ? `${y}–${y + 1}` : `${y - 1}–${y}`;
   const schoolDays = new Set(data.schoolDays);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
   const days = data.weekdays;
 
   const males = data.learners.filter((l) => l.sex === "M");
@@ -89,7 +83,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
         <td className={cell}>{start + i + 1}</td>
         <td className={`${cell} px-1 text-left whitespace-nowrap`}>{l.name}</td>
         {days.map((d) => (
-          <Mark key={d} status={l.days[d]} school={schoolDays.has(d)} />
+          <Sf2Mark key={d} studentId={l.id} date={d} status={l.days[d]} school={schoolDays.has(d)} future={d > today} />
         ))}
         <td className={`${cell} font-bold`}>{absences(l) || ""}</td>
         <td className={cell}>{presents(l) || ""}</td>
@@ -146,7 +140,12 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
           (This replaces Form 1, Form 2 &amp; STS Form 4 – Absenteeism and Dropout Profile)
         </p>
         <div className="mb-2 grid grid-cols-6 gap-x-3 gap-y-1 text-[10px]">
-          <p>School ID: <b className="border-b border-slate-500 px-2">{data.school?.depedId ?? " "}</b></p>
+          <p className="flex gap-1">
+            School ID:{" "}
+            <b className="flex-1 border-b border-slate-500 px-2">
+              <SchoolInfoBox field="depedId" label="School ID" value={data.school?.depedId ?? ""} className="text-left" />
+            </b>
+          </p>
           <p>School Year: <b className="border-b border-slate-500 px-2">{schoolYear}</b></p>
           <p className="col-span-2">Report for the Month of: <b className="border-b border-slate-500 px-2">{MONTHS[m - 1]} {y}</b></p>
           <p className="col-span-2" />
@@ -199,6 +198,7 @@ export default async function Sf2Page({ searchParams }: { searchParams: Promise<
             <div className="border border-slate-500 p-2 text-[8.5px] leading-snug">
               <p className="font-bold">GUIDELINES</p>
               <p>Blank = present; x = absent; upper half shaded = tardy (late). Grey columns are days without classes.</p>
+              <p className="print:hidden">Click a day to change it: present → absent → late → present.</p>
               <p>Average Daily Attendance = total daily attendance ÷ number of school days.</p>
               <p>Percentage of Attendance = Average Daily Attendance ÷ registered learners × 100.</p>
             </div>
