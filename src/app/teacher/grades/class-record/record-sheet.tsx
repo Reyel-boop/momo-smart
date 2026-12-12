@@ -19,11 +19,6 @@ const NAMES = {
 } as const;
 const COMPS = ["WW", "PT", "QA"] as const;
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
-const EXAM_COLS = [
-  { id: "ST1", label: "WS ST1", max: 30 },
-  { id: "ST2", label: "WS ST2", max: 30 },
-  { id: "TE", label: "WS TE", max: 40 },
-] as const;
 /** Short header for a column (ST1, ST2, TE, or its own title). */
 const shortTitle = (title: string) =>
   /^summative test 1$/i.test(title)
@@ -235,11 +230,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
   const order = groups.flatMap((g) => g.rows);
   const failing = order.filter((l) => l.grade !== null && l.grade < 75);
   const highest = (c: Comp) => r.columns[c].reduce((s, x) => s + x.possible, 0);
-  // Exams in the DO 015 form: ST1, ST2, TE, WS ST1, WS ST2, WS TE, PS, WS.
-  const split = r.examSplit;
-  const extra = (c: Comp) => (c === "QA" && split ? 5 : 3);
-  const width =
-    2 + COMPS.reduce((s, c) => s + r.columns[c].length + extra(c), 0) + 3;
+  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 3;
 
   const startAdd = (c: Comp) => {
     setAdding(c);
@@ -475,11 +466,7 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
               {`${TERM_WORD[r.term] ?? ""} TERM`}
             </th>
             {COMPS.map((c) => (
-              <th
-                key={c}
-                className={cell}
-                colSpan={r.columns[c].length + extra(c)}
-              >
+              <th key={c} className={cell} colSpan={r.columns[c].length + 3}>
                 {NAMES[c]} ({r.weights[c]}%)
               </th>
             ))}
@@ -529,17 +516,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   )}
                 </th>
               )),
-              ...(c === "QA" && split
-                ? EXAM_COLS.map((x) => (
-                    <th key={`QA-${x.id}`} className={cell}>
-                      {x.label}
-                    </th>
-                  ))
-                : [
-                    <th key={`${c}-t`} className={cell}>
-                      Total
-                    </th>,
-                  ]),
+              <th key={`${c}-t`} className={cell}>
+                Total
+              </th>,
               <th key={`${c}-ps`} className={cell}>
                 PS
               </th>,
@@ -601,17 +580,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                   )}
                 </th>
               )),
-              ...(c === "QA" && split
-                ? EXAM_COLS.map((x) => (
-                    <th key={`QA-${x.id}`} className={cell}>
-                      {x.max}
-                    </th>
-                  ))
-                : [
-                    <th key={`${c}-t`} className={cell}>
-                      {show(highest(c))}
-                    </th>,
-                  ]),
+              <th key={`${c}-t`} className={cell}>
+                {show(highest(c))}
+              </th>,
               <th key={`${c}-ps`} className={cell}>
                 100
               </th>,
@@ -753,22 +724,9 @@ export function RecordSheet({ sectionId, r }: { sectionId: string; r: Data }) {
                         </td>
                       );
                     }),
-                    ...(c === "QA" && split
-                      ? EXAM_COLS.map((x) => (
-                          <td key={`QA-${x.id}`} className={cell}>
-                            {show(l.exam?.[x.id]?.ws ?? null)}
-                          </td>
-                        ))
-                      : [
-                          <td
-                            key={`${c}-t`}
-                            className={`${cell} font-semibold`}
-                          >
-                            {l.totals[c].possible
-                              ? show(l.totals[c].score)
-                              : ""}
-                          </td>,
-                        ]),
+                    <td key={`${c}-t`} className={`${cell} font-semibold`}>
+                      {l.totals[c].possible ? show(l.totals[c].score) : ""}
+                    </td>,
                     <td key={`${c}-ps`} className={cell}>
                       {show(l.totals[c].ps)}
                     </td>,

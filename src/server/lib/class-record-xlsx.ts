@@ -11,11 +11,6 @@ const NAMES = {
   QA: "EXAMS",
 } as const;
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
-const EXAM_COLS = [
-  { id: "ST1", label: "WS ST1", max: 30 },
-  { id: "ST2", label: "WS ST2", max: 30 },
-  { id: "TE", label: "WS TE", max: 40 },
-] as const;
 const NAVY = "FF1E2A5A";
 
 const thin = { style: "thin" as const, color: { argb: "FF64748B" } };
@@ -36,11 +31,7 @@ const round = (n: number | null | undefined) =>
 
 /** One term's class record on its own sheet, in the DO 015 template layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
-  const split = r.examSplit;
-  const tail = (c: (typeof COMPS)[number]) =>
-    c === "QA" && split ? EXAM_COLS.length + 2 : 3;
-  const width =
-    2 + COMPS.reduce((s, c) => s + r.columns[c].length + tail(c), 0) + 3;
+  const width = 2 + COMPS.reduce((s, c) => s + r.columns[c].length + 3, 0) + 3;
 
   const ws = book.addWorksheet(`Term ${r.term}`, {
     pageSetup: {
@@ -117,7 +108,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
   let col = 3;
   for (const c of COMPS) {
     const cols = r.columns[c];
-    const span = cols.length + tail(c);
+    const span = cols.length + 3;
     ws.mergeCells(H, col, H, col + span - 1);
     ws.getCell(H, col).value = `${NAMES[c]} (${r.weights[c]}%)`;
     cols.forEach((x, i) => {
@@ -126,17 +117,9 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       ws.getCell(H + 2, col + i).value = x.placeholder ? null : x.possible;
     });
     let k = col + cols.length;
-    if (c === "QA" && split) {
-      for (const e of EXAM_COLS) {
-        ws.getCell(H + 1, k).value = e.label;
-        ws.getCell(H + 2, k).value = e.max;
-        k++;
-      }
-    } else {
-      ws.getCell(H + 1, k).value = "Total";
-      ws.getCell(H + 2, k).value = cols.reduce((s, x) => s + x.possible, 0);
-      k++;
-    }
+    ws.getCell(H + 1, k).value = "Total";
+    ws.getCell(H + 2, k).value = cols.reduce((s, x) => s + x.possible, 0);
+    k++;
     ws.getCell(H + 1, k).value = "PS";
     ws.getCell(H + 2, k).value = 100;
     ws.getCell(H + 1, k + 1).value = "WS";
@@ -198,11 +181,7 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       for (const c of COMPS) {
         for (const x of r.columns[c]) values.push(l.cells[x.id] ?? null);
         const t = l.totals[c];
-        if (c === "QA" && split) {
-          for (const e of EXAM_COLS) values.push(round(l.exam?.[e.id]?.ws));
-        } else {
-          values.push(t.possible ? t.score : null);
-        }
+        values.push(t.possible ? t.score : null);
         values.push(round(t.ps), round(t.ws));
       }
       values.push(
