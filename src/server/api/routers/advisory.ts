@@ -1094,6 +1094,42 @@ export const advisoryRouter = createTRPCRouter({
       return readInfo(l.info);
     }),
 
+  /** Saves one SF1 box of an advisee (typed right on the SF1 form). */
+  setLearnerField: teacherProcedure
+    .input(
+      z.object({
+        studentId: z.string(),
+        field: learnerInfo.keyof(),
+        value: z.string().trim().max(200),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const room = await myHomeroom(ctx.db, ctx.session.user.id);
+      const l = await ctx.db.studentProfile.findFirst({
+        where: { id: input.studentId, sectionId: room.id },
+        select: { info: true },
+      });
+      if (!l)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Learner not in your section.",
+        });
+      const info: Record<string, string> = { ...readInfo(l.info) };
+      if (input.value) info[input.field] = input.value;
+      else delete info[input.field];
+      const parsed = learnerInfo.safeParse(info);
+      if (!parsed.success)
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "That is too long.",
+        });
+      await ctx.db.studentProfile.update({
+        where: { id: input.studentId },
+        data: { info: parsed.data },
+      });
+      return { ok: true };
+    }),
+
   /** Saves an advisee's SF1/SF10 details. */
   saveLearnerInfo: teacherProcedure
     .input(z.object({ studentId: z.string(), info: learnerInfo }))

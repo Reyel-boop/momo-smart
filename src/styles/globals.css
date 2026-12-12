@@ -110,7 +110,7 @@ html[data-exam="running"] .momo-update-bar {
   .form-navy .text-slate-600, .form-navy .text-slate-500, .form-navy .text-muted { color: #94a3b8 !important; }
   .form-navy .text-rose-700 { color: #fda4af !important; }
   .form-navy .text-emerald-700 { color: #6ee7b7 !important; }
-  .form-navy input, .form-navy textarea { color: #fff; }
+  .form-navy input, .form-navy textarea { color: #fff; color-scheme: dark; }
   .form-navy input:hover, .form-navy input:focus { background: rgba(255,255,255,0.1) !important; }
   .form-navy tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
 }
