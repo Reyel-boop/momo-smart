@@ -159,7 +159,6 @@ html[data-exam="running"] .momo-update-bar {
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16); }
-  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100\/70 { background-color: rgba(244, 63, 94, 0.22); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .border-rose-200, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .border-rose-200\/70 { border-color: rgba(251, 113, 133, 0.35); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl).border-rose-200 { border-color: rgba(251, 113, 133, 0.45); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) input, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) select { color-scheme: dark; }
@@ -171,8 +170,32 @@ html[data-exam="running"] .momo-update-bar {
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-slate-200 { background-color: rgba(255, 255, 255, 0.12); }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-sky-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-blue-700 { color: #7dd3fc; }
   :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-pink-700 { color: #f9a8d4; }
-  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-amber-900 { color: #fde68a; }
-  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .text-emerald-900 { color: #a7f3d0; }
+  /* Light chips (bg-*-100) keep their dark text. */
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100.text-emerald-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100 .text-emerald-600 { color: #059669; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100.text-emerald-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100 .text-emerald-700 { color: #047857; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100.text-emerald-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100 .text-emerald-800 { color: #065f46; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100.text-emerald-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-100 .text-emerald-900 { color: #064e3b; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100.text-amber-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100 .text-amber-600 { color: #d97706; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100.text-amber-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100 .text-amber-700 { color: #b45309; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100.text-amber-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100 .text-amber-800 { color: #92400e; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100.text-amber-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-100 .text-amber-900 { color: #78350f; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100.text-rose-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100 .text-rose-600 { color: #e11d48; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100.text-rose-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100 .text-rose-700 { color: #be123c; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100.text-rose-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100 .text-rose-800 { color: #9f1239; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100.text-rose-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-100 .text-rose-900 { color: #881337; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100.text-sky-600, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100 .text-sky-600 { color: #0284c7; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100.text-sky-700, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100 .text-sky-700 { color: #0369a1; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100.text-sky-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100 .text-sky-800 { color: #075985; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100.text-sky-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-100 .text-sky-900 { color: #0c4a6e; }
+  /* Tinted callouts (bg-*-50, made dark above) get light text. */
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50.text-emerald-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50.text-emerald-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50 .text-emerald-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-emerald-50 .text-emerald-900 { color: #a7f3d0; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50.text-amber-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50.text-amber-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50 .text-amber-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-amber-50 .text-amber-900 { color: #fde68a; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50.text-rose-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50.text-rose-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 .text-rose-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-rose-50 .text-rose-900 { color: #fecdd3; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50.text-sky-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50.text-sky-900, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 .text-sky-800, :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 .text-sky-900 { color: #bae6fd; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-sky-50 { background-color: rgba(14, 165, 233, 0.16); }
+  /* Light chips keep dark text; solid brand buttons stay dark enough for white text. */
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .bg-brand { background-color: #0284c7; }
+  :is(.sheet-navy, .app-navy .bg-surface.rounded-2xl) .hover\:bg-brand:hover { background-color: #0284c7; }
   /* Report cards stay white like paper. */
   .page-navy .report-card {
     --color-surface: #ffffff;
