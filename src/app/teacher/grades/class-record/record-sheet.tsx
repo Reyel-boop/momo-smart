@@ -68,6 +68,19 @@ const ADD: Record<Comp, { button: string; name: string }> = {
   QA: { button: "+ Exam", name: "Exam" },
 };
 
+/** Mean Percentage Score of one column: class average ÷ perfect score × 100. */
+const mps = (
+  rows: { cells: Partial<Record<string, number | null>> }[],
+  col: { id: string; possible: number; placeholder?: boolean },
+) => {
+  const got = rows
+    .map((l) => l.cells[col.id])
+    .filter((v): v is number => typeof v === "number");
+  if (col.placeholder || !(col.possible > 0) || got.length === 0) return null;
+  const mean = got.reduce((a, b) => a + b, 0) / got.length;
+  return Math.round((mean / col.possible) * 10000) / 100;
+};
+
 /** A score save waiting for the internet (kept on this device). */
 type Pending =
   | { t: "manual"; itemId: string; studentId: string; score: number | null }
@@ -903,6 +916,28 @@ export function RecordSheet({
                 }),
               ])}
             </tbody>
+            <tfoot>
+              <tr className="cr-hps bg-amber-50 font-bold print:bg-transparent">
+                <th
+                  className={`${cell} text-right text-[11px] font-bold italic`}
+                  colSpan={2}
+                  title="Mean Percentage Score: the class average on the exam, out of 100"
+                >
+                  MEAN PERCENTAGE SCORE (MPS)
+                </th>
+                {COMPS.map((c) => [
+                  ...r.columns[c].map((col) => (
+                    <td key={col.id} className={cell}>
+                      {c === "QA" ? show(mps(order, col)) : ""}
+                    </td>
+                  )),
+                  ...Array.from({ length: tail(c) }, (_, i) => (
+                    <td key={`${c}-f${i}`} className={cell} />
+                  )),
+                ])}
+                <td className={cell} colSpan={3} />
+              </tr>
+            </tfoot>
           </table>
         </fieldset>
       </div>

@@ -29,6 +29,19 @@ const shortTitle = (title: string) =>
 const round = (n: number | null | undefined) =>
   n === null || n === undefined ? null : Math.round(n * 100) / 100;
 
+/** Mean Percentage Score of one column: class average ÷ perfect score × 100. */
+const mps = (
+  learners: Record["learners"],
+  col: Record["columns"]["QA"][number],
+) => {
+  const got = learners
+    .map((l) => l.cells[col.id])
+    .filter((v): v is number => typeof v === "number");
+  if (col.placeholder || !(col.possible > 0) || got.length === 0) return null;
+  const mean = got.reduce((a, b) => a + b, 0) / got.length;
+  return round((mean / col.possible) * 100);
+};
+
 /** One term's class record on its own sheet, in the DO 015 template layout. */
 export function addSheet(book: ExcelJS.Workbook, r: Record) {
   const tail = (c: (typeof COMPS)[number]) => (c === "QA" ? 2 : 3);
@@ -210,6 +223,26 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
       rowNo++;
     }
   }
+
+  // MPS of each exam (ST1, ST2, TE).
+  ws.mergeCells(rowNo, 1, rowNo, 2);
+  ws.getCell(rowNo, 1).value = "MEAN PERCENTAGE SCORE (MPS)";
+  let k = 3;
+  for (const c of COMPS) {
+    for (const x of r.columns[c]) {
+      if (c === "QA") ws.getCell(rowNo, k).value = mps(r.learners, x);
+      k++;
+    }
+    k += tail(c);
+  }
+  for (let j = 1; j <= width; j++) {
+    const cell = ws.getCell(rowNo, j);
+    cell.border = border;
+    cell.font = { size: 10, bold: true };
+    cell.alignment = { horizontal: j <= 2 ? "right" : "center" };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDECC8" } };
+  }
+  rowNo++;
 
   rowNo += 2;
   ws.getCell(rowNo, 2).value = "Prepared by:";
