@@ -2,6 +2,7 @@ import type ExcelJS from "exceljs";
 
 import type { classRecord } from "~/server/lib/class-record";
 import { descriptor } from "~/server/lib/deped";
+import { termExamMps } from "~/server/lib/mps";
 
 type Record = Awaited<ReturnType<typeof classRecord>>;
 const COMPS = ["WW", "PT", "QA"] as const;
@@ -240,7 +241,11 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
     cell.border = border;
     cell.font = { size: 10, bold: true };
     cell.alignment = { horizontal: j <= 2 ? "right" : "center" };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDECC8" } };
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFFDECC8" },
+    };
   }
   rowNo++;
 
@@ -256,4 +261,103 @@ export function addSheet(book: ExcelJS.Workbook, r: Record) {
   for (let k = 3; k <= width; k++) ws.getColumn(k).width = 7;
   ws.getColumn(width).width = 13;
   ws.getRow(H + 1).height = 28;
+}
+
+/** MPS of each term's Term Exam on its own sheet, in the DepEd layout. */
+export function addMpsSheet(book: ExcelJS.Workbook, records: Record[]) {
+  const first = records[0];
+  if (!first) return;
+  const ws = book.addWorksheet("MPS", {
+    pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1 },
+  });
+  const heads = [
+    "TERM",
+    "SEX",
+    "NO. OF LEARNERS",
+    "NO. OF TEST TAKERS",
+    "TOTAL SCORE",
+    "NO. OF ITEMS",
+    "MEAN",
+    "MPS",
+    "MASTERY LEVEL",
+  ];
+  const W = heads.length;
+  const line = (row: number, text: string, bold = false, size = 10) => {
+    ws.mergeCells(row, 1, row, W);
+    const c = ws.getCell(row, 1);
+    c.value = text;
+    c.font = { bold, size };
+    c.alignment = { horizontal: "center" };
+  };
+  line(1, "MEAN PERCENTAGE SCORE (MPS) – TERM EXAM", true, 14);
+  line(
+    2,
+    `${first.school.name ?? ""}  ·  School Year ${first.schoolYear ?? ""}`,
+  );
+  line(
+    3,
+    `Grade ${first.gradeLevel} - ${first.section}  ·  ${first.course}  ·  ${first.teacher}`,
+  );
+  line(4, "MPS = Mean ÷ No. of items × 100", false, 9);
+
+  const H = 6;
+  heads.forEach((h, i) => {
+    const c = ws.getCell(H, i + 1);
+    c.value = h;
+    c.font = { bold: true, size: 9, color: { argb: "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: NAVY } };
+    c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    c.border = border;
+  });
+  ws.getRow(H).height = 30;
+
+  let row = H + 1;
+  for (const r of records) {
+    const m = termExamMps(r);
+    if (!m) {
+      ws.getCell(row, 1).value = `TERM ${r.term}`;
+      ws.mergeCells(row, 2, row, W);
+      ws.getCell(row, 2).value = "No term exam with a perfect score yet.";
+      for (let k = 1; k <= W; k++) ws.getCell(row, k).border = border;
+      row++;
+      continue;
+    }
+    ws.mergeCells(row, 1, row + 2, 1);
+    ws.getCell(row, 1).value = `TERM ${r.term}`;
+    for (const x of m.rows) {
+      const values = [
+        x.label,
+        x.learners,
+        x.takers,
+        x.takers ? x.total : null,
+        x.items,
+        x.mean,
+        x.mps,
+        x.level,
+      ];
+      values.forEach((v, i) => (ws.getCell(row, i + 2).value = v));
+      for (let k = 1; k <= W; k++) {
+        const c = ws.getCell(row, k);
+        c.border = border;
+        c.font = { size: 10, bold: k === 1 || x.label === "Total" };
+        c.alignment = {
+          horizontal: k === 2 ? "left" : "center",
+          vertical: "middle",
+        };
+      }
+      row++;
+    }
+  }
+
+  row += 2;
+  ws.getCell(row, 2).value = "Prepared by:";
+  ws.getCell(row + 2, 2).value = first.teacher;
+  ws.getCell(row + 2, 2).font = { bold: true };
+  ws.getCell(row + 2, 2).border = { bottom: thin };
+  ws.getCell(row + 3, 2).value = "Subject Teacher";
+
+  ws.getColumn(1).width = 10;
+  ws.getColumn(2).width = 16;
+  for (let k = 3; k <= 8; k++) ws.getColumn(k).width = 12;
+  ws.getColumn(9).width = 30;
 }

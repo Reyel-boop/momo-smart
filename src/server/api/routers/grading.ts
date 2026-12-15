@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readInfo, recordName } from "~/lib/learner-info";
+import { termExamMps } from "~/server/lib/mps";
 
 import { createTRPCRouter, teacherProcedure } from "~/server/api/trpc";
 import { EXAM_GRACE_SECONDS, EXAM_WHERE, examIdFor } from "~/server/lib/exam";
@@ -924,6 +925,7 @@ export const gradingRouter = createTRPCRouter({
         schoolYear: first.schoolYear,
         teacher: first.teacher,
         gradeLevel: first.gradeLevel,
+        mps: records.map((r) => (r ? termExamMps(r) : null)),
         learners: first.learners.map((l) => ({
           id: l.id,
           name: l.name,

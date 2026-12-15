@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 
-import { addSheet } from "~/server/lib/class-record-xlsx";
+import { addMpsSheet, addSheet } from "~/server/lib/class-record-xlsx";
 import { api } from "~/trpc/server";
 
 /** Class record as an Excel file: ?section=<id>. Non-TLE classes get a sheet per term. */
@@ -11,11 +11,13 @@ export async function GET(request: Request) {
     const first = await api.grading.classRecord({ sectionId, term: 1 });
     const book = new ExcelJS.Workbook();
     book.creator = "Momo Smart";
-    addSheet(book, first);
+    const records = [first];
     if (!first.singleTerm) {
       for (const term of [2, 3])
-        addSheet(book, await api.grading.classRecord({ sectionId, term }));
+        records.push(await api.grading.classRecord({ sectionId, term }));
     }
+    for (const r of records) addSheet(book, r);
+    addMpsSheet(book, records);
     const buffer = await book.xlsx.writeBuffer();
     const name = `Class-record-${first.section}-${first.course}`
       .replace(/[^A-Za-z0-9]+/g, "-")

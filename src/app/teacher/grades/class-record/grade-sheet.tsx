@@ -359,6 +359,68 @@ export function GradeSheet({
               {group("SEX NOT SET", others)}
             </tbody>
           </table>
+
+          <p className="mt-6 text-center text-lg font-black">
+            MEAN PERCENTAGE SCORE (MPS) – TERM EXAM
+          </p>
+          <p className="text-center text-xs">MPS = Mean ÷ No. of items × 100</p>
+          <table className="mt-2 w-full border-collapse text-center text-sm">
+            <thead className="text-xs font-bold">
+              <tr>
+                {[
+                  "TERM",
+                  "SEX",
+                  "NO. OF LEARNERS",
+                  "NO. OF TEST TAKERS",
+                  "TOTAL SCORE",
+                  "NO. OF ITEMS",
+                  "MEAN",
+                  "MPS",
+                  "MASTERY LEVEL",
+                ].map((h) => (
+                  <th key={h} className={cell}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {terms
+                .filter((t) => !s.singleTerm || t === s.classTerm)
+                .map((t) => {
+                  const m = s.mps[t - 1];
+                  if (!m)
+                    return (
+                      <tr key={t}>
+                        <td className={`${cell} font-bold`}>TERM {t}</td>
+                        <td className={`${cell} text-slate-500`} colSpan={8}>
+                          No term exam with a perfect score yet.
+                        </td>
+                      </tr>
+                    );
+                  return m.rows.map((x, i) => (
+                    <tr
+                      key={`${t}-${x.label}`}
+                      className={x.label === "Total" ? "font-bold" : ""}
+                    >
+                      {i === 0 && (
+                        <td className={`${cell} font-bold`} rowSpan={3}>
+                          TERM {t}
+                        </td>
+                      )}
+                      <td className={`${cell} text-left`}>{x.label}</td>
+                      <td className={cell}>{x.learners}</td>
+                      <td className={cell}>{x.takers}</td>
+                      <td className={cell}>{x.takers ? x.total : ""}</td>
+                      <td className={cell}>{x.items}</td>
+                      <td className={cell}>{x.mean ?? ""}</td>
+                      <td className={`${cell} font-bold`}>{x.mps ?? ""}</td>
+                      <td className={`${cell} text-xs`}>{x.level ?? ""}</td>
+                    </tr>
+                  ));
+                })}
+            </tbody>
+          </table>
         </div>
       </div>
 
