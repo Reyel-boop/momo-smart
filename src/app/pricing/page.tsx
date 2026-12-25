@@ -23,6 +23,9 @@ type Plan = {
   featured?: boolean;
 };
 
+/** GCash number for plan payments. */
+const GCASH = "0951 779 5759";
+
 const contact = (subject: string) =>
   env.SUPPORT_EMAIL
     ? `mailto:${env.SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`
@@ -107,7 +110,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: "How do I subscribe?",
-    a: "Sign up free first. When you want Pro, tap Subscribe to Pro and tell us monthly or yearly. Pay by GCash, Maya or bank transfer, and we turn on Pro for your account the same day.",
+    a: "Sign up free first. When you want Pro, tap Subscribe to Pro and tell us monthly or yearly. Send the payment by GCash to 0951 779 5759, then send us the receipt and your Momo email. We turn on Pro for your account the same day.",
   },
   {
     q: "Can I cancel?",
@@ -147,8 +150,9 @@ export default function PricingPage() {
               Teacher Pro for ₱499 for the whole school year
             </p>
             <p className="text-muted text-sm">
-              For the first 20 teachers only. Pay once by GCash; we turn on Pro
-              the same day.
+              For the first 20 teachers only. Send ₱499 by GCash to{" "}
+              <b className="text-ink">{GCASH}</b>, then send us the receipt and
+              your Momo email. We turn on Pro the same day.
             </p>
           </div>
           <a
@@ -219,7 +223,9 @@ export default function PricingPage() {
         </div>
 
         <p className="text-muted mx-auto mt-6 max-w-2xl text-center text-sm">
-          Prices are in Philippine pesos. Pay by GCash, Maya or bank transfer.
+          Prices are in Philippine pesos. GCash:{" "}
+          <b className="text-ink">{GCASH}</b>. After paying, send the receipt
+          and your Momo email, and we turn on your plan the same day.
         </p>
 
         <section className="mx-auto mt-14 max-w-3xl">
