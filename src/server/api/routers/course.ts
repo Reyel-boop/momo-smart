@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { FREE_CLASSES, hasUnlimitedClasses } from "~/server/lib/plan";
+
 import {
   createTRPCRouter,
   ownerProcedure,
@@ -78,7 +80,11 @@ export const courseRouter = createTRPCRouter({
         }),
         ctx.db.teacherProfile.findUnique({
           where: { id: teacherId ?? "" },
-          select: { department: { select: { id: true, name: true } } },
+          select: {
+            plan: true,
+            planUntil: true,
+            department: { select: { id: true, name: true } },
+          },
         }),
       ]);
       if (!teacherId || !term || !room || !course) {
@@ -122,6 +128,18 @@ export const courseRouter = createTRPCRouter({
           code: "CONFLICT",
           message: `${existing.teacher.user.name ?? "Another teacher"} already teaches ${course.name} to ${code}.`,
         });
+      }
+      // Free plan: one class a term. Pro and early users have no limit.
+      if (!hasUnlimitedClasses(teacher)) {
+        const classes = await ctx.db.section.count({
+          where: { teacherId, termId: term.id },
+        });
+        if (classes >= FREE_CLASSES) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: `The Free plan has ${FREE_CLASSES} class. Get Teacher Pro for unlimited classes: see momo-smart.com/pricing.`,
+          });
+        }
       }
       const section = await ctx.db.section.create({
         data: {

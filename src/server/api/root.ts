@@ -16,6 +16,7 @@ import { natRouter } from "~/server/api/routers/nat";
 import { liveRouter } from "~/server/api/routers/live";
 import { raceRouter } from "~/server/api/routers/race";
 import { schoolRouter } from "~/server/api/routers/school";
+import { planRouter } from "~/server/api/routers/plan";
 import { sponsorRouter } from "~/server/api/routers/sponsor";
 import { messageRouter } from "~/server/api/routers/message";
 import { notificationRouter } from "~/server/api/routers/notification";
@@ -51,6 +52,7 @@ export const appRouter = createTRPCRouter({
   admin: adminRouter,
   school: schoolRouter,
   sponsor: sponsorRouter,
+  plan: planRouter,
   user: userRouter,
   course: courseRouter,
   lesson: lessonRouter,

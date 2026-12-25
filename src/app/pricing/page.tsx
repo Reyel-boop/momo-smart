@@ -8,7 +8,7 @@ import { env } from "~/env";
 export const metadata: Metadata = {
   title: "Pricing · Momo Smart",
   description:
-    "Momo Smart is free for one class. Teacher Pro is ₱99 a month or ₱999 a school year: unlimited classes, automatic DepEd grades for every subject and report cards.",
+    "Grades, SF2 and report cards done for you. Momo Smart is free for one class. Founding teachers get Teacher Pro for ₱499 for the whole school year.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -58,7 +58,10 @@ const PLANS: Plan[] = [
       "Attendance and reminders",
       "Priority help",
     ],
-    cta: { label: "Subscribe to Pro", href: contact("Momo Teacher Pro subscription") },
+    cta: {
+      label: "Subscribe to Pro",
+      href: contact("Momo Teacher Pro subscription"),
+    },
     featured: true,
   },
   {
@@ -66,7 +69,8 @@ const PLANS: Plan[] = [
     price: "₱299",
     per: "a month",
     note: "or ₱2,990 a school year (2 months free)",
-    blurb: "For class advisers: QR attendance, parent texts and School Form 2 done for you.",
+    blurb:
+      "For class advisers: QR attendance, parent texts and School Form 2 done for you.",
     features: [
       "Everything in Teacher Pro",
       "QR attendance for your advisory class",
@@ -74,11 +78,14 @@ const PLANS: Plan[] = [
       "Texts parents when learners arrive or are absent, from your own Android phone (uses your load)",
       "Absence alerts: 5 days absent in a row",
     ],
-    cta: { label: "Subscribe to Pro+", href: contact("Momo Teacher Pro+ subscription") },
+    cta: {
+      label: "Subscribe to Pro+",
+      href: contact("Momo Teacher Pro+ subscription"),
+    },
   },
   {
     name: "School",
-    price: "₱500",
+    price: "₱1,000",
     per: "per teacher, a school year",
     note: "for 10 teachers or more",
     blurb: "Teacher Pro+ for the whole faculty, set up for you.",
@@ -100,7 +107,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: "How do I subscribe?",
-    a: "Sign up free first. When you want Pro, tap Subscribe to Pro and tell us monthly or yearly. Pay by GCash, Maya or bank transfer, and we turn on Pro for your account.",
+    a: "Sign up free first. When you want Pro, tap Subscribe to Pro and tell us monthly or yearly. Pay by GCash, Maya or bank transfer, and we turn on Pro for your account the same day.",
   },
   {
     q: "Can I cancel?",
@@ -122,21 +129,44 @@ export default function PricingPage() {
       <main className="px-4 py-12 sm:py-16">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-ink text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Free to use. Upgrade when you need more.
+            Grades, SF2 and report cards, done for you.
           </h1>
           <p className="text-muted mt-3 text-[15px] leading-relaxed sm:text-base">
-            Every teacher can use Momo free, with no time limit. If you want
-            unlimited classes and grades computed for you, subscribe to Teacher
-            Pro. Students never pay.
+            Type the scores once. Momo computes the DepEd grades, fills School
+            Form 2 and prints the report cards. Free for one class. Students
+            never pay.
           </p>
         </header>
+
+        <section className="border-brand bg-brand-soft mx-auto mt-8 flex max-w-3xl flex-col items-center gap-3 rounded-2xl border-2 p-5 text-center sm:flex-row sm:text-left">
+          <div className="flex-1">
+            <p className="text-brand text-xs font-extrabold tracking-wider uppercase">
+              Founding teacher offer
+            </p>
+            <p className="text-ink mt-1 text-lg font-extrabold">
+              Teacher Pro for ₱499 for the whole school year
+            </p>
+            <p className="text-muted text-sm">
+              For the first 20 teachers only. Pay once by GCash; we turn on Pro
+              the same day.
+            </p>
+          </div>
+          <a
+            href={contact("Momo founding teacher offer (₱499)")}
+            className="bg-navy hover:bg-navy-deep shrink-0 rounded-xl px-5 py-3 text-sm font-bold text-white"
+          >
+            Claim the ₱499 offer
+          </a>
+        </section>
 
         <div className="mx-auto mt-10 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((plan) => (
             <section
               key={plan.name}
               className={`bg-surface shadow-card flex flex-col rounded-2xl border p-6 ${
-                plan.featured ? "border-brand ring-brand/15 ring-4" : "border-line"
+                plan.featured
+                  ? "border-brand ring-brand/15 ring-4"
+                  : "border-line"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -148,14 +178,27 @@ export default function PricingPage() {
                 )}
               </div>
               <p className="mt-3">
-                <span className="text-ink text-4xl font-black tracking-tight">{plan.price}</span>
-                <span className="text-muted ml-1 text-sm font-semibold">{plan.per}</span>
+                <span className="text-ink text-4xl font-black tracking-tight">
+                  {plan.price}
+                </span>
+                <span className="text-muted ml-1 text-sm font-semibold">
+                  {plan.per}
+                </span>
               </p>
-              {plan.note && <p className="text-brand mt-1 text-sm font-semibold">{plan.note}</p>}
-              <p className="text-muted mt-3 text-sm leading-relaxed">{plan.blurb}</p>
+              {plan.note && (
+                <p className="text-brand mt-1 text-sm font-semibold">
+                  {plan.note}
+                </p>
+              )}
+              <p className="text-muted mt-3 text-sm leading-relaxed">
+                {plan.blurb}
+              </p>
               <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.features.map((f) => (
-                  <li key={f} className="text-ink flex items-start gap-2 text-sm">
+                  <li
+                    key={f}
+                    className="text-ink flex items-start gap-2 text-sm"
+                  >
                     <CheckIcon className="text-brand mt-0.5 size-4 shrink-0" />
                     {f}
                   </li>
@@ -180,22 +223,35 @@ export default function PricingPage() {
         </p>
 
         <section className="mx-auto mt-14 max-w-3xl">
-          <h2 className="text-ink text-center text-2xl font-extrabold">Questions</h2>
+          <h2 className="text-ink text-center text-2xl font-extrabold">
+            Questions
+          </h2>
           <dl className="mt-6 space-y-3">
             {FAQ.map((item) => (
-              <div key={item.q} className="border-line bg-surface rounded-2xl border p-5">
+              <div
+                key={item.q}
+                className="border-line bg-surface rounded-2xl border p-5"
+              >
                 <dt className="text-ink font-bold">{item.q}</dt>
-                <dd className="text-muted mt-1.5 text-sm leading-relaxed">{item.a}</dd>
+                <dd className="text-muted mt-1.5 text-sm leading-relaxed">
+                  {item.a}
+                </dd>
               </div>
             ))}
           </dl>
           <p className="text-muted mt-8 text-center text-sm">
             Not sure yet?{" "}
-            <Link href="/demo" className="text-brand font-semibold hover:underline">
+            <Link
+              href="/demo"
+              className="text-brand font-semibold hover:underline"
+            >
               Try the demo
             </Link>{" "}
             or{" "}
-            <Link href="/learn" className="text-brand font-semibold hover:underline">
+            <Link
+              href="/learn"
+              className="text-brand font-semibold hover:underline"
+            >
               read the free lessons
             </Link>
             .

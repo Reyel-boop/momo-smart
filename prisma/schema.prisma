@@ -241,6 +241,11 @@ model TeacherProfile {
   department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   officeLocation String?
   bio            String?
+  /// FREE (1 class), PRO, PRO_PLUS, SCHOOL, or LEGACY (joined before plans:
+  /// free forever). The owner turns paid plans on by hand after payment.
+  plan           String      @default("FREE")
+  /// When a paid plan ends; null = no end date.
+  planUntil      DateTime?
 
   sections    Section[]
   officeHours OfficeHour[]

@@ -42,6 +42,7 @@ const ICONS: Record<string, React.ReactNode> = {
   Settings: <SettingsIcon className="size-[18px]" />,
   Schools: <SwitchIcon className="size-[18px]" />,
   Sponsors: <MegaphoneIcon className="size-[18px]" />,
+  Plans: <CapIcon className="size-[18px]" />,
 };
 
 /** The owner also manages every school. */
@@ -49,6 +50,7 @@ const OWNER_ITEMS: NavItem[] = [
   ...ITEMS,
   { label: "Schools", href: "/admin/schools" },
   { label: "Sponsors", href: "/admin/sponsors" },
+  { label: "Plans", href: "/admin/plans" },
 ];
 
 /** The registrar's portal: accounts, classes and enrollment. */
