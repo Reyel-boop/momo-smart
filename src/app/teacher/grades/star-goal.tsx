@@ -6,7 +6,13 @@ import { useState } from "react";
 import { api } from "~/trpc/react";
 
 /** The class's game-star goal: this many stars = a full Performance Task score. */
-export function StarGoal({ sectionId, goal }: { sectionId: string; goal: number }) {
+export function StarGoal({
+  sectionId,
+  goal,
+}: {
+  sectionId: string;
+  goal: number;
+}) {
   const router = useRouter();
   const [value, setValue] = useState(String(goal));
   const save = api.grading.setGameStarGoal.useMutation({
@@ -41,7 +47,9 @@ export function StarGoal({ sectionId, goal }: { sectionId: string; goal: number 
       >
         {save.isPending ? "Saving…" : "Save"}
       </button>
-      {save.error && <span className="text-xs text-rose-600">{save.error.message}</span>}
+      {save.error && (
+        <span className="text-xs text-rose-600">{save.error.message}</span>
+      )}
     </form>
   );
 }

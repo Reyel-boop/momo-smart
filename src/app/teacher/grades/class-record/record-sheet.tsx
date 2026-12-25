@@ -27,24 +27,28 @@ const BADGE: Record<string, string> = {
   Developing: "bg-orange-100 text-orange-800",
   Emerging: "bg-rose-100 text-rose-800",
 };
-/** On screen: a navy sheet with white score boxes. On paper: plain DepEd form. */
+/** On screen: a clean white sheet with a navy header. On paper: plain DepEd form. */
 const SCREEN_CSS = `@media screen {
-  .cr-navy { background: #0b2350; color: #e2e8f0; border-radius: 16px; padding: 16px; width: max-content; min-width: 100%; }
-  .cr-navy table th, .cr-navy table td { border-color: rgba(255,255,255,0.14) !important; }
-  .cr-navy thead tr { background: transparent !important; color: #fff; }
-  .cr-navy thead th { font-size: 11px; }
-  .cr-navy .cr-hps th { background: rgba(255,255,255,0.04); }
-  .cr-navy .cr-hps th:first-child { background: #fdecc8; color: #1e293b; }
-  .cr-navy .cr-names { background: transparent !important; color: #94a3b8; font-size: 10px; letter-spacing: .08em; }
-  .cr-navy .cr-grp { background: transparent !important; color: #cbd5e1; font-size: 10px; letter-spacing: .08em; }
-  .cr-navy tbody tr.bg-rose-50 { background: rgba(244,63,94,0.16) !important; }
-  .cr-navy .text-rose-700 { color: #fda4af !important; }
-  .cr-navy .text-slate-800, .cr-navy .text-slate-600, .cr-navy .text-slate-500 { color: #cbd5e1 !important; }
-  .cr-navy td input, .cr-navy th input { background: #fff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; border-radius: 6px; margin: 2px; }
-  .cr-navy td input.bg-amber-50, .cr-navy td input.typed { background: #fef3c7 !important; }
-  .cr-navy input[data-col="grade"] { background: transparent !important; color: #fff !important; -webkit-text-fill-color: #fff; }
-  .cr-navy tr.bg-rose-50 input[data-col="grade"] { color: #fda4af !important; -webkit-text-fill-color: #fda4af; }
-  .cr-navy .cr-box { border-color: rgba(255,255,255,0.3) !important; color: #fff; }
+  .cr-clean { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; width: max-content; min-width: 100%; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  .cr-clean table { border-collapse: separate; border-spacing: 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  .cr-clean table th, .cr-clean table td { border: 0 !important; border-right: 1px solid #eef2f7 !important; border-bottom: 1px solid #eef2f7 !important; }
+  .cr-clean thead tr:first-child th { background: #12275e !important; color: #fff; font-size: 11px; letter-spacing: .04em; }
+  .cr-clean thead tr:first-child th button { color: #7dd3fc; }
+  .cr-clean thead tr:nth-child(2) th { background: #f1f5f9 !important; color: #334155; font-size: 11px; }
+  .cr-clean .cr-hps th { background: #fffbeb !important; color: #92400e; font-size: 11px; }
+  .cr-clean .cr-names td { background: #f8fafc !important; color: #64748b; font-size: 10px; letter-spacing: .1em; }
+  .cr-clean .cr-grp td { background: #eff6ff !important; color: #1e3a8a; font-size: 10px; letter-spacing: .1em; }
+  .cr-clean tbody tr:not(.cr-names):not(.cr-grp):nth-child(even) td { background: #fcfdff; }
+  .cr-clean tbody tr:not(.cr-names):not(.cr-grp):hover td { background: #f0f9ff; }
+  .cr-clean tbody tr.bg-rose-50 td { background: #fff1f2 !important; }
+  .cr-clean td input, .cr-clean th input { background: transparent !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; border-radius: 6px; }
+  .cr-clean td input:hover, .cr-clean th input:hover { background: #f1f5f9 !important; }
+  .cr-clean td input:focus, .cr-clean th input:focus { background: #fff !important; box-shadow: 0 0 0 2px #38bdf8; }
+  .cr-clean td input.bg-amber-50 { background: #fef3c7 !important; }
+  .cr-clean input[data-col="grade"] { color: #12275e !important; -webkit-text-fill-color: #12275e; }
+  .cr-clean tr.bg-rose-50 input[data-col="grade"] { color: #be123c !important; -webkit-text-fill-color: #be123c; }
+  .cr-clean tfoot th, .cr-clean tfoot td { background: #fffbeb !important; color: #92400e; }
+  .cr-clean .cr-box { border-color: #e2e8f0 !important; border-radius: 8px; background: #f8fafc; }
 }`;
 const TERM_WORD = ["", "FIRST", "SECOND", "THIRD"];
 /** Header boxes the teacher can type in (saved for the whole school). */
@@ -489,7 +493,7 @@ export function RecordSheet({
       </fieldset>
 
       <style dangerouslySetInnerHTML={{ __html: SCREEN_CSS }} />
-      <div className="cr-navy">
+      <div className="cr-clean">
         <div className="mb-2 min-w-[900px] text-[11px]">
           <p className="text-center text-xl font-black tracking-wide">
             CLASS RECORD - TERM {r.term}
@@ -554,7 +558,7 @@ export function RecordSheet({
                       title={ADD[c].button}
                       aria-label={ADD[c].button}
                       onClick={() => startAdd(c)}
-                      className="ml-1.5 rounded px-1 font-black text-sky-300 hover:bg-white/10 print:hidden"
+                      className="ml-1.5 rounded px-1 font-black hover:bg-white/10 print:hidden"
                     >
                       +
                     </button>

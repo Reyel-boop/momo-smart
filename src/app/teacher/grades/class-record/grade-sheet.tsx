@@ -11,17 +11,21 @@ type Sheet = RouterOutputs["grading"]["gradeSheet"];
 type Learner = Sheet["learners"][number];
 
 const cell = "border border-slate-500 px-2 py-1";
-/** Navy sheet with white grade boxes on screen; plain form on paper. */
+/** Clean white sheet with a navy header on screen; plain form on paper. */
 const SCREEN_CSS = `@media screen {
-  #grade-sheet { background: #0b2350; color: #e2e8f0; border-radius: 16px; padding: 16px; }
-  #grade-sheet th, #grade-sheet td, #grade-sheet .border { border-color: rgba(255,255,255,0.16) !important; }
-  #grade-sheet .bg-slate-200 { background: transparent !important; }
-  #grade-sheet .text-slate-800, #grade-sheet .text-slate-900, #grade-sheet .text-slate-500 { color: #cbd5e1 !important; }
-  #grade-sheet .text-rose-700 { color: #fda4af !important; }
-  #grade-sheet input { background: #fff; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; }
+  #grade-sheet { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  #grade-sheet table { border-collapse: separate; border-spacing: 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  #grade-sheet table th, #grade-sheet table td { border: 0 !important; border-right: 1px solid #eef2f7 !important; border-bottom: 1px solid #eef2f7 !important; }
+  #grade-sheet thead th { background: #f1f5f9; color: #334155; }
+  #grade-sheet thead tr:last-child th { background: #12275e; color: #fff; }
+  #grade-sheet thead tr:last-child th .bg-slate-200 { background: rgba(255,255,255,.15) !important; color: #e2e8f0 !important; }
+  #grade-sheet tbody .bg-slate-200 td, #grade-sheet tbody tr.bg-slate-200 td { background: #eff6ff !important; color: #1e3a8a; font-size: 11px; letter-spacing: .1em; }
+  #grade-sheet tbody tr:hover td { background-color: #f0f9ff; }
+  #grade-sheet .border-slate-500 { border-color: #e2e8f0 !important; border-radius: 8px; }
+  #grade-sheet input { background: #fff; color: #0f172a !important; -webkit-text-fill-color: #0f172a; opacity: 1 !important; border-color: #e2e8f0 !important; }
+  #grade-sheet input:focus { box-shadow: 0 0 0 2px #38bdf8; outline: none; }
   #grade-sheet input.bg-amber-50 { background: #fef3c7 !important; }
-  #grade-sheet input:disabled { background: rgba(255,255,255,0.75) !important; }
-  #grade-sheet tbody tr:hover td { background-color: rgba(255,255,255,0.04); }
+  #grade-sheet input:disabled { background: #f8fafc !important; }
 }`;
 /** Descriptor colors on screen; plain text on paper. */
 const BADGE: Record<string, string> = {
